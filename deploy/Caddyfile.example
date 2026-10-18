@@ -3,6 +3,7 @@ fernandagabriela.com {
   tls {
     issuer acme
   }
+  route {
   @internal path /api/internal /api/internal/*
   respond @internal 404
   redir /admin https://admin.fernandagabriela.com/ permanent
@@ -26,19 +27,23 @@ fernandagabriela.com {
     X-Frame-Options SAMEORIGIN
     -Server
   }
+  }
 }
 
 www.fernandagabriela.com {
   tls {
     issuer acme
   }
+  route {
   redir https://fernandagabriela.com{uri} permanent
+  }
 }
 
 admin.fernandagabriela.com {
   tls {
     issuer acme
   }
+  route {
   @internal path /api/internal /api/internal/*
   respond @internal 404
   header {
@@ -58,4 +63,5 @@ admin.fernandagabriela.com {
     reverse_proxy 127.0.0.1:7154
   }
   encode zstd gzip
+  }
 }
