@@ -2,6 +2,7 @@ previa.fernandagabriela.com {
   tls {
     issuer acme
   }
+  route {
   header {
     X-Robots-Tag "noindex, nofollow, noarchive"
     X-Content-Type-Options nosniff
@@ -34,4 +35,5 @@ previa.fernandagabriela.com {
     }
   }
   encode zstd gzip
+  }
 }

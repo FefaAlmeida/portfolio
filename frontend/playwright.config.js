@@ -7,6 +7,7 @@ export default defineConfig({
   timeout: 45000,
   use: {
     baseURL: "http://localhost:3100",
+    channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
     actionTimeout: 10000,
     storageState: {
       cookies: [

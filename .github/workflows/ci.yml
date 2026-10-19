@@ -31,6 +31,7 @@ jobs:
           bash -n scripts/deploy-manual.sh
           sh -n scripts/deploy.sh
           sh -n scripts/deploy-receive.sh
+          bash -n scripts/restricted-deploy.sh
       - run: npm test --prefix backend
       - run: npm run build --prefix frontend
       - run: npx --prefix frontend playwright install --with-deps chromium
@@ -43,6 +44,9 @@ jobs:
           path: frontend/test-results/
           retention-days: 7
   deploy:
+    permissions:
+      contents: read
+      packages: write
     needs: verify
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
@@ -61,35 +65,33 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build API
+        id: api
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: backend/Dockerfile
           target: production
-          load: true
-          tags: portfolio-api:ci-${{ github.sha }}
+          push: true
+          tags: ghcr.io/fefaalmeida/portfolio/api:sha-${{ github.sha }}
           cache-from: type=gha,scope=portfolio-api
           cache-to: type=gha,scope=portfolio-api,mode=max
       - name: Build Next.js
+        id: web
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: frontend/Dockerfile
           target: production
-          load: true
-          tags: portfolio-web:ci-${{ github.sha }}
+          push: true
+          tags: ghcr.io/fefaalmeida/portfolio/web:sha-${{ github.sha }}
           cache-from: type=gha,scope=portfolio-web
           cache-to: type=gha,scope=portfolio-web,mode=max
-      - name: Build MinIO
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
-        with:
-          context: .
-          file: deploy/minio.Dockerfile
-          load: true
-          tags: portfolio-minio:${{ env.MINIO_TAG }}
-          cache-from: type=gha,scope=portfolio-minio
-          cache-to: type=gha,scope=portfolio-minio,mode=max
       - name: Check that this is still the latest main commit
         id: current
         env:
@@ -104,8 +106,12 @@ jobs:
       - name: Deploy to VPS
         if: steps.current.outputs.deploy == 'true'
         env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          API_DIGEST: ${{ steps.api.outputs.digest }}
+          WEB_DIGEST: ${{ steps.web.outputs.digest }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPLOY_SSH_KEY: ${{ secrets.PORTFOLIO_DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.PORTFOLIO_DEPLOY_KNOWN_HOSTS }}
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
         run: |
           set -euo pipefail
@@ -115,16 +121,16 @@ jobs:
           test -n "$DEPLOY_SSH_KEY" && test -n "$DEPLOY_KNOWN_HOSTS" && test -n "$DEPLOY_HOST"
           printf '%s\n' "$DEPLOY_SSH_KEY" > "$ssh_dir/key"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          docker save "portfolio-api:ci-$DEPLOY_SHA" "portfolio-web:ci-$DEPLOY_SHA" "portfolio-minio:$MINIO_TAG" |
-            gzip -1 |
+          [[ "$API_DIGEST" =~ ^sha256:[0-9a-f]{64}$ && "$WEB_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf '%s\n%s\n' "$REGISTRY_USER" "$REGISTRY_TOKEN" |
             ssh -T -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
               -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
               -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=12 \
-              "root@$DEPLOY_HOST" "deploy $DEPLOY_SHA"
+              "deploy-portfolio@$DEPLOY_HOST" "deploy $API_DIGEST $WEB_DIGEST"
       - name: Check public endpoints
         if: steps.current.outputs.deploy == 'true'
         run: |
           for url in https://fernandagabriela.com/api/health https://fernandagabriela.com/ https://fernandagabriela.com/en https://admin.fernandagabriela.com/; do
             curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 5 --max-time 30 "$url" -o /dev/null
           done
-          printf 'Deployed `%s` to https://fernandagabriela.com\n' "$DEPLOY_SHA" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Deployed %s to https://fernandagabriela.com\n' "$DEPLOY_SHA" >> "$GITHUB_STEP_SUMMARY"
