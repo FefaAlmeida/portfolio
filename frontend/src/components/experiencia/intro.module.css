@@ -1,0 +1,66 @@
+.scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+}
+
+.scene .copy {
+  max-width: 48ch;
+}
+
+.portrait {
+  position: relative;
+  width: min(100%, 24rem);
+  justify-self: center;
+}
+
+.portrait canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: perspective(640px) rotateX(var(--portrait-pitch, 0deg))
+    rotateY(var(--portrait-yaw, 0deg));
+  transition: transform 180ms ease-out;
+}
+
+.control {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.control:disabled {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait canvas {
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (width < 48rem) {
+  .scene .copy {
+    text-align: start;
+  }
+}
+
+@media (width < 36rem), (width < 48rem) and (orientation: portrait) {
+  .scene {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .portrait {
+    grid-row: 1;
+    width: min(64%, 14rem);
+  }
+}

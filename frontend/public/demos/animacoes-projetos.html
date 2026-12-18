@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Animações de entrada · Projetos de tecnologia</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      color: #f6f3fa;
+      background: #000;
+      --pink: #efafd0;
+      --muted: #c0b1bb;
+      --border: #382b34;
+      --content: 67rem;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; }
+    .wrap { width: min(var(--content), calc(100% - 2.5rem)); margin-inline: auto; }
+    .controls { background: #100d11; border-bottom: 1px solid var(--border); }
+    .controls .wrap { padding-block: 1.45rem; }
+    .control-head, .actions, .options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .55rem;
+    }
+    .control-head { justify-content: space-between; }
+    h1 { margin: 0; font-size: clamp(1.27rem, 3vw, 1.6rem); letter-spacing: -.035em; }
+    .options { margin-top: 1rem; }
+    button, .scroll-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.5rem;
+      padding: .4rem .8rem;
+      border: 1px solid var(--border);
+      border-radius: .35rem;
+      background: #171217;
+      color: inherit;
+      font-size: .85rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:hover, .scroll-link:hover { border-color: var(--pink); }
+    [aria-pressed="true"] { border-color: #a87792; background: #392633; color: #fbd9eb; }
+    #replay { background: var(--pink); border-color: var(--pink); color: #241520; font-weight: 650; }
+    #description, #motion-note { color: var(--muted); margin: .65rem 0 0; font-size: .85rem; line-height: 1.5; }
+    .scroll-test {
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 1rem;
+      min-height: 95svh;
+      padding: 1rem;
+      text-align: center;
+    }
+    .scroll-test[hidden] { display: none; }
+    .scroll-test p { margin: 0; color: var(--muted); }
+    .preview {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding-block: clamp(3rem, 6vw, 5rem);
+      perspective: 1100px;
+    }
+    .room {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      mask-image: linear-gradient(transparent, #000 7.5rem calc(100% - 7.5rem), transparent);
+      pointer-events: none;
+    }
+    .preview h2 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4.9vw, 4rem);
+      font-weight: 830;
+      line-height: 1.04;
+      letter-spacing: -.06em;
+      text-transform: uppercase;
+      text-shadow: 0 -2px #b482a0;
+    }
+    .intro { max-width: 42rem; margin: 1rem 0 2rem; color: var(--muted); line-height: 1.65; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .intro[data-typing] .intro-letters > span {
+        animation: type-character 1ms step-end calc(180ms + var(--character-index) * 8ms) backwards;
+      }
+    }
+    @keyframes type-character {
+      from { opacity: 0; }
+    }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+    .card { overflow: hidden; background: #101014; border: 1px solid var(--border); }
+    .cover { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 8.5; background: #fefefe; }
+    .card:nth-child(2) .cover { background: #460d14; }
+    .cover img { display: block; width: 100%; height: 100%; position: absolute; object-fit: contain; }
+    .status {
+      position: absolute;
+      top: .8rem;
+      left: .8rem;
+      padding: .15rem .45rem;
+      border-radius: 1rem;
+      background: #07392c;
+      color: #91efcd;
+      font-size: .72rem;
+      font-weight: 650;
+    }
+    .card-copy { padding: 1.15rem; }
+    .card h3 { margin: 0; font-size: 1.45rem; font-weight: 550; }
+    .card p { margin: .45rem 0 .85rem; font-size: .9rem; line-height: 1.5; color: var(--muted); }
+    .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+    .tags li { padding: .12rem .45rem; border: 1px solid #58424f; border-radius: 1rem; color: var(--pink); font-size: .7rem; }
+    @media (max-width: 47.99rem) {
+      .cards { grid-template-columns: 1fr; gap: 1rem; }
+      .control-head { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="controls">
+    <div class="wrap">
+      <div class="control-head">
+        <h1>Animações de entrada</h1>
+        <div class="actions">
+          <button type="button" id="replay">Repetir animação</button>
+          <button type="button" id="scroll-test-button" aria-controls="scroll-test" aria-expanded="false">Testar ao rolar</button>
+        </div>
+      </div>
+      <div class="options" role="group" aria-label="Opções de animação">
+        <button type="button" data-effect="fade" aria-pressed="false">Subida suave</button>
+        <button type="button" data-effect="cascade" aria-pressed="false">Cascata</button>
+        <button type="button" data-effect="curtain" aria-pressed="false">Cortina vertical</button>
+        <button type="button" data-effect="split" aria-pressed="false">Abertura lateral</button>
+        <button type="button" data-effect="room" aria-pressed="false">Grade primeiro</button>
+        <button type="button" data-effect="depth" aria-pressed="true">Profundidade 3D</button>
+      </div>
+      <p id="description" aria-live="polite">Os cards se aproximam suavemente do fundo da sala, com uma leve inclinação.</p>
+      <p id="motion-note" hidden>Seu navegador está configurado para reduzir movimento.</p>
+    </div>
+  </header>
+  <main>
+    <div class="scroll-test" id="scroll-test" hidden>
+      <p>Role para ver como a seção entra na tela.</p>
+      <a class="scroll-link" href="#projetos">Ir para projetos ↓</a>
+    </div>
+    <section class="preview" id="projetos" aria-labelledby="projects-title">
+      <canvas class="room" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <h2 id="projects-title" tabindex="-1">Projetos de tecnologia</h2>
+        <p class="intro">Levo essa curiosidade para os meus projetos. Antes de pensar no que construir, procuro entender quem vai usar e o que posso facilitar no dia a dia dessas pessoas.</p>
+        <div class="cards">
+          <article class="card">
+            <div class="cover">
+              <img src="../luminar_logo.jpeg" alt="">
+              <span class="status">Concluído</span>
+            </div>
+            <div class="card-copy">
+              <h3>Luminar</h3>
+              <p>Plataforma centralizada que viabiliza a transição energética ao baratear o acesso a painéis solares.</p>
+              <ul class="tags" aria-label="Tecnologias"><li>Next.js</li><li>Node.js</li><li>SQL</li></ul>
+            </div>
+          </article>
+          <article class="card">
+            <div class="cover">
+              <img src="../lector_hub_logo.jpeg" alt="">
+              <span class="status">Concluído</span>
+            </div>
+            <div class="card-copy">
+              <h3>Lector Hub</h3>
+              <p>Plataforma para gestão de acervos bibliográficos, com controle de empréstimos e comunidade interativa.</p>
+              <ul class="tags" aria-label="Tecnologias"><li>Next.js</li><li>Node.js</li><li>SQL</li><li>Chakra UI</li></ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const preview = document.querySelector(".preview");
+    const room = document.querySelector(".room");
+    const title = document.querySelector("#projects-title");
+    const intro = document.querySelector(".intro");
+    const cards = [...document.querySelectorAll(".card")];
+    const buttons = [...document.querySelectorAll("[data-effect]")];
+    const description = document.querySelector("#description");
+    const scrollTest = document.querySelector("#scroll-test");
+    const scrollLink = document.querySelector(".scroll-link");
+    const scrollButton = document.querySelector("#scroll-test-button");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const motionNote = document.querySelector("#motion-note");
+    const easing = "cubic-bezier(.2,.7,.25,1)";
+    let selected = "depth";
+    let animations = [];
+
+    const introText = document.createElement("span");
+    introText.className = "sr-only";
+    introText.textContent = intro.textContent;
+    const introLetters = document.createElement("span");
+    introLetters.className = "intro-letters";
+    introLetters.setAttribute("aria-hidden", "true");
+    Array.from(introText.textContent.normalize("NFC")).forEach((character, index) => {
+      const letter = document.createElement("span");
+      letter.style.setProperty("--character-index", index);
+      letter.textContent = character;
+      introLetters.append(letter);
+    });
+    intro.replaceChildren(introText, introLetters);
+
+    function animate(element, from, to, duration, delay = 0) {
+      const animation = element.animate([from, to], { duration, delay, easing, fill: "backwards" });
+      animations.push(animation);
+      return animation;
+    }
+
+    function rise(element, distance, delay = 0) {
+      return animate(
+        element,
+        { opacity: 0, transform: `translateY(${distance}px)` },
+        { opacity: 1, transform: "translateY(0)" },
+        620,
+        delay,
+      );
+    }
+
+    function reveal(element, inset, delay, duration = 660) {
+      return animate(element, { clipPath: `inset(${inset})` }, { clipPath: "inset(0)" }, duration, delay);
+    }
+
+    const effects = {
+      fade: {
+        description: "A seção inteira sobe alguns pixels enquanto ganha opacidade.",
+        play() { rise(preview, 24); },
+      },
+      cascade: {
+        description: "Entra o título, depois o texto e por fim um card de cada vez.",
+        play() {
+          animate(room, { opacity: 0 }, { opacity: 1 }, 540);
+          rise(title, 20);
+          rise(intro, 16, 100);
+          cards.forEach((card, index) => rise(card, 28, 210 + index * 140));
+        },
+      },
+      curtain: {
+        description: "Uma cortina sobe e revela a seção da base para o topo.",
+        play() { reveal(preview, "100% 0 0 0", 0, 820); },
+      },
+      split: {
+        description: "A grade se abre pelo centro e os cards surgem de lados opostos.",
+        play() {
+          reveal(room, "0 50%", 0, 730);
+          rise(title, 14, 80);
+          rise(intro, 12, 155);
+          cards.forEach((card, index) => reveal(card, index === 0 ? "0 0 0 100%" : "0 100% 0 0", 250));
+        },
+      },
+      room: {
+        description: "A grade em perspectiva acende primeiro. O título e os cards entram na sequência.",
+        play() {
+          animate(room, { opacity: 0, transform: "scale(1.08)" }, { opacity: 1, transform: "scale(1)" }, 900);
+          rise(title, 14, 280);
+          rise(intro, 12, 380);
+          cards.forEach((card, index) => rise(card, 22, 470 + index * 110));
+        },
+      },
+      depth: {
+        description: "Os cards se aproximam suavemente do fundo da sala, com uma leve inclinação.",
+        play() {
+          animate(room, { opacity: 0 }, { opacity: 1 }, 700);
+          rise(title, 10, 60);
+          getComputedStyle(introLetters.firstElementChild).animationName;
+          intro.dataset.typing = "";
+          cards.forEach((card, index) => animate(
+            card,
+            { opacity: 0, transform: "perspective(900px) translateZ(-94px) translateY(12px) rotateX(4deg)" },
+            { opacity: 1, transform: "perspective(900px) translateZ(0) translateY(0) rotateX(0)" },
+            820,
+            140 + index * 65,
+          ));
+        },
+      },
+    };
+
+    function cancelAnimations() {
+      animations.forEach(animation => animation.cancel());
+      animations = [];
+      delete intro.dataset.typing;
+    }
+
+    function play() {
+      observer.disconnect();
+      cancelAnimations();
+      if (!reducedMotion.matches) effects[selected].play();
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) play();
+    }, { rootMargin: "0px 0px -15% 0px" });
+
+    function showPreview() {
+      scrollTest.hidden = true;
+      scrollButton.setAttribute("aria-expanded", "false");
+      const target = selected === "depth" ? intro : title;
+      if (target.getBoundingClientRect().bottom > innerHeight * .85) {
+        preview.scrollIntoView({ block: "start" });
+      }
+      play();
+    }
+
+    buttons.forEach(button => button.addEventListener("click", () => {
+      selected = button.dataset.effect;
+      buttons.forEach(option => option.setAttribute("aria-pressed", String(option === button)));
+      description.textContent = effects[selected].description;
+      showPreview();
+    }));
+    document.querySelector("#replay").addEventListener("click", showPreview);
+    scrollButton.addEventListener("click", () => {
+      if (!scrollTest.hidden) {
+        showPreview();
+        return;
+      }
+      cancelAnimations();
+      scrollTest.hidden = false;
+      scrollButton.setAttribute("aria-expanded", "true");
+      scrollTest.scrollIntoView({ block: "start" });
+      scrollLink.focus({ preventScroll: true });
+      observer.observe(selected === "depth" ? intro : title);
+    });
+    scrollLink.addEventListener("click", event => {
+      event.preventDefault();
+      title.focus({ preventScroll: true });
+      preview.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth" });
+    });
+    function updateMotionPreference() {
+      motionNote.hidden = !reducedMotion.matches;
+      if (reducedMotion.matches) cancelAnimations();
+    }
+    reducedMotion.addEventListener("change", updateMotionPreference);
+    updateMotionPreference();
+
+    function paintRoom() {
+      const { clientWidth: width, clientHeight: height } = room;
+      const scale = Math.min(devicePixelRatio, 2);
+      room.width = Math.round(width * scale);
+      room.height = Math.round(height * scale);
+      const context = room.getContext("2d");
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const halfWidth = width * .62;
+      const halfHeight = height * .85;
+      const columns = width < 680 ? 6 : 8;
+      const rows = Math.round((halfHeight / halfWidth) * columns);
+      const wallDepth = 1.12;
+
+      const light = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, width * .7);
+      light.addColorStop(0, "#151117");
+      light.addColorStop(1, "#0b090d");
+      context.fillStyle = light;
+      context.fillRect(0, 0, width, height);
+
+      function path(points, closed = false) {
+        points.forEach(([x, y, depth], index) => {
+          const position = [centerX + x / (1 + depth), centerY + y / (1 + depth)];
+          if (index === 0) context.moveTo(...position);
+          else context.lineTo(...position);
+        });
+        if (closed) context.closePath();
+      }
+
+      const corners = [[-halfWidth, -halfHeight], [halfWidth, -halfHeight], [halfWidth, halfHeight], [-halfWidth, halfHeight]];
+      function frame(depth) {
+        path(corners.map(([x, y]) => [x, y, depth]), true);
+      }
+
+      context.beginPath();
+      for (let column = 1; column < columns; column++) {
+        const x = halfWidth * (2 * column / columns - 1);
+        path([[x, -halfHeight, 0], [x, -halfHeight, wallDepth], [x, halfHeight, wallDepth], [x, halfHeight, 0]]);
+      }
+      for (let row = 1; row < rows; row++) {
+        const y = halfHeight * (2 * row / rows - 1);
+        path([[-halfWidth, y, 0], [-halfWidth, y, wallDepth], [halfWidth, y, wallDepth], [halfWidth, y, 0]]);
+      }
+      for (let step = 1; step < columns - 1; step++) frame(wallDepth * step / (columns - 1));
+      context.strokeStyle = "#332c35";
+      context.stroke();
+
+      context.beginPath();
+      corners.forEach(([x, y]) => path([[x, y, 0], [x, y, wallDepth]]));
+      frame(wallDepth);
+      context.strokeStyle = "#514450";
+      context.stroke();
+    }
+
+    new ResizeObserver(paintRoom).observe(room);
+    observer.observe(intro);
+  </script>
+</body>
+</html>

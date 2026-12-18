@@ -1,0 +1,240 @@
+{
+  "pt-BR": {
+    "introGreeting": "Oie! Meu nome é",
+    "heroTitle": "Transformando aprendizado em projetos e conquistas.",
+    "introDescription": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Desenvolvo aplicações web e participo de projetos de educação, comunicação e voluntariado."
+            }
+          ]
+        }
+      ]
+    },
+    "aboutParagraphs": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-0"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Minha curiosidade me leva a buscar novos conhecimentos e, principalmente, a entender como eles podem ser transformados em algo concreto. Gosto de pensar em soluções criativas para problemas reais, especialmente quando podem facilitar a vida, ajudar alguém ou transformar uma realidade."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-1"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "É no SENAI que encontro espaço para colocar essa vontade em prática. Ao desenvolver projetos de sistemas e aplicações web, transformo o que aprendo em experiências concretas, testando ideias, enfrentando desafios e descobrindo novas formas de solucionar problemas."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-2"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Essa busca por aprender e criar também ultrapassa a tecnologia. Por meio de projetos extracurriculares e experiências escolares, tenho contato com diferentes pessoas, ideias e realidades, o que alimenta minha vontade de continuar aprendendo e usar aquilo que aprendo para contribuir com as pessoas ao meu redor."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "en-US": {
+    "introGreeting": "Hi! My name is",
+    "heroTitle": "Turning what I learn into projects and achievements.",
+    "introDescription": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "I develop web applications and take part in education, communication, and volunteering projects."
+            }
+          ]
+        }
+      ]
+    },
+    "aboutParagraphs": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-0"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "My curiosity drives me to learn new things and, above all, understand how to turn them into something tangible. I enjoy finding creative solutions to real problems, especially when they can make life easier, help someone, or change things for the better."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-1"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "At SENAI, I find opportunities to put that drive into practice. By developing software projects and web applications, I turn what I learn into hands-on experience: testing ideas, tackling challenges, and discovering new ways to solve problems."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-2"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "My drive to learn and create also goes beyond technology. Through extracurricular projects and school experiences, I encounter different people, ideas, and perspectives. These experiences inspire me to keep learning and use that knowledge to contribute to the people around me."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "recentAboutCopy": {
+    "pt-BR": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-0"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Minha formação técnica no SENAI me ensinou a transformar um problema em etapas de trabalho e a testar soluções. No jornalismo e no voluntariado, desenvolvi outras habilidades: pesquisa, revisão de textos, organização de prazos e preparação de aulas."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-1"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Gosto de organizar informações e criar materiais que ajudam outras pessoas a entender um tema ou a participar de um projeto."
+            }
+          ]
+        }
+      ]
+    },
+    "en-US": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-0"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "My technical training at SENAI taught me to break problems down into steps and test solutions. Journalism and volunteering gave me practice in research, editing, keeping track of deadlines and preparing lessons."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-1"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "I enjoy organizing information and creating materials that help others understand a topic or take part in a project."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "preStoryAboutCopy": {
+    "pt-BR": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-0"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Oie, sou Fernanda Monteiro. Minha curiosidade me leva a buscar novos conhecimentos e a entender como transformá-los em algo concreto. Gosto de pensar em soluções criativas para problemas reais, especialmente quando podem facilitar a vida de alguém. Na tecnologia, encontrei espaço para colocar minhas ideias em prática."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-1"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Essa vontade de aprender e criar também vai além da tecnologia. Os projetos extracurriculares e as experiências na escola me aproximaram de pessoas, ideias e realidades diferentes. Quero continuar aprendendo e usar o que aprendo para contribuir com as pessoas ao meu redor."
+            }
+          ]
+        }
+      ]
+    },
+    "en-US": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-0"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Hi, I’m Fernanda Monteiro. I’m curious about learning new things and turning what I learn into something tangible. I enjoy finding creative solutions to real problems, especially when they can make someone’s life easier. Technology gives me a way to put my ideas into practice."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "attrs": {
+            "i18nId": "about-1"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "My interest in learning and creating goes beyond technology. Extracurricular projects and school experiences introduced me to different people, ideas, and ways of life. I want to keep learning and use what I learn to help the people around me."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

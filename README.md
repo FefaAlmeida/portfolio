@@ -221,9 +221,11 @@ docker compose --env-file deploy/.env -f deploy/compose.yml exec -T api npm run 
 docker compose --env-file deploy/.env -f deploy/compose.yml exec -T api npm run i18n:backfill
 ```
 
-O comando prepara revisões retomáveis, incluindo itens privados, sem traduzir nem publicar automaticamente. Abra cada item no painel para gerar e revisar as propostas. `/api/i18n/ready` informa se todos os itens públicos têm tradução publicada. Enquanto houver conteúdo público sem tradução, a API inglesa responde 503 e `/en` mostra indisponibilidade, sem apresentar uma lista parcial. Não há tradução durante visitas ao site.
+O comando prepara revisões retomáveis, incluindo itens privados, sem traduzir nem publicar automaticamente. Abra cada item no painel para gerar e revisar as propostas. `/api/i18n/ready` informa se todos os itens públicos têm tradução publicada. Enquanto houver conteúdo público sem tradução, a API inglesa de projetos e experiências responde 503. A página `/en` exibe o perfil e as demais seções com um aviso que direciona para a versão completa em português. Não há tradução durante visitas ao site.
 
-A primeira visita oferece escolha confirmada de idioma, sugerida pelo navegador e lembrada por um ano. `/` é português e `/en` é inglês; a preferência do visitante é independente da interface administrativa. O link no cabeçalho preserva busca e âncora ao mudar de idioma.
+A primeira visita a `/` abre em português e `/en` abre diretamente em inglês. O link no cabeçalho preserva busca e âncora ao mudar de idioma e lembra a preferência por um ano.
+
+Os currículos em PDF ficam em `frontend/public`. As variáveis opcionais `PORTFOLIO_CONTACT_EMAIL`, `PORTFOLIO_LINKEDIN_URL` e `PORTFOLIO_WHATSAPP_NUMBER` habilitam os links na seção Contato. Use o número do WhatsApp com código do país e DDD.
 
 ### Orçamento
 

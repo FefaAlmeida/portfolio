@@ -20,11 +20,8 @@ test("project modal shows its cover, narrative and demo profile layout", async (
     modal.getByRole("heading", { name: /O problema|A solução|Meu papel/ }),
   ).toHaveCount(0);
   await expect(
-    modal.getByText(/plataforma para gestão de acervos/i),
-  ).toBeVisible();
-  await expect(
     modal.getByText(
-      /^Como Desenvolvedora Full-Stack, com foco em Back-end, e Gestora do Projeto, atuei/,
+      /^No Lector Hub, coordenei o projeto e trabalhei como desenvolvedora full-stack/,
     ),
   ).toBeVisible();
   await expect(
@@ -49,10 +46,6 @@ test("single profile shows full-width bullets and its profile heading", async ({
   page,
 }, info) => {
   await page.goto("/");
-  if (info.project.name === "desktop")
-    await page
-      .getByRole("button", { name: "Próximo projeto", exact: true })
-      .click();
   await page
     .getByRole("button", { name: "Ver detalhes de Snack Point", exact: true })
     .click();

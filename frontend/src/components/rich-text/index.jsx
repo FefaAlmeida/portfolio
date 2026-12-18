@@ -3,15 +3,34 @@ export function hasText(value) {
   if (typeof value === "string") return Boolean(value.trim());
   return Boolean(value?.text || value?.content?.some(hasText));
 }
-export default function RichText({ value, className = "", links = true }) {
+export default function RichText({
+  value,
+  className = "",
+  links = true,
+  renderText,
+  ...props
+}) {
   if (!value) return null;
-  if (typeof value === "string") return <p className={className}>{value}</p>;
+  let offset = 0;
+  function renderCharacters(value) {
+    if (!renderText || typeof value !== "string") return value;
+    const letters = Array.from(value);
+    const result = renderText(letters, offset);
+    offset += letters.length;
+    return result;
+  }
+  if (typeof value === "string")
+    return (
+      <p className={className} {...props}>
+        {renderCharacters(value)}
+      </p>
+    );
   function render(node, key) {
     const children = node.content?.map((child, i) =>
       render(child, `${key}-${i}`),
     );
     if (node.type === "text") {
-      let text = node.text;
+      let text = renderCharacters(node.text);
       for (const mark of node.marks || []) {
         if (mark.type === "bold")
           text = (
@@ -78,5 +97,9 @@ export default function RichText({ value, className = "", links = true }) {
         return null;
     }
   }
-  return <div className={`space-y-3 ${className}`}>{render(value, "doc")}</div>;
+  return (
+    <div className={`space-y-3 ${className}`} {...props}>
+      {render(value, "doc")}
+    </div>
+  );
 }

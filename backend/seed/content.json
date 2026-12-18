@@ -101,7 +101,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Como Desenvolvedora Fullstack, atuei na construção de uma plataforma centralizada criada para impulsionar a transição energética. O sistema democratiza o acesso à energia solar por meio de um modelo financeiro acessível (focado no custo de instalação com parcelamento das placas) e integra um painel inteligente para monitoramento de todo o parque solar em tempo real"
+                "text": "Como Desenvolvedora Fullstack, atuei na construção de uma plataforma centralizada criada para impulsionar a transição energética. O sistema democratiza o acesso à energia solar por meio de um modelo financeiro acessível (focado no custo de instalação com parcelamento das placas) e integra um painel inteligente para monitoramento de todo o parque solar em tempo real."
               }
             ]
           }
@@ -201,20 +201,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Como Desenvolvedora Full-Stack, com foco em Back-end, e Gestora do Projeto, atuei na construção de uma "
-              },
-              {
-                "type": "text",
-                "text": "plataforma para gestão de acervos bibliográficos, conectando leitores e bibliotecários com controle de empréstimos e comunidade interativa."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Ecossistema digital com painel administrativo para controle do acervo e portal interativo para leitores reservarem e avaliarem obras."
+                "text": "No Lector Hub, coordenei o projeto e trabalhei como desenvolvedora full-stack, com foco no back-end. O diferencial da plataforma é incentivar a leitura, facilitando o acesso ao acervo e ajudando os leitores a descobrir novas obras com recomendações personalizadas. O sistema também simplifica a rotina da bibliotecária e ajuda a evitar a perda de livros."
               }
             ]
           }
@@ -224,15 +211,19 @@
     {
       "id": "wisen",
       "titulo": "Wisen",
-      "subtitulo": "Plataforma Adaptativa de Conhecimento Baseada em Eventos",
-      "pitch": "Plataforma que utiliza notícias reais como ponto de partida para ensinar conceitos complexos, adaptando o conteúdo ao nível individual de cada leitor.",
+      "subtitulo": "Plataforma de aprendizagem a partir de notícias",
+      "pitch": "Use notícias reais para entender conceitos, conectar acontecimentos e revisar o que aprendeu.",
       "imagemBg": "#DAD6CF",
-      "tagDireita": "EM DESENVOLVIMENTO",
+      "tagDireita": "FINALIZADO",
       "tecnologias": [
+        "JavaScript",
         "Next.js",
+        "React",
+        "Tailwind CSS",
         "Node.js",
-        "SQL",
-        "Grafo de Conhecimento"
+        "Fastify",
+        "PostgreSQL",
+        "Docker"
       ],
       "problema": {
         "type": "doc",
@@ -242,7 +233,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Notícias frequentemente utilizam termos e conceitos complexos sem explicá-los, gerando lacunas de compreensão para o leitor."
+                "text": "Ao ler uma notícia, é comum encontrar termos e acontecimentos que exigem contexto para fazer sentido."
               }
             ]
           }
@@ -256,17 +247,18 @@
             "content": [
               {
                 "type": "text",
-                "text": "Mapeamento em Grafo de Conhecimento que cruza o histórico do usuário para entregar explicações sob medida, sem repetições redundantes."
+                "text": "O Wisen relaciona notícias, acontecimentos e conceitos para explicar o contexto e reunir materiais para aprofundamento e revisão."
               }
             ]
           }
         ]
       },
       "linkGithub": "https://github.com/FefaAlmeida/wisen",
+      "linkDeploy": "https://gowisen.app/",
       "detalhes": {
         "periodo": "2025 — TCC",
         "tipo": "Trabalho de Conclusão de Curso (SENAI)",
-        "cicloAprendizado": "Notícias → Eventos → Conceitos → Histórico do Usuário → Conteúdo Personalizado → Aprendizado",
+        "cicloAprendizado": "Leia uma notícia, explore o contexto, aprofunde os conceitos e revise o que aprendeu.",
         "diferencial": {
           "type": "doc",
           "content": [
@@ -275,18 +267,16 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "A mesma notícia gera explicações diferentes para cada pessoa. Se o usuário já domina conceitos básicos, o WiseN foca diretamente nas suas lacunas de aprendizado."
+                  "text": "O aprendizado parte de acontecimentos reais. O leitor pode explorar as relações entre notícias e conceitos e retomar o que estudou em sessões de revisão."
                 }
               ]
             }
           ]
         },
         "aplicacoes": [
-          "Educação Contextual: Ensino de conceitos a partir de acontecimentos reais",
-          "Compreensão de Atualidades: Leitura facilitada de notícias complexas",
-          "Aprendizado Adaptativo: Respeita o ritmo e conhecimento prévio individual",
-          "Revisão Inteligente: Identifica conteúdos que precisam ser revisados",
-          "Grafo de Conhecimento: Navegação interativa entre conceitos, entidades e eventos relacionados"
+          "Compreender notícias e acontecimentos atuais.",
+          "Aprofundar conceitos a partir de exemplos reais.",
+          "Retomar o que foi estudado em sessões de revisão."
         ],
         "modeloNegocio": {
           "type": "doc",
@@ -300,13 +290,20 @@
           {
             "categoria": "usuario",
             "funcionalidades": [
-              "Aprender conceitos a partir de notícias e acontecimentos reais.",
-              "Receber explicações adaptadas ao seu conhecimento prévio.",
-              "Aprofundar os conceitos que ainda precisa compreender.",
-              "Revisar conteúdos conforme suas lacunas de aprendizado.",
-              "Explorar relações entre conceitos, entidades e eventos no Grafo de Conhecimento."
+              "Buscar notícias sobre um assunto, mesmo sem usar as palavras exatas do artigo.",
+              "Entender o contexto de um acontecimento e explorar os conceitos relacionados.",
+              "Salvar conteúdos para retomar depois e acompanhar o próprio histórico de aprendizagem.",
+              "Revisar o que aprendeu com quizzes e flashcards."
             ],
             "nome": "O leitor pode:"
+          },
+          {
+            "categoria": "admin",
+            "funcionalidades": [
+              "Fazer a curadoria dos acontecimentos e dos materiais do catálogo.",
+              "Gerenciar fontes de notícias e categorias disponíveis para os leitores."
+            ],
+            "nome": "A equipe editorial pode:"
           }
         ]
       },
@@ -319,29 +316,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Como Pesquisadora e Desenvolvedora Principal do meu TCC, atuei na construção de uma "
-              },
-              {
-                "type": "text",
-                "text": "plataforma que utiliza notícias reais como ponto de partida para ensinar conceitos complexos, adaptando o conteúdo ao nível individual de cada leitor."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Mapeamento em Grafo de Conhecimento que cruza o histórico do usuário para entregar explicações sob medida, sem repetições redundantes."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "A mesma notícia gera explicações diferentes para cada pessoa. Se o usuário já domina conceitos básicos, o WiseN foca diretamente nas suas lacunas de aprendizado."
+                "text": "Criei o Wisen como meu TCC no SENAI e conduzi a pesquisa e o desenvolvimento da plataforma. O Wisen transforma a leitura de notícias em uma oportunidade de aprender. A partir de uma notícia real, o leitor pode entender o contexto do acontecimento, explorar os conceitos relacionados e revisar o que aprendeu."
               }
             ]
           }
@@ -456,93 +431,6 @@
   ],
   "experiencias": [
     {
-      "id": "exp-03",
-      "titulo": "MatMov",
-      "categoria": "DOCÊNCIA VOLUNTÁRIA · ONG",
-      "periodo": "janeiro de 2026 — presente",
-      "papel": "Professora voluntária de ensino sociocultural",
-      "imageFile": "/mat_mov.jpeg",
-      "descricao": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "attrs": {
-              "i18nId": "context"
-            },
-            "content": [
-              {
-                "type": "text",
-                "text": "No MatMov, uma ONG voltada a estudantes de escolas públicas, sou professora voluntária de ensino sociocultural desde janeiro de 2026. Dou aulas online quinzenais sobre atualidades, pensamento crítico e projeto de vida. Já dei aula para "
-              },
-              {
-                "type": "text",
-                "text": "+50 alunos",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": ", com turmas de "
-              },
-              {
-                "type": "text",
-                "text": "16–25 alunos",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": "."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "attrs": {
-              "i18nId": "contribution"
-            },
-            "content": [
-              {
-                "type": "text",
-                "text": "Preparo aulas e slides, corrijo atividades e acompanho os alunos. Também colaborei no planejamento do workshop Construindo Sonhos, com cerca de "
-              },
-              {
-                "type": "text",
-                "text": "50 participantes",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": ", compartilho materiais com outros professores e organizei as pastas do OneDrive."
-              }
-            ]
-          }
-        ]
-      },
-      "inicio": "2026-01",
-      "fim": "present",
-      "resultados": [],
-      "imagemAjuste": "natural",
-      "imagemLegenda": "MatMov",
-      "imagemAlt": "Registro do projeto MatMov",
-      "siteUrl": "https://matmov.org.br/",
-      "instagramUrl": "https://www.instagram.com/matematicaemmovimento",
-      "imagemDupla": false,
-      "imagemSecundariaId": null,
-      "imagemSecundariaAlt": ""
-    },
-    {
       "id": "exp-04",
       "titulo": "Vozes Além das Fronteiras",
       "categoria": "MÍDIA JOVEM · PESQUISA E REDAÇÃO",
@@ -554,29 +442,23 @@
         "content": [
           {
             "type": "paragraph",
-            "attrs": {
-              "i18nId": "context"
-            },
             "content": [
               {
                 "type": "text",
-                "text": "No Vozes Além das Fronteiras, um projeto de comunicação feito por jovens, atuo como diretora de Jornalismo Correspondente e redatora. Participo desde outubro de 2025 e pesquiso temas como desigualdade educacional, migração e direitos humanos para produzir textos e vídeos explicativos."
+                "text": "Atuo como redatora e diretora de Jornalismo Correspondente em um projeto de mídia jovem."
               }
             ]
           },
           {
             "type": "paragraph",
-            "attrs": {
-              "i18nId": "contribution"
-            },
             "content": [
               {
                 "type": "text",
-                "text": "Distribuo pautas, acompanho prazos e reviso textos. Ao longo da minha participação, supervisionei "
+                "text": "Desenvolvi habilidades de "
               },
               {
                 "type": "text",
-                "text": "6 colaboradores",
+                "text": "leitura, organização e escrita de artigos",
                 "marks": [
                   {
                     "type": "bold"
@@ -585,33 +467,7 @@
               },
               {
                 "type": "text",
-                "text": " e tenho "
-              },
-              {
-                "type": "text",
-                "text": "+15 textos publicados",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": " no site e no Instagram do projeto. Também produzi "
-              },
-              {
-                "type": "text",
-                "text": "2 vídeos",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": ", escrevi roteiros para colegas e divulguei o VAF no SESI e entre os alunos do MatMov."
+                "text": ", além de criar roteiros e gravar vídeos."
               }
             ]
           }
@@ -641,51 +497,45 @@
         "content": [
           {
             "type": "paragraph",
-            "attrs": {
-              "i18nId": "context"
-            },
             "content": [
               {
                 "type": "text",
-                "text": "Idealizei e fundei o Jornal SESI 222 com apoio da biblioteca para compartilhar acontecimentos e conquistas da escola com alunos, famílias e funcionários. A ideia começou em julho de 2025, e a primeira edição foi concluída e distribuída em 2026. O jornal tem "
-              },
-              {
-                "type": "text",
-                "text": "1 edição publicada",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": ", com "
-              },
-              {
-                "type": "text",
-                "text": "10 colaboradores",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": ", contando comigo."
+                "text": "Fundei o jornal da escola e, posteriormente, passei a liderar a equipe."
               }
             ]
           },
           {
             "type": "paragraph",
-            "attrs": {
-              "i18nId": "contribution"
-            },
             "content": [
               {
                 "type": "text",
-                "text": "Selecionei pautas com a bibliotecária, escrevi matérias, revisei textos com professoras de português e fiz o design no Canva. Também adaptei as imagens às orientações da escola e participei da organização do envio pela agenda oficial."
+                "text": "Desenvolvi habilidades de "
+              },
+              {
+                "type": "text",
+                "text": "escrita e design editorial",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " ao produzir matérias e diagramar o jornal no "
+              },
+              {
+                "type": "text",
+                "text": "Canva",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ", que usei com frequência."
               }
             ]
           }
@@ -704,6 +554,74 @@
       "imagemSecundariaAlt": ""
     },
     {
+      "id": "exp-03",
+      "titulo": "MatMov",
+      "categoria": "DOCÊNCIA VOLUNTÁRIA · ONG",
+      "periodo": "janeiro de 2026 — presente",
+      "papel": "Professora voluntária de ensino sociocultural",
+      "imageFile": "/mat_mov.jpeg",
+      "descricao": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Dou aulas de ensino sociocultural a estudantes de escolas públicas e corrijo atividades de casa."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Desenvolvi minha "
+              },
+              {
+                "type": "text",
+                "text": "didática e capacidade de dialogar com os alunos",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ". Também preparei slides e roteiros de aula, trabalhei com planilhas de "
+              },
+              {
+                "type": "text",
+                "text": "Excel",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " e ajudei a elaborar planos para a organização interna da ONG."
+              }
+            ]
+          }
+        ]
+      },
+      "inicio": "2026-01",
+      "fim": "present",
+      "resultados": [],
+      "imagemAjuste": "natural",
+      "imagemLegenda": "MatMov",
+      "imagemAlt": "Registro do projeto MatMov",
+      "siteUrl": "https://matmov.org.br/",
+      "instagramUrl": "https://www.instagram.com/matematicaemmovimento",
+      "imagemDupla": false,
+      "imagemSecundariaId": null,
+      "imagemSecundariaAlt": ""
+    },
+    {
       "id": "exp-02",
       "titulo": "Nossa Casinha",
       "categoria": "VOLUNTARIADO · UFABC",
@@ -715,55 +633,23 @@
         "content": [
           {
             "type": "paragraph",
-            "attrs": {
-              "i18nId": "context"
-            },
             "content": [
               {
                 "type": "text",
-                "text": "No Nossa Casinha, na UFABC, fui voluntária no berçário durante "
-              },
-              {
-                "type": "text",
-                "text": "6 meses",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": " de 2025. Junto a outros voluntários, cuidava de bebês enquanto seus responsáveis, imigrantes, frequentavam aulas de português. A equipe atendia cerca de "
-              },
-              {
-                "type": "text",
-                "text": "10 bebês por sábado",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": "."
+                "text": "Fui voluntária no berçário da UFABC enquanto os responsáveis pelas crianças frequentavam aulas de português."
               }
             ]
           },
           {
             "type": "paragraph",
-            "attrs": {
-              "i18nId": "contribution"
-            },
             "content": [
               {
                 "type": "text",
-                "text": "Preparei atividades, organizei e limpei os espaços e criei álbuns de recordação para as famílias. Também ajudei na organização de atividades do Dia das Crianças. Em 2026, colaborei durante "
+                "text": "Em algumas ocasiões, me comuniquei "
               },
               {
                 "type": "text",
-                "text": "2 semanas",
+                "text": "em inglês com famílias imigrantes",
                 "marks": [
                   {
                     "type": "bold"
@@ -772,7 +658,20 @@
               },
               {
                 "type": "text",
-                "text": " organizando uma planilha com informações das crianças e de seus responsáveis para as inscrições."
+                "text": ". Usei "
+              },
+              {
+                "type": "text",
+                "text": "Excel",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " para organizar inscrições e desenvolvi habilidades socioemocionais para lidar com diferentes situações no berçário."
               }
             ]
           }
@@ -802,42 +701,23 @@
         "content": [
           {
             "type": "paragraph",
-            "attrs": {
-              "i18nId": "context"
-            },
             "content": [
               {
                 "type": "text",
-                "text": "Participei do Juventudes em Diálogo, uma iniciativa da Rede SESI que incentiva a participação dos alunos e o cuidado com a comunidade escolar, de julho a dezembro de 2025. Trabalhei em um grupo de "
-              },
-              {
-                "type": "text",
-                "text": "5 integrantes",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": ", com orientação da bibliotecária, para criar ações sobre resíduos, convivência e saúde mental."
+                "text": "Facilitei atividades sobre meio ambiente, convivência e saúde mental em um projeto escolar da Rede SESI."
               }
             ]
           },
           {
             "type": "paragraph",
-            "attrs": {
-              "i18nId": "contribution"
-            },
             "content": [
               {
                 "type": "text",
-                "text": "Produzi cartazes interativos e materiais visuais e contribuí para "
+                "text": "Desenvolvi habilidades de "
               },
               {
                 "type": "text",
-                "text": "4 exposições",
+                "text": "liderança e oratória",
                 "marks": [
                   {
                     "type": "bold"
@@ -846,33 +726,7 @@
               },
               {
                 "type": "text",
-                "text": ": duas sobre lixo e duas sobre Setembro Amarelo. Também participei de "
-              },
-              {
-                "type": "text",
-                "text": "1 apresentação digital",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": ", de conversas com "
-              },
-              {
-                "type": "text",
-                "text": "4 turmas do Fundamental II",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": " e de dinâmicas com alunos do 1º ano do Fundamental I."
+                "text": " ao preparar e apresentar palestras sobre diferentes temas."
               }
             ]
           }

@@ -171,6 +171,11 @@ export function createApp({
   const siteRow = () => {
     const current = getSite(db);
     const review = readReview(db, "paginas:site");
+    if (review) {
+      review.drafts = Object.fromEntries(LOCALES.map(locale => [
+        locale, { ...current.draftByLocale[locale], ...review.drafts[locale] },
+      ]));
+    }
     return { ...current, draftByLocale: review?.drafts || current.draftByLocale,
       review, pendingUnits: review?.units.map(unit => unit.key) || [] };
   };
@@ -501,7 +506,10 @@ export function createApp({
     const current = siteRow();
     if (req.body.revision !== current.revision) return res.status(409).json({ error: "Outro salvamento alterou este item. Recarregue antes de salvar." });
     const locale = z.enum(LOCALES).parse(req.body.locale);
-    const payload = siteSchema.parse(req.body.draft);
+    const payload = {
+      ...current.draftByLocale[locale],
+      ...siteSchema.parse(req.body.draft),
+    };
     validateAssets(payload);
     const state = stageReview({ kind: "paginas", sourceLocale: current.sourceLocale, locale, payload,
       drafts: current.draftByLocale, previous: current.review, visibility: "publico" });

@@ -5,8 +5,10 @@ import {
   Playfair_Display,
 } from "next/font/google";
 import "./globals.css";
+import "./portfolio.css";
 import { headers } from "next/headers";
-import VisitorLanguageDialog from "@/components/visitor-language-dialog";
+import PortfolioOpening from "@/components/portfolio/opening";
+import VisitorLanguagePreference from "@/components/visitor-language-preference";
 import { formatMessage } from "@/i18n/format";
 import { I18nProvider } from "@/i18n/provider";
 
@@ -40,7 +42,7 @@ export async function generateMetadata() {
     ),
     title: ui("Fernanda Gabriela | Portfólio"),
     description: ui(
-      "Portfólio de projetos técnicos do SENAI e impacto social.",
+      "Portfólio de Fernanda Gabriela, com formação técnica no SENAI e experiência em comunicação, liderança e gestão de projetos.",
     ),
   };
 }
@@ -53,15 +55,15 @@ export default async function RootLayout({ children }) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${signature.variable} h-full antialiased`}
+      data-portfolio={admin ? undefined : ""}
+      data-play-portfolio-opening={admin ? undefined : ""}
+      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${signature.variable} h-full antialiased ${admin ? "" : "dark"}`}
     >
-      <head>
-        <script src="/theme-init.js" />
-      </head>
       <body className="min-h-full flex flex-col">
+        {!admin && <PortfolioOpening />}
         <I18nProvider locale={locale} root admin={admin}>
           {children}
-          {!admin && <VisitorLanguageDialog />}
+          {!admin && <VisitorLanguagePreference />}
         </I18nProvider>
       </body>
     </html>

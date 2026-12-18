@@ -1,0 +1,96 @@
+.section {
+  --letter-interval: 36ms;
+  --underline-start: calc(var(--title-length) * var(--letter-interval));
+}
+
+.title {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.underline {
+  position: relative;
+  display: block;
+  width: min(7em, 55%);
+  height: 0.15em;
+  margin-block-start: 0.1em;
+  color: var(--portfolio-pink);
+}
+
+.underline::before,
+.underline::after {
+  position: absolute;
+  inset: 0;
+  border-bottom: max(2px, 0.031em) solid currentColor;
+  border-radius: 45% 55% 30% 40%;
+  content: "";
+}
+
+.underline::before {
+  transform: rotate(-2deg);
+}
+
+.underline::after {
+  inset-inline-end: 0.11em;
+  transform: translateY(0.045em) rotate(0.5deg);
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .title[data-typewriting="pending"] .underline {
+    visibility: hidden;
+  }
+
+  .title[data-typewriting="playing"] .underline::before {
+    animation: draw-stroke 540ms var(--underline-start) ease-out backwards;
+  }
+
+  .title[data-typewriting="playing"] .underline::after {
+    animation: draw-return 300ms calc(var(--underline-start) + 540ms) ease-out
+      backwards;
+  }
+
+  .section:has(.title[data-typewriting="pending"]) > table {
+    opacity: 0;
+  }
+
+  .section:has(.title[data-typewriting="playing"]) > table {
+    animation: reveal-table 280ms var(--underline-start) ease-out backwards;
+  }
+
+  .section:has(.title[data-typewriting="playing"]) > table > tbody > tr {
+    animation: reveal-row 320ms
+      calc(var(--underline-start) + var(--row-index) * 90ms) ease-out backwards;
+  }
+}
+
+@keyframes draw-stroke {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes draw-return {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes reveal-table {
+  from {
+    background-color: transparent;
+    border-color: transparent;
+  }
+}
+
+@keyframes reveal-row {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

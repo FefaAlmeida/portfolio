@@ -44,7 +44,7 @@ export function migrateProjectRole(payload) {
   if (normalizeRole(text).includes(normalizeRole(papel))) return result;
 
   const luminarLegacy = "Plataforma centralizada que viabiliza a transição energética ao baratear o acesso a painéis solares e simplificar o monitoramento em tempo real do parque solar. Modelo de adesão acessível (pagamento inicial focado na instalação + parcelas contínuas para aquisição das placas) integrado a um painel inteligente de monitoramento.";
-  const luminarDescription = "Como Desenvolvedora Fullstack, atuei na construção de uma plataforma centralizada criada para impulsionar a transição energética. O sistema democratiza o acesso à energia solar por meio de um modelo financeiro acessível (focado no custo de instalação com parcelamento das placas) e integra um painel inteligente para monitoramento de todo o parque solar em tempo real";
+  const luminarDescription = "Como Desenvolvedora Fullstack, atuei na construção de uma plataforma centralizada criada para impulsionar a transição energética. O sistema democratiza o acesso à energia solar por meio de um modelo financeiro acessível (focado no custo de instalação com parcelamento das placas) e integra um painel inteligente para monitoramento de todo o parque solar em tempo real.";
   if (papel === "Desenvolvedora Full-Stack" && text === luminarLegacy) {
     return { ...result, descricao: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: luminarDescription }] }] } };
   }

@@ -17,14 +17,23 @@ import {
 import { t } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
 import { projectCover } from "@/lib/project-media";
+import { cn } from "@/lib/utils";
 import ProjectFeatures from "./project-features";
 
 function Technologies({ items = [], label, compact = false }) {
   return (
-    <ul className="work-technologies flex flex-wrap gap-1" aria-label={label}>
+    <ul
+      className="work-technologies flex min-w-0 flex-wrap gap-1"
+      aria-label={label}
+    >
       {items.map((tech) => (
-        <li key={tech}>
-          <Badge className={compact ? "px-2 py-px text-[9px]" : ""}>
+        <li key={tech} className="min-w-0 max-w-full">
+          <Badge
+            className={cn(
+              "max-w-full wrap-anywhere whitespace-normal",
+              compact && "px-2 py-px text-[9px]",
+            )}
+          >
             {tech}
           </Badge>
         </li>
@@ -39,6 +48,11 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
   if (!projeto) return null;
   const m = t(locale);
   const cover = projectCover(projeto);
+  const luminarLogo =
+    projeto.id === "luminar" &&
+    cover.url &&
+    (!cover.name || cover.name === "luminar_logo.jpeg") &&
+    cover.color.toLowerCase() === "#fefefe";
   const development = projeto.tagDireita === "EM DESENVOLVIMENTO";
   const details = projeto.detalhes;
   const additional = [
@@ -53,7 +67,7 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
           className="work-card group relative isolate flex w-full min-w-0 cursor-pointer rounded-sm md:rounded-2xl text-left outline-none transition-transform duration-500 hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset motion-reduce:transform-none motion-reduce:transition-none"
           aria-label={ui("Ver detalhes de {0}", { 0: projeto.titulo })}
         >
-          <Card className="work-card-content w-full flex-1 gap-0 rounded-sm md:rounded-2xl border p-0 ring-0">
+          <Card className="work-card-content w-full flex-1 gap-0 rounded-sm md:rounded-2xl border p-0 ring-0 transition-colors duration-300 motion-reduce:transition-none">
             <Badge
               variant={development ? "development" : "completed"}
               className="absolute top-4 left-4 z-10 max-w-[calc(100%-2rem)] text-[9px]"
@@ -61,31 +75,42 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
               {ui(development ? "Em desenvolvimento" : "Concluído")}
             </Badge>
             <div
-              className="work-cover flex h-36 md:h-52 w-full items-center justify-center overflow-hidden"
-              style={{ backgroundColor: cover.color }}
+              className="work-cover relative flex aspect-video w-full items-center justify-center overflow-hidden"
+              style={{ backgroundColor: luminarLogo ? "#f4eee1" : cover.color }}
             >
               {/* biome-ignore lint/performance/noImgElement: authenticated draft media uses the original session. */}
               <img
                 src={cover.url || "/file.svg"}
                 alt={cover.alt || ""}
                 loading="lazy"
-                className="max-h-full max-w-full object-contain"
+                className={
+                  luminarLogo
+                    ? "max-h-[82%] max-w-[82%] object-contain mix-blend-multiply"
+                    : cover.fillsFrame
+                      ? "absolute inset-0 size-full object-cover"
+                      : "max-h-full max-w-full object-contain"
+                }
               />
             </div>
             <CardContent className="space-y-2 p-4 md:space-y-3 md:p-5">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="font-serif text-[26px] md:text-[30px] leading-tight font-normal">
+                <h3 className="min-w-0 font-serif text-[26px] md:text-[30px] leading-tight font-normal [overflow-wrap:anywhere]">
                   {projeto.titulo}
                 </h3>
-                <ArrowUpRight
-                  className="size-5 shrink-0 text-primary max-sm:hidden [@media(hover:none)]:hidden"
+                <span
+                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-primary"
                   aria-hidden="true"
-                />
+                >
+                  <span className="work-card-action hidden whitespace-nowrap opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 md:inline [@media(hover:none)]:opacity-100 motion-reduce:transition-none">
+                    {m.viewProject}
+                  </span>
+                  <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none" />
+                </span>
               </div>
               <RichText
                 value={projeto.pitch || projeto.subtitulo || projeto.descricao}
                 links={false}
-                className="line-clamp-2 min-h-[3.2em] text-[13px] leading-[1.6] text-muted-foreground"
+                className="line-clamp-2 min-h-[3.2em] text-[13px] leading-[1.6] text-muted-foreground [overflow-wrap:anywhere]"
               />
               <div className="hidden md:block">
                 <Technologies
@@ -94,26 +119,8 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
                   compact
                 />
               </div>
-              <span
-                className="work-mobile-action hidden md:flex items-center justify-end gap-1.5 text-xs font-medium text-primary sm:[@media(hover:hover)]:hidden"
-                aria-hidden="true"
-              >
-                {m.learnMore}
-                <ArrowUpRight className="size-3" />
-              </span>
             </CardContent>
           </Card>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 rounded-2xl bg-black/50 opacity-0 backdrop-blur-[1.5px] transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:hidden [@media(hover:none)]:hidden motion-reduce:transition-none"
-          />
-          <span
-            className="work-card-action pointer-events-none absolute top-1/2 left-1/2 z-20 inline-flex min-h-13 -translate-x-1/2 translate-y-0 scale-90 -rotate-4 items-center gap-3 rounded-lg bg-primary px-6 text-sm font-semibold whitespace-nowrap text-primary-foreground opacity-0 transition duration-500 group-hover:-translate-y-1/2 group-hover:scale-100 group-hover:rotate-0 group-hover:opacity-100 group-focus-visible:-translate-y-1/2 group-focus-visible:scale-100 group-focus-visible:rotate-0 group-focus-visible:opacity-100 max-sm:hidden [@media(hover:none)]:hidden motion-reduce:transition-none"
-            aria-hidden="true"
-          >
-            {m.learnMore}
-            <ArrowUpRight className="size-4" />
-          </span>
         </button>
       </DialogTrigger>
       <DialogContent
@@ -129,13 +136,13 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
             event.preventDefault();
           }
         }}
-        className="portfolio-project-modal flex h-dvh max-h-dvh w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-card p-0 sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100%-4rem)] sm:max-w-[880px] sm:rounded-[22px] sm:border data-[video-expanded=true]:inset-0 data-[video-expanded=true]:h-dvh data-[video-expanded=true]:max-h-none data-[video-expanded=true]:w-screen data-[video-expanded=true]:max-w-none data-[video-expanded=true]:translate-none data-[video-expanded=true]:rounded-none"
-        overlayClassName="bg-primary/20 backdrop-blur-md"
+        className="portfolio-project-modal flex h-dvh max-h-dvh w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-card p-0 max-sm:inset-0 max-sm:translate-none sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100%-4rem)] sm:max-w-[880px] sm:rounded-[22px] sm:border data-[video-expanded=true]:inset-0 data-[video-expanded=true]:h-dvh data-[video-expanded=true]:max-h-none data-[video-expanded=true]:w-screen data-[video-expanded=true]:max-w-none data-[video-expanded=true]:translate-none data-[video-expanded=true]:rounded-none"
+        overlayClassName="bg-black/70 backdrop-blur-sm dark:bg-black/70"
         showCloseButton={false}
         aria-describedby={undefined}
       >
-        <header className="grid shrink-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-3 px-5 pt-5 pb-4 sm:px-8 sm:pt-6">
-          <DialogTitle className="col-start-2 text-center font-serif text-[32px] leading-[1.15] font-normal tracking-tight sm:text-[38px]">
+        <header className="grid shrink-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 px-3 pt-3 pb-3 sm:gap-3 sm:px-8 sm:pt-6 sm:pb-4 [@media(max-height:480px)_and_(pointer:coarse)]:py-2">
+          <DialogTitle className="col-start-2 text-center font-serif text-[clamp(1.5rem,7vw,2rem)] leading-[1.15] font-normal tracking-tight [overflow-wrap:anywhere] sm:text-[38px]">
             {projeto.titulo}
           </DialogTitle>
           <DialogClose asChild>
@@ -149,7 +156,7 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
             </Button>
           </DialogClose>
         </header>
-        <div className="project-dialog-scroll work-modal-scroll min-h-0 flex-1 overflow-auto overscroll-contain px-5 pb-[max(28px,env(safe-area-inset-bottom))] sm:px-8 sm:pb-8">
+        <div className="project-dialog-scroll work-modal-scroll min-h-0 flex-1 overflow-auto overscroll-contain px-4 pb-[max(28px,env(safe-area-inset-bottom))] [overflow-wrap:anywhere] sm:px-8 sm:pb-8">
           <ProjectMedia project={projeto} />
           <div className="mt-6 space-y-3 text-sm leading-[1.85] text-muted-foreground">
             {projeto.descricao != null ? (

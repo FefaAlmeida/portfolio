@@ -1,0 +1,102 @@
+.copy {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: clamp(1rem, 1.75vw, 1.25rem);
+  font-weight: 400;
+  line-height: 1.7;
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+.letter {
+  display: inline;
+}
+
+.emphasis {
+  position: relative;
+  white-space: nowrap;
+}
+
+.emphasis::after {
+  position: absolute;
+  right: 0;
+  bottom: -0.08em;
+  left: 0;
+  height: 0.28em;
+  border-bottom: 2px solid var(--primary);
+  border-radius: 45% 55% 30% 40%;
+  content: "";
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-typewriting] .letter,
+  :global([data-typewriting-scene]) .letter {
+    opacity: 0;
+  }
+
+  .visual[data-typewriting] .emphasis::after,
+  :global([data-typewriting-scene]) .emphasis::after {
+    transform: scaleX(0) rotate(-1deg);
+  }
+
+  [data-typewriting="playing"] .letter,
+  :global(
+      [data-typewriting-scene][aria-hidden="false"]:has(
+        [data-formation-started]
+      )
+    )
+    .letter {
+    animation: write-letter 1ms
+      var(
+        --write-delay,
+        calc(
+          var(--write-start, 0ms) +
+          var(--char-index) *
+          var(--letter-interval)
+        )
+      )
+      step-start forwards;
+  }
+
+  [data-experience-sequence]:has(:focus-visible)
+    [data-experience-typewriting]
+    .letter {
+    opacity: 1;
+    animation: none;
+  }
+
+  .visual[data-typewriting="playing"] .emphasis::after,
+  :global(
+      [data-typewriting-scene][aria-hidden="false"]:has(
+        [data-formation-started]
+      )
+    )
+    .emphasis::after {
+    animation: draw-underline 500ms
+      var(--underline-delay, calc(var(--end-index) * var(--letter-interval)))
+      ease-out forwards;
+  }
+}
+
+@keyframes write-letter {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes draw-underline {
+  to {
+    transform: scaleX(1) rotate(-1deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .copy {
+    max-width: 54ch;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+}

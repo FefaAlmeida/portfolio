@@ -1,0 +1,35 @@
+.portrait {
+  position: relative;
+}
+
+.portrait > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.portrait > canvas[data-ready] {
+  visibility: visible;
+}
+
+.portrait:has(> canvas[data-ready]) > img {
+  opacity: 0;
+}
+
+.control {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.control:disabled {
+  visibility: hidden;
+}

@@ -1,0 +1,163 @@
+.story {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.viewport {
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+
+.track {
+  display: flex;
+  transform: translateX(calc(var(--active-step) * -100%));
+  transition: transform 850ms cubic-bezier(.76, 0, .24, 1);
+}
+
+.slide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(1.2rem, 4vw, 3rem);
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 1.15rem 0 1.3rem;
+}
+
+.controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.controls button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.controls button[aria-disabled="true"] {
+  color: var(--muted-foreground);
+  opacity: 0.48;
+  cursor: default;
+}
+
+.controls button[aria-disabled="false"]:hover {
+  border-color: var(--primary);
+}
+
+.controls button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.scene {
+  --scene-height: clamp(210px, 29vw, 330px);
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  height: var(--scene-height);
+  overflow: hidden;
+  background-color: transparent;
+  background-image: linear-gradient(color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 25% 25%;
+}
+
+.scene::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 38%, var(--background) 100%);
+  content: "";
+  pointer-events: none;
+}
+
+
+.lens {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(98%, 470px, calc(var(--scene-height) * 1.45));
+  height: auto;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: translate(-50%, -50%);
+}
+
+.lens:disabled { cursor: default; }
+.lens:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.lens canvas { display: block; width: 100%; height: auto; }
+.brain { transform: translate(-50%, -50%) rotate(-5deg); }
+.gear { transform: translate(-50%, -50%) rotate(-8deg); }
+.portraitConnections { display: none; }
+
+.thought, .outcome {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  color: var(--primary);
+  font: 400 clamp(1.3rem, 3vw, 2rem)/1.2 var(--font-playfair), Georgia, serif;
+  transform: translate(-50%, -50%);
+}
+
+.portraitConnections { position: absolute; inset: 3% 0; }
+.portraitConnections svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.portraitConnections path { stroke: var(--primary); stroke-width: 1.2; stroke-dasharray: 300; stroke-dashoffset: 300; }
+.portraitConnections circle { fill: #ffe3f4; opacity: 0; }
+.portraitConnections .brainBase { fill: color-mix(in srgb, var(--primary) 13%, var(--background)); stroke: color-mix(in srgb, var(--primary) 60%, transparent); stroke-width: 1; }
+.portraitConnections .brainFolds path { fill: none; stroke: color-mix(in srgb, var(--primary) 35%, var(--background)); stroke-width: 1; stroke-dasharray: none; stroke-dashoffset: 0; }
+.portraitConnections .brainLinks path { fill: none; stroke: #f3a9d0; stroke-width: 1.35; stroke-dasharray: 260; stroke-dashoffset: 260; }
+.portraitConnections .brainLinks circle { fill: #ffe3f4; opacity: 0; }
+.visible .slide[aria-hidden="false"] .portraitConnections path { animation: draw 1.8s 250ms ease-out forwards; }
+.visible .slide[aria-hidden="false"] .portraitConnections .brainFolds path { animation: none; }
+.visible .slide[aria-hidden="false"] .portraitConnections circle { animation: appear 350ms calc(450ms + var(--dot-index, 0) * 100ms) forwards; }
+.visible .slide[aria-hidden="false"] .portraitConnections .brainLinks path { animation: draw 1.8s 650ms ease-out forwards; }
+.visible .slide[aria-hidden="false"] .portraitConnections .brainLinks circle { animation: appear 350ms 1.4s forwards; }
+
+.caption {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 5.4em;
+}
+
+@keyframes appear { to { opacity: .88; transform: scale(1); } }
+@keyframes draw { from { stroke-dasharray: 500; stroke-dashoffset: 500; } to { stroke-dasharray: 500; stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .track { transition: none; }
+  .portraitConnections path { stroke-dashoffset: 0; }
+  .portraitConnections circle { opacity: 1; }
+}
+
+@media (width < 36rem), (width < 48rem) and (orientation: portrait) {
+  .slide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 0.75rem;
+    padding-top: 0;
+  }
+
+  .scene {
+    --scene-height: clamp(10rem, 52vw, 14rem);
+    grid-column: 1;
+  }
+
+  .slide .caption {
+    grid-row: 2;
+    min-height: 0;
+  }
+}
+
+@media (width < 48rem) {
+  .slide .caption {
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+}

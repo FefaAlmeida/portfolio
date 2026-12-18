@@ -1,0 +1,102 @@
+.opening {
+  --fill-delay: 1340ms;
+  --fill-duration: 270ms;
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: none;
+  place-items: center;
+  pointer-events: none;
+  background: var(--background);
+}
+
+:global(.dark) .opening {
+  background: radial-gradient(
+    ellipse at center,
+    #19263a,
+    var(--background) 70%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-play-portfolio-opening]:not(:has(:focus-visible))) .opening {
+    display: grid;
+    animation: unveil 300ms ease-in-out
+      calc(var(--fill-delay) + var(--fill-duration) + 90ms) both;
+  }
+}
+
+.mark {
+  width: clamp(7rem, 27vw, 11rem);
+  height: auto;
+}
+
+.flourish,
+.stem,
+.bar {
+  fill: none;
+  stroke: white;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  animation: write linear both;
+}
+
+.flourish {
+  animation-delay: 100ms;
+  animation-duration: 515ms;
+}
+
+.stem {
+  animation-delay: 610ms;
+  animation-duration: 525ms;
+}
+
+.bar {
+  animation-delay: 1140ms;
+  animation-duration: 165ms;
+}
+
+.ink {
+  fill: var(--foreground);
+  animation: fill-letter var(--fill-duration) ease-in-out var(--fill-delay) both;
+}
+
+.outline {
+  stroke: #8d622a;
+  animation: unveil var(--fill-duration) ease-in-out var(--fill-delay) both;
+}
+
+:global(.dark) .outline {
+  stroke: var(--primary);
+}
+
+@keyframes write {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  6%,
+  to {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fill-letter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes unveil {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

@@ -1,6 +1,6 @@
 {
   "pt-BR": {
-    "heroTitle": "Transformando aprendizado em projetos e conquistas.",
+    "heroTitle": "Técnica em Desenvolvimento de Sistemas | Tecnologia, comunicação e gestão de projetos",
     "aboutTitle": "Sobre mim",
     "aboutParagraphs": {
       "type": "doc",
@@ -13,7 +13,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Minha curiosidade me leva a buscar novos conhecimentos e, principalmente, a entender como eles podem ser transformados em algo concreto. Gosto de pensar em soluções criativas para problemas reais, especialmente quando podem facilitar a vida, ajudar alguém ou transformar uma realidade."
+              "text": "A minha ambição de entender o mundo e seus porquês me leva a questionar profundamente cada cenário que encontro."
             }
           ]
         },
@@ -25,7 +25,7 @@
           "content": [
             {
               "type": "text",
-              "text": "É no SENAI que encontro espaço para colocar essa vontade em prática. Ao desenvolver projetos de sistemas e aplicações web, transformo o que aprendo em experiências concretas, testando ideias, enfrentando desafios e descobrindo novas formas de solucionar problemas."
+              "text": "Ao observar as partes, procuro entender o que as conecta, o que está por trás de cada situação e quais consequências cada caminho pode trazer."
             }
           ]
         },
@@ -37,13 +37,13 @@
           "content": [
             {
               "type": "text",
-              "text": "Essa busca por aprender e criar também ultrapassa a tecnologia. Por meio de projetos extracurriculares e experiências escolares, tenho contato com diferentes pessoas, ideias e realidades, o que alimenta minha vontade de continuar aprendendo e usar aquilo que aprendo para contribuir com as pessoas ao meu redor."
+              "text": "É desse processo que surgem as conexões que me ajudam a pensar em soluções."
             }
           ]
         }
       ]
     },
-    "introGreeting": "Oie! Meu nome é",
+    "introGreeting": "Olá, meu nome é",
     "introName": "Fernanda",
     "introSurname": "Gabriela.",
     "introDescription": {
@@ -54,7 +54,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Desenvolvo aplicações web e participo de projetos de educação, comunicação e voluntariado."
+              "text": "Busco minha primeira oportunidade profissional, com interesse em vagas de jovem aprendiz. Quero contribuir com projetos em equipe e seguir aprendendo na prática."
             }
           ]
         }
@@ -64,10 +64,61 @@
     "imagemId": null,
     "imagemSecundariaId": null,
     "imagemAlt": "Fernanda Gabriela durante uma viagem",
-    "imagemSecundariaAlt": ""
+    "imagemSecundariaAlt": "",
+    "projectsTitle": "Projetos de tecnologia",
+    "projectsIntro": "Levo essa curiosidade para os meus projetos. Antes de pensar no que construir, procuro entender quem vai usar e o que posso facilitar no dia a dia dessas pessoas.",
+    "experienceIntro": "A mesma vontade de resolver problemas que me levou à tecnologia também me aproximou de projetos de educação, comunicação e voluntariado.",
+    "skillsTitle": "Ferramentas e tecnologias",
+    "frontendSkills": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Chakra UI"
+    ],
+    "backendSkills": [
+      "Node.js",
+      "Express",
+      "Fastify",
+      "PHP"
+    ],
+    "databaseSkills": [
+      "SQL",
+      "SQLite",
+      "PostgreSQL"
+    ],
+    "otherSkills": [
+      "Git",
+      "GitHub",
+      "Canva",
+      "OneDrive",
+      "Word",
+      "Excel",
+      "PowerPoint"
+    ],
+    "educationTitle": "Formação e idiomas",
+    "technicalCourse": "Técnico em Desenvolvimento de Sistemas",
+    "technicalSchool": "SENAI São Caetano do Sul",
+    "technicalStart": "2025-01",
+    "technicalEnd": "2026-12",
+    "secondaryCourse": "Ensino médio concluído",
+    "secondarySchool": "SESI 222",
+    "secondaryYear": "2026",
+    "languages": [
+      "Português (Brasil)",
+      "Inglês (B2)",
+      "Espanhol (A1)"
+    ],
+    "contactTitle": "Vamos construir algo juntos?",
+    "contactDescription": "Estou aberta a oportunidades de jovem aprendiz e a conversar sobre projetos e experiências.",
+    "resumePtUrl": "/fernanda-gabriela-curriculo.pdf",
+    "resumeEnUrl": "/fernanda-gabriela-resume.pdf"
   },
   "en-US": {
-    "heroTitle": "Turning what I learn into projects and achievements.",
+    "heroTitle": "Technical training in Systems Development | Technology, communications and project management",
     "aboutTitle": "About me",
     "aboutParagraphs": {
       "type": "doc",
@@ -80,7 +131,7 @@
           "content": [
             {
               "type": "text",
-              "text": "My curiosity drives me to learn new things and, above all, understand how to turn them into something tangible. I enjoy finding creative solutions to real problems, especially when they can make life easier, help someone, or change things for the better."
+              "text": "My ambition to understand the world and its whys leads me to question each situation I encounter in depth."
             }
           ]
         },
@@ -92,7 +143,7 @@
           "content": [
             {
               "type": "text",
-              "text": "At SENAI, I find opportunities to put that drive into practice. By developing software projects and web applications, I turn what I learn into hands-on experience: testing ideas, tackling challenges, and discovering new ways to solve problems."
+              "text": "As I look at its parts, I try to understand what connects them, what lies behind each situation, and what consequences each path may bring."
             }
           ]
         },
@@ -104,13 +155,13 @@
           "content": [
             {
               "type": "text",
-              "text": "My drive to learn and create also goes beyond technology. Through extracurricular projects and school experiences, I encounter different people, ideas, and perspectives. These experiences inspire me to keep learning and use that knowledge to contribute to the people around me."
+              "text": "This process is where the connections that help me think through solutions begin."
             }
           ]
         }
       ]
     },
-    "introGreeting": "Hi! My name is",
+    "introGreeting": "Hello, my name is",
     "introName": "Fernanda",
     "introSurname": "Gabriela.",
     "introDescription": {
@@ -121,7 +172,7 @@
           "content": [
             {
               "type": "text",
-              "text": "I develop web applications and take part in education, communication, and volunteering projects."
+              "text": "I’m looking for my first professional opportunity, including apprenticeships. I want to contribute to team projects and keep learning through hands-on work."
             }
           ]
         }
@@ -131,6 +182,57 @@
     "imagemId": null,
     "imagemSecundariaId": null,
     "imagemAlt": "Fernanda Gabriela on a trip",
-    "imagemSecundariaAlt": ""
+    "imagemSecundariaAlt": "",
+    "projectsTitle": "Technology projects",
+    "projectsIntro": "I bring that same curiosity to my projects. Before deciding what to build, I try to understand who will use it and what could make their day a little easier.",
+    "experienceIntro": "The same drive to solve problems that drew me to technology also led me to projects in education, communication, and volunteering.",
+    "skillsTitle": "Tools and technologies",
+    "frontendSkills": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Chakra UI"
+    ],
+    "backendSkills": [
+      "Node.js",
+      "Express",
+      "Fastify",
+      "PHP"
+    ],
+    "databaseSkills": [
+      "SQL",
+      "SQLite",
+      "PostgreSQL"
+    ],
+    "otherSkills": [
+      "Git",
+      "GitHub",
+      "Canva",
+      "OneDrive",
+      "Word",
+      "Excel",
+      "PowerPoint"
+    ],
+    "educationTitle": "Education and languages",
+    "technicalCourse": "Technical Program in Systems Development",
+    "technicalSchool": "SENAI São Caetano do Sul",
+    "technicalStart": "2025-01",
+    "technicalEnd": "2026-12",
+    "secondaryCourse": "High school diploma",
+    "secondarySchool": "SESI 222",
+    "secondaryYear": "2026",
+    "languages": [
+      "Portuguese (Brazil)",
+      "English (B2)",
+      "Spanish (A1)"
+    ],
+    "contactTitle": "Let’s build something together?",
+    "contactDescription": "I’m open to apprenticeships and conversations about my projects and experience.",
+    "resumePtUrl": "/fernanda-gabriela-curriculo.pdf",
+    "resumeEnUrl": "/fernanda-gabriela-resume.pdf"
   }
 }

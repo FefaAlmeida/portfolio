@@ -8,7 +8,7 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-geist-sans);
-  --font-serif: Georgia, "Times New Roman", serif;
+  --font-serif: var(--portfolio-type, Georgia), "Times New Roman", serif;
   --font-display: var(--font-playfair);
   --color-action: var(--action);
   --color-recognition: var(--recognition);
@@ -46,6 +46,7 @@
 
 :root {
   color-scheme: light;
+  --portfolio-pink: #ffc3e0;
   --background: #f4eee1;
   --foreground: #302729;
   --card: #fcfaf6;
@@ -171,106 +172,219 @@
   }
 }
 
-/* On mobile, connectors live above each card and never cross its content. */
-@media (max-width: 767px) {
-  .experience-stories {
-    margin-top: 0.75rem;
+.experience-journal {
+  color-scheme: dark;
+  --background: #000;
+  --card: #000;
+  --foreground: #fff6fa;
+  --muted-foreground: #c9bbc3;
+  --primary: var(--portfolio-pink);
+  --primary-foreground: #000;
+  --highlight: var(--primary);
+  --timeline: #59404e;
+  --border: #392c34;
+}
+
+#contato .portfolio-section-heading {
+  text-shadow:
+    0 1px 2px #000,
+    0 0 7px #000,
+    0 0 12px #000;
+}
+
+.experience-timeline {
+  --experience-timeline-joint: color-mix(in srgb, var(--primary) 62%, var(--timeline));
+  --experience-timeline-center: color-mix(in srgb, var(--primary) 22%, var(--timeline));
+}
+
+@keyframes experience-timeline-draw {
+  from {
+    clip-path: inset(0 0 100%);
   }
 
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes experience-branch-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes experience-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .experience-stories {
+    --experience-photo-duration: 320ms;
+    --experience-branch-duration: 320ms;
+    --experience-marker-duration: 80ms;
+    --experience-heading-interval: 20ms;
+    --letter-interval: 9ms;
+  }
+
+  .experience-story {
+    --experience-heading-delay: calc(
+      var(--experience-photo-duration) + var(--experience-branch-duration) +
+        var(--experience-marker-duration)
+    );
+    --experience-description-delay: calc(
+      var(--experience-heading-delay) +
+        var(--experience-heading-length) * var(--experience-heading-interval) +
+        100ms
+    );
+  }
+
+  .experience-story-no-image,
+  .experience-timeline-branch[data-no-image] {
+    --experience-photo-duration: 0ms;
+  }
+
+  @supports (view-timeline: --experience-axis block calc(100% - 1px) 0px) {
+    .experience-timeline {
+      /* Follow the bottom edge of the scrollport as the timeline is drawn. */
+      view-timeline: --experience-axis block calc(100% - 1px) 0px;
+      animation: experience-timeline-draw linear both;
+      animation-timeline: --experience-axis;
+    }
+  }
+
+  .experience-timeline-branch path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .experience-timeline-branch circle {
+    opacity: 0;
+  }
+
+  .experience-timeline-branch[data-drawn="true"] path {
+    animation: experience-branch-draw var(--experience-branch-duration)
+      ease-out var(--experience-photo-duration) forwards;
+  }
+
+  .experience-timeline-branch[data-drawn="true"] circle {
+    animation: experience-fade-in var(--experience-marker-duration) ease-out
+      calc(var(--experience-photo-duration) + var(--experience-branch-duration))
+      forwards;
+  }
+
+  .experience-story[data-experience-sequence] :is(.experience-figure, .experience-links) {
+    opacity: 0;
+  }
+
+  [data-experience-sequence="playing"] .experience-figure {
+    animation: experience-fade-in var(--experience-photo-duration) ease-out
+      forwards;
+  }
+
+  .experience-story-heading {
+    --write-start: var(--experience-heading-delay);
+    --letter-interval: var(--experience-heading-interval);
+  }
+
+  .experience-context,
+  .experience-body [data-experience-typewriting] {
+    --write-start: calc(
+      var(--experience-description-delay) + var(--experience-context-length, 0) *
+        var(--letter-interval)
+    );
+  }
+
+  [data-experience-sequence="playing"] .experience-links {
+    animation: experience-fade-in 1ms step-end
+      calc(
+        var(--experience-description-delay) +
+          var(--experience-description-length) * var(--letter-interval)
+      ) forwards;
+  }
+
+  .experience-story[data-experience-sequence]:has(:focus-visible) :is(.experience-figure, .experience-links) {
+    opacity: 1;
+    animation: none;
+  }
+
+  @media (min-width: 768px) {
+    [data-experience-sequence] .experience-date {
+      opacity: 0;
+    }
+
+    [data-experience-sequence="playing"] .experience-date {
+      animation: experience-fade-in 1ms step-end var(--experience-photo-duration) forwards;
+    }
+
+    [data-experience-sequence]:has(:focus-visible) .experience-date {
+      opacity: 1;
+      animation: none;
+    }
+  }
+}
+
+@media (width < 48rem) {
   .experience-story,
   .experience-story:last-of-type {
-    gap: 0;
-    padding: 0;
+    --experience-marker-offset: 0.875rem;
+    row-gap: 0.625rem;
+    padding: 0 0 1.75rem 1.25rem;
   }
 
-  .experience-date {
-    justify-self: stretch;
-    justify-content: flex-end;
-    padding: 1.5rem 0;
+  .experience-story:last-of-type {
+    padding-bottom: 0;
   }
 
-  .experience-date::before,
-  .experience-date::after {
+  .experience-story:not(:last-of-type)::before {
     content: "";
     position: absolute;
-    right: 19px;
+    inset-block: var(--experience-marker-offset)
+      calc(-1 * var(--experience-marker-offset));
+    inset-inline-start: 0.25rem;
     width: 1px;
-    height: 1.5rem;
-    background: rgb(163 163 163 / 45%);
-  }
-
-  .experience-story:nth-of-type(even) .experience-date {
-    justify-content: flex-start;
-  }
-
-  .experience-story:nth-of-type(even) .experience-date::before,
-  .experience-story:nth-of-type(even) .experience-date::after {
-    right: auto;
-    left: 19px;
+    background: var(--timeline);
+    pointer-events: none;
   }
 
   .experience-date::before {
-    top: 0;
-  }
-
-  .experience-date::after {
-    bottom: 0;
-  }
-
-  .experience-story:first-of-type .experience-date {
-    padding-top: 0;
-  }
-
-  .experience-story:first-of-type .experience-date::before {
-    content: none;
+    content: "";
+    position: absolute;
+    inset-block-start: var(--experience-marker-offset);
+    inset-inline-start: calc(-1rem + 0.5px);
+    width: 0.5rem;
+    height: 0.5rem;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--primary);
+    border-radius: 50%;
+    background: var(--background);
   }
 
   .experience-date-label {
-    position: relative;
-    padding: 0.45rem 0.75rem;
-    border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
-    border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--card) 90%, transparent);
-    color: var(--muted-foreground);
-    font-size: 11px;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    padding-block: 0.25rem;
+    overflow-wrap: anywhere;
   }
 
   .experience-date-label svg {
     width: 13px;
     height: 13px;
-    color: color-mix(in srgb, var(--primary) 70%, var(--muted-foreground));
+    flex-shrink: 0;
   }
 
   .experience-card {
-    background: rgb(255 255 255 / 35%);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-
-  .experience-card {
+    background: var(--card);
     display: grid;
     gap: 1rem;
     min-width: 0;
     padding: 1rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-  }
-
-  .dark .experience-card {
-    background: color-mix(in srgb, var(--card) 88%, transparent);
-    border-color: color-mix(in srgb, var(--border) 70%, transparent);
+    overflow-wrap: anywhere;
   }
 
   .experience-card > * {
     min-width: 0;
-  }
-
-  .experience-context p,
-  p.experience-context,
-  .experience-body p {
-    text-align: justify;
   }
 
   .bubble-field {

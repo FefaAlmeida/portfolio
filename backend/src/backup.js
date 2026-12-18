@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
-import { openDatabase } from "./db.js";
+import { databaseVersion, openDatabase } from "./db.js";
 export const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const tables = ["migrations", "admin", "entries", "assets", "entry_i18n", "i18n_settings", "translation_usage", "translation_reviews"];
 function logicalState(db) {
@@ -130,7 +130,7 @@ export async function restoreBackup(directory, storage, database) {
   });
   try {
     if (
-      source.prepare("SELECT MAX(version) AS v FROM migrations").get().v > 8
+      source.prepare("SELECT MAX(version) AS v FROM migrations").get().v > databaseVersion
     )
       throw new Error("Versão de banco incompatível.");
   } finally {

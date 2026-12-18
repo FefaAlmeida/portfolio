@@ -228,7 +228,12 @@ export default function ProjectMedia({ project }) {
                     ? ui("Capa de {0}", { 0: project.titulo })
                     : ui("{0} — tela {1}", { 0: project.titulo, 1: index + 1 }))
                 }
-                className="h-full w-full object-contain"
+                className={cn(
+                  "h-full w-full",
+                  cover.fillsFrame && item.assetId === project.capaId
+                    ? "object-cover"
+                    : "object-contain",
+                )}
               />
             </div>
             {item.legenda && (
@@ -237,7 +242,9 @@ export default function ProjectMedia({ project }) {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <ImageNavigation count={media.length} />
+      {(!cover.fillsFrame || media.length > 1) && (
+        <ImageNavigation count={media.length} />
+      )}
     </Carousel>
   );
 }

@@ -7,6 +7,8 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
 } from "@/components/ui/carousel";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
@@ -151,6 +153,16 @@ export default function ExperienceGallery({ item }) {
                 <CarouselItem key={slide.url}>{frame(slide)}</CarouselItem>
               ))}
             </CarouselContent>
+            <CarouselPrevious
+              variant="default"
+              className="left-2 size-11 md:hidden"
+              aria-label={ui("Imagem anterior")}
+            />
+            <CarouselNext
+              variant="default"
+              className="right-2 size-11 md:hidden"
+              aria-label={ui("Próxima imagem")}
+            />
             <div
               aria-hidden="true"
               className="absolute inset-x-0 bottom-0 h-[5px] bg-highlight/15"
@@ -161,7 +173,6 @@ export default function ExperienceGallery({ item }) {
               />
             </div>
             <Button
-              variant="brand"
               size="icon"
               className="absolute right-3 bottom-[17px] size-11 rounded-md"
               onClick={() => setPaused((value) => !value)}

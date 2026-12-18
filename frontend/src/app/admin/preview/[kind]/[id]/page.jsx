@@ -40,16 +40,18 @@ export default async function Preview({ params, searchParams }) {
         <h1>{ui("Prévia do rascunho")}</h1>
         <p>{ui("Somente você pode ver esta versão.")}</p>
       </header>
-      {kind === "projetos" && (
-        <div className="mx-auto max-w-xl p-6">
-          <p className="mb-4">
-            {ui("Clique no card para conferir os detalhes.")}
-          </p>
-          <ArticlePreviewCard projeto={item} locale={locale} />
-        </div>
-      )}
-      {kind === "experiencias" && <Experiencias experiencias={[item]} />}
-      {kind === "premios" && <Premios premiosData={[item]} locale={locale} />}
+      <div data-portfolio="" className="dark bg-background text-foreground">
+        {kind === "projetos" && (
+          <div className="mx-auto max-w-xl p-6">
+            <p className="mb-4">
+              {ui("Clique no card para conferir os detalhes.")}
+            </p>
+            <ArticlePreviewCard projeto={item} locale={locale} />
+          </div>
+        )}
+        {kind === "experiencias" && <Experiencias experiencias={[item]} />}
+        {kind === "premios" && <Premios premiosData={[item]} locale={locale} />}
+      </div>
     </I18nProvider>
   );
 }

@@ -159,6 +159,22 @@
   margin-top: auto;
   padding-top: 28px;
 }
+.admin-shell .admin-archive {
+  width: 100%;
+  justify-content: flex-start;
+  margin-bottom: 12px;
+  color: var(--admin-muted);
+}
+.admin-shell .admin-archive[aria-current="page"] {
+  border-color: var(--admin-pink);
+  color: var(--admin-pink);
+}
+.admin-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
 .admin-shell .eyebrow {
   font-size: 10px;
   font-weight: 600;
@@ -1133,7 +1149,19 @@
     padding: 20px;
   }
 }
-@media (max-width: 850px) {
+@media (max-width: 850px),
+  (max-width: 1000px) and (max-height: 480px) and (pointer: coarse) {
+  .admin-shell:has(> .admin-workspace) {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .admin-main,
+  .admin-sidebar,
+  .admin-edit,
+  .admin-list > :is(ol, .admin-empty, .admin-loading) {
+    overflow: visible;
+  }
   .list-heading {
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -1172,7 +1200,7 @@
     flex-direction: row;
     overflow-x: auto;
     gap: 8px;
-    scrollbar-width: none;
+    scrollbar-width: thin;
     padding: 4px;
     margin: -4px;
   }
@@ -1336,7 +1364,9 @@
   }
   .admin-field input,
   .admin-field textarea,
-  .admin-field select {
+  .admin-field select,
+  .admin-search input,
+  .admin-shell .tiptap {
     font-size: 16px;
   }
   .upload-control {

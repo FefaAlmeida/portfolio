@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ storageState: { cookies: [], origins: [] }, locale: "en-US" });
 
-test("first visit requires confirmation, updates dialog language, and remembers preference", async ({
+test("first visit defaults to Portuguese and remembers a switch to English", async ({
   page,
   context,
 }) => {
@@ -11,18 +11,10 @@ test("first visit requires confirmation, updates dialog language, and remembers 
     window.languageNavigationMarker = true;
   });
   const dialog = page.getByRole("dialog");
-  await expect(
-    dialog.getByRole("heading", { name: "Which language do you prefer?" }),
-  ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("radio", { name: /Português/ }).check();
-  await expect(
-    dialog.getByRole("heading", { name: "Qual idioma você prefere?" }),
-  ).toBeVisible();
-  await dialog.getByRole("radio", { name: /English/ }).check();
-  await dialog
-    .getByRole("button", { name: "Continue in this language" })
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await expect(dialog).toHaveCount(0);
+  await page
+    .getByRole("link", { name: "English version", exact: true })
     .click();
   await expect(page).toHaveURL(/\/en\?source=test#projetos$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
@@ -73,7 +65,7 @@ test("language links and browser history update the page without reloading", asy
     );
     await expect(
       page.getByRole("heading", {
-        name: english ? "Projects" : "Projetos",
+        name: english ? "Technology projects" : "Projetos de tecnologia",
         exact: true,
       }),
     ).toBeVisible();

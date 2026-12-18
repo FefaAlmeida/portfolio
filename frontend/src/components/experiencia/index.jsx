@@ -2,20 +2,31 @@
 
 import { ArrowUpRight, CalendarDays } from "lucide-react";
 import { useId } from "react";
-import {
-  Container,
-  Section,
-  SectionHeading,
-} from "@/components/portfolio/section";
+import RoomBackground from "@/components/portfolio/room-background";
+import { Container, Section } from "@/components/portfolio/section";
+import { TypewritingLetters } from "@/components/portfolio/typewritten-text";
 import RichText from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
+import defaults from "@/i18n/default-site.json";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import ExperienceGallery from "./gallery";
+import ExperienceIntro from "./intro";
 import ExperienceTimeline from "./timeline";
 
 const copyClass =
   "text-sm leading-[1.85] text-muted-foreground [&_strong]:font-semibold [&_strong]:text-highlight";
+
+function renderLetters(letters, start) {
+  return <TypewritingLetters letters={letters} start={start} />;
+}
+
+function textLength(node) {
+  if (typeof node === "string") return Array.from(node).length;
+  return node?.text
+    ? textLength(node.text)
+    : (node?.content?.reduce((sum, child) => sum + textLength(child), 0) ?? 0);
+}
 
 function Instagram({ size = 17, ...props }) {
   return (
@@ -57,54 +68,100 @@ function participationPeriod(item, ui) {
     : item.periodo;
 }
 
-export default function Experiencias({ experiencias = [] }) {
-  const { ui } = useI18n();
+function isPublishedLink(value, instagram) {
+  if (!/^https?:\/\//i.test(value || "")) return false;
+  try {
+    const { hostname, pathname } = new URL(value);
+    if (/(?:^|\.)example\.(?:com|net|org)$/i.test(hostname)) return false;
+    if (!instagram) return true;
+    return /(?:^|\.)instagram\.com$/i.test(hostname) && pathname !== "/";
+  } catch {
+    return false;
+  }
+}
+
+export default function Experiencias({
+  experiencias = [],
+  highlights = false,
+  showBackground = true,
+  intro,
+  previewIntro = false,
+}) {
+  const { locale, ui } = useI18n();
   const instance = useId();
-  if (!experiencias.length) return null;
+  if (!experiencias.length && !previewIntro) return null;
   const anchor = (item) =>
     `experiencia-${item.id === "preview" ? instance : item.id}`;
+  const metrics = highlights
+    ? [
+        ["exp-04", "6", ui("Colaboradores supervisionados no VAF")],
+        ["exp-04", "15+", ui("Textos publicados no VAF")],
+        ["exp-05", "10", ui("Integrantes do Jornal SESI 222")],
+        ["exp-03", "50+", ui("Alunos atendidos em aulas do MatMov")],
+      ].filter(([id]) => experiencias.some((item) => item.id === id))
+    : [];
 
   return (
     <Section
       id="experiencias"
-      className="experience-journal border-t border-timeline pt-7 pb-10 md:pt-18 md:pb-12"
+      className="experience-journal pt-7 pb-10 md:pt-18 md:pb-12"
       aria-labelledby={`experience-title-${instance}`}
+      bubbles={false}
     >
+      {showBackground && <RoomBackground />}
       <Container>
-        <p className="hidden md:block mb-3 text-[11px] font-semibold tracking-[.14em] text-primary uppercase">
-          {ui("Além da sala de aula")}
-        </p>
-        <SectionHeading
+        <ExperienceIntro
           id={`experience-title-${instance}`}
-          title={
-            <>
-              <span className="md:hidden">
-                {ui("Experiências")}{" "}
-                <span className="mt-2 block font-sans text-xs font-medium tracking-[.12em] text-primary uppercase">
-                  {ui("Extracurriculares")}
-                </span>
-              </span>
-              <span className="hidden md:inline">
-                {ui("Experiências extracurriculares")}
-              </span>
-            </>
+          locale={locale}
+          text={intro ?? defaults[locale].experienceIntro}
+          emphasis={
+            locale === "en-US"
+              ? /(solve problems|technology|volunteering)/i
+              : /(resolver problemas|tecnologia|voluntariado)/i
           }
-          className="mb-0 [&_h2]:font-serif [&_h2]:text-[clamp(2.75rem,12vw,3.5rem)] [&_h2]:leading-[1.15] md:[&_h2]:font-display md:[&_h2]:text-[clamp(2rem,4vw,3.125rem)] md:[&_h2]:leading-[1.2] [&_p]:hidden md:[&_p]:block [&_p]:mt-3.5 md:[&_p]:font-sans md:[&_p]:text-[15px] md:[&_p]:leading-[1.85]"
-          description={ui("Educação, comunicação e voluntariado")}
         />
-        <div className="experience-stories relative">
-          <ExperienceTimeline />
+        {metrics.length > 0 && (
+          <ul className="my-8 grid grid-cols-2 gap-4 sm:grid-cols-4 md:mb-12">
+            {metrics.map(([id, value, label]) => (
+              <li key={label} className="border-t border-timeline pt-4">
+                <a
+                  href={`#experiencia-${id}`}
+                  className="block min-h-11 wrap-anywhere rounded-sm focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <span className="block font-serif text-4xl leading-none text-primary md:text-5xl">
+                    {value}
+                  </span>
+                  <span className="mt-2 block text-sm leading-snug text-muted-foreground">
+                    {label}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="experience-stories relative mt-8 md:mt-12">
+          {experiencias.length > 0 && (
+            <ExperienceTimeline key={experiencias.map(anchor).join(",")} />
+          )}
           {experiencias.map((item, index) => {
             const reversed = index % 2 === 1;
             const [context, contribution] = paragraphs(item.descricao);
+            const contextLength = textLength(context);
+            const category = Array.from(item.categoria || "");
+            const title = Array.from(item.titulo || "");
+            const role = Array.from(item.papel || "");
             const links = [
               [item.siteUrl, ui("Site"), null],
               [item.instagramUrl, ui("Instagram"), Instagram],
-            ].filter(([url]) => /^https?:\/\//i.test(url || ""));
+            ].filter(([url, , icon]) => isPublishedLink(url, Boolean(icon)));
             return (
               <article
                 key={item.id}
                 id={anchor(item)}
+                style={{
+                  "--experience-heading-length":
+                    category.length + title.length + role.length,
+                }}
                 className={cn(
                   "experience-story relative grid scroll-mt-28 grid-cols-1 gap-y-4 pt-6 pb-10 pl-6 outline-none last:pb-10 md:last:pb-20 focus-visible:ring-2 focus-visible:ring-primary md:grid-cols-2 md:grid-rows-[auto_auto_auto_1fr] md:gap-x-14 md:pt-8 md:pb-16 md:pl-0 lg:gap-x-22 [&>*]:min-w-0",
                   !item.imagemUrl && "experience-story-no-image",
@@ -114,17 +171,18 @@ export default function Experiencias({ experiencias = [] }) {
               >
                 <p
                   className={cn(
-                    "experience-date relative z-10 flex min-h-7 justify-self-start items-center gap-2 text-xs md:min-h-10 md:rounded-lg md:border md:border-timeline md:bg-white md:dark:bg-card md:px-3 md:py-2 text-primary tabular-nums md:row-start-1 md:px-3.5 md:text-xs",
+                    "experience-date relative z-10 flex min-h-7 justify-self-start items-center gap-2 text-xs md:min-h-10 md:rounded-lg md:border md:border-timeline md:bg-card md:px-3 md:py-2 text-primary tabular-nums md:row-start-1 md:px-3.5 md:text-xs",
                     reversed ? "md:col-start-1" : "md:col-start-2",
                   )}
                 >
                   <span className="experience-date-label inline-flex items-center gap-2">
                     <CalendarDays size={15} aria-hidden="true" />
-                    {participationPeriod(item, ui)}
+                    <span>{participationPeriod(item, ui)}</span>
                   </span>
                 </p>
                 <div className="experience-card md:contents">
                   <header
+                    data-experience-typewriting
                     className={cn(
                       "experience-story-heading md:row-start-2",
                       reversed ? "md:col-start-1" : "md:col-start-2",
@@ -133,24 +191,26 @@ export default function Experiencias({ experiencias = [] }) {
                     <div className="mb-2">
                       {item.categoria && (
                         <p className="text-[10px] leading-relaxed font-medium tracking-[.12em] text-muted-foreground uppercase">
-                          {item.categoria}
+                          {renderLetters(category)}
                         </p>
                       )}
                     </div>
                     <h3
                       id={`${anchor(item)}-title`}
-                      className="font-serif text-[26px] font-normal md:font-display md:text-[clamp(1.75rem,3vw,2.375rem)] leading-[1.2] tracking-[-.035em] text-pretty"
+                      className="font-[family-name:var(--font-signature)] text-[clamp(1.875rem,4vw,2.625rem)] leading-[1.2] font-normal text-pretty"
                     >
-                      {item.titulo}
+                      {renderLetters(title, category.length)}
                     </h3>
                     {item.papel && (
                       <p className="mt-2.5 text-xs leading-relaxed font-semibold text-primary">
-                        {item.papel}
+                        {renderLetters(role, category.length + title.length)}
                       </p>
                     )}
                   </header>
                   <RichText
                     value={context}
+                    data-experience-typewriting
+                    renderText={renderLetters}
                     className={cn(
                       "experience-context md:row-start-3",
                       copyClass,
@@ -173,12 +233,22 @@ export default function Experiencias({ experiencias = [] }) {
                     </figure>
                   )}
                   <div
+                    style={{
+                      "--experience-context-length": contextLength,
+                      "--experience-description-length":
+                        contextLength + textLength(contribution),
+                    }}
                     className={cn(
                       "experience-body md:row-start-4",
                       reversed ? "md:col-start-1" : "md:col-start-2",
                     )}
                   >
-                    <RichText value={contribution} className={copyClass} />
+                    <RichText
+                      value={contribution}
+                      className={copyClass}
+                      data-experience-typewriting
+                      renderText={renderLetters}
+                    />
                     {!!links.length && (
                       <div className="experience-links mt-6 flex flex-wrap gap-2.5">
                         {links.map(([url, label, Icon], linkIndex) => (
@@ -192,7 +262,7 @@ export default function Experiencias({ experiencias = [] }) {
                               "h-11 gap-2 border-highlight px-4 text-xs font-semibold text-highlight hover:border-highlight hover:bg-highlight hover:text-background",
                               linkIndex === 0 && !Icon
                                 ? "bg-highlight text-background dark:bg-highlight dark:text-background dark:hover:bg-highlight/85"
-                                : "bg-white dark:bg-card",
+                                : "bg-card",
                             )}
                           >
                             <a

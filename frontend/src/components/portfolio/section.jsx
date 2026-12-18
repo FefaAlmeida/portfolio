@@ -1,4 +1,5 @@
 import BubbleField from "@/components/bubble-field";
+import AnimatedTitleLetters from "@/components/portfolio/animated-title-letters";
 import { cn } from "@/lib/utils";
 
 export function Container({ className, ...props }) {
@@ -11,11 +12,13 @@ export function Container({ className, ...props }) {
   );
 }
 
-export function Section({ className, children, bubbles = true, ...props }) {
+export function Section({ className, children, bubbles = true, id, ...props }) {
   return (
     <section
+      id={id}
+      tabIndex={id ? -1 : undefined}
       className={cn(
-        "relative isolate scroll-mt-28 bg-background px-4 text-foreground md:px-8 lg:px-20",
+        "relative isolate scroll-mt-20 bg-background px-4 text-foreground md:scroll-mt-28 md:px-8 lg:px-20",
         className,
       )}
       {...props}
@@ -26,14 +29,21 @@ export function Section({ className, children, bubbles = true, ...props }) {
   );
 }
 
-export function SectionHeading({ title, description, className, id }) {
+export function SectionHeading({
+  title,
+  description,
+  className,
+  id,
+  animated = false,
+}) {
   return (
-    <header className={cn("mb-9", className)}>
+    <header className={cn("portfolio-section-heading mb-9", className)}>
       <h2
         id={id}
-        className="font-serif text-[clamp(2.25rem,9vw,2.75rem)] md:text-[clamp(2rem,4vw,3.125rem)] leading-[1.2] font-normal tracking-[-.035em]"
+        aria-label={animated ? title : undefined}
+        className="font-[family-name:var(--font-signature)] text-[clamp(2.25rem,9vw,2.75rem)] md:text-[clamp(2rem,4vw,3.125rem)] leading-[1.2] font-normal tracking-[-.035em]"
       >
-        {title}
+        {animated ? <AnimatedTitleLetters text={title} /> : title}
       </h2>
       {description && (
         <p className="mt-4 max-w-[680px] text-sm leading-[1.85] text-muted-foreground">
@@ -41,18 +51,5 @@ export function SectionHeading({ title, description, className, id }) {
         </p>
       )}
     </header>
-  );
-}
-
-export function SectionSubtitle({ children, highlight, className }) {
-  return (
-    <p
-      className={cn(
-        "text-left font-serif text-xl leading-snug font-light text-muted-foreground",
-        className,
-      )}
-    >
-      {children} <span className="text-primary">{highlight}</span>
-    </p>
   );
 }

@@ -83,19 +83,18 @@ test("project editor accepts missing, null, plain and formatted descriptions", a
   expect(errors).toEqual([]);
 });
 
-test("public portfolio imports all three sections and protects preview", async ({
+test("public portfolio shows its current sections and protects preview", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Projetos", exact: true }),
+    page.getByRole("heading", { name: "Projetos de tecnologia", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Luminar", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Reconhecimentos", exact: true }),
-  ).toBeVisible();
+  await expect(page.locator("#experiencias")).toBeVisible();
+  await expect(page.locator("#premios")).toHaveCount(0);
   await expect(page.locator('a[href="https://example.com"]')).toHaveCount(0);
   await page.goto("/admin/preview/projetos/luminar");
   await expect(
@@ -105,6 +104,9 @@ test("public portfolio imports all three sections and protects preview", async (
 test("admin navigation, search and responsive layout", async ({
   page,
 }, info) => {
+  if (info.project.name === "mobile") {
+    await page.setViewportSize({ width: 320, height: 568 });
+  }
   await page.goto("/admin");
   await expect(
     page.getByRole("heading", { name: "Bem-vinda de volta" }),

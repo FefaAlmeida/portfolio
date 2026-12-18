@@ -2,6 +2,8 @@ import Database from "better-sqlite3";
 import { migrateProjectPayload, migrateProjectDescription, migrateProjectRole, migrateProjectProfiles } from "./project-payload.js";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+export const databaseVersion = 9;
+
 export function openDatabase(filename) {
   if (filename !== ":memory:")
     mkdirSync(path.dirname(filename), { recursive: true, mode: 0o700 });
@@ -135,6 +137,19 @@ export function openDatabase(filename) {
   if (!db.prepare("SELECT 1 FROM migrations WHERE version = 8").get()) {
     db.transaction(() => {
       db.exec("CREATE TABLE IF NOT EXISTS translation_reviews(subject TEXT PRIMARY KEY,state TEXT NOT NULL); INSERT INTO migrations(version) VALUES(8)");
+    })();
+  }
+  if (!db.prepare("SELECT 1 FROM migrations WHERE version = 9").get()) {
+    db.transaction(() => {
+      const previous = ["exp-03", "exp-04", "exp-05"];
+      const featured = ["exp-04", "exp-05", "exp-03"];
+      const rows = db.prepare(`SELECT id, position FROM entries
+        WHERE kind='experiencias' AND id IN (?, ?, ?) ORDER BY position, id`).all(...previous);
+      if (rows.length === previous.length && rows.every(({ id }, index) => id === previous[index])) {
+        const update = db.prepare("UPDATE entries SET position=? WHERE id=?");
+        rows.forEach(({ position }, index) => update.run(position, featured[index]));
+      }
+      db.prepare("INSERT INTO migrations(version) VALUES (9)").run();
     })();
   }
   return db;

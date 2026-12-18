@@ -1,6 +1,33 @@
 import { expect, test } from "@playwright/test";
 
-test("editorial landing retains published copy, responsive layout and theme persistence", async ({
+test("the portfolio stays black in both languages with a previously saved light preference", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.addInitScript(() =>
+    localStorage.setItem("portfolio-theme", "light"),
+  );
+
+  for (const path of ["/", "/en"]) {
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(0, 0, 0)",
+    );
+    await expect(page.locator("#contato")).toHaveCSS(
+      "background-color",
+      "rgb(0, 0, 0)",
+    );
+    await expect(
+      page.getByRole("button", {
+        name: /Ativar modo (claro|escuro)|Switch to (light|dark) mode/i,
+      }),
+    ).toHaveCount(0);
+  }
+});
+
+test("editorial landing retains published copy and responsive layout", async ({
   page,
 }, info) => {
   const errors = [];
@@ -11,34 +38,55 @@ test("editorial landing retains published copy, responsive layout and theme pers
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Fernanda Gabriela.",
   );
-  await expect(page.locator("#sobre h2")).toHaveText("Sobre mim");
-  const statement = page.getByLabel(site.heroTitle, { exact: true });
-  if (info.project.name === "mobile") {
-    await expect(statement).toBeHidden();
-    await expect(page.locator("#inicio")).toBeVisible();
-  } else {
-    await expect(statement).toBeVisible();
+  await expect(page.locator("#sobre")).toHaveAccessibleName("Sobre mim");
+  await expect(page.locator("#sobre h2")).toHaveCount(0);
+  await expect(
+    page.locator("#inicio").getByText(site.heroTitle, { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator("#inicio")
+      .getByRole("link", { name: "Conheça meus projetos" }),
+  ).toHaveAttribute("href", "#projetos");
+  const sections = page.locator("main section[id]");
+  await expect(sections).toHaveCount(7);
+  expect(
+    await sections.evaluateAll((sections) => sections.map(({ id }) => id)),
+  ).toEqual([
+    "inicio",
+    "sobre",
+    "projetos",
+    "experiencias",
+    "competencias",
+    "educacao",
+    "contato",
+  ]);
+  await expect(
+    page.locator('#sobre article[aria-hidden="false"]'),
+  ).toContainText("A minha ambição de entender o mundo");
+  await expect(
+    page.getByRole("heading", { name: "Projetos de tecnologia" }),
+  ).toBeVisible();
+  const resume = page
+    .locator("#inicio")
+    .getByRole("link", { name: "Currículo em PDF" });
+  const download = await page.request.get(await resume.getAttribute("href"));
+  expect(download.ok()).toBe(true);
+  expect(download.headers()["content-type"]).toContain("application/pdf");
+  if (info.project.name === "desktop") {
     await page.locator('.site-nav-desktop a[href="#sobre"]').click();
     await expect(page).toHaveURL(/#sobre$/);
   }
   await expect(page.locator("#educacao")).toContainText(
     "SENAI São Caetano do Sul",
   );
-  const awards = await (await page.request.get("/api/premios")).json();
-  await expect(page.locator("#premios h3")).toHaveText(
-    awards.map((item) => item.titulo),
+  await expect(page.locator("#educacao")).toContainText(
+    "Ensino médio concluído",
   );
-  await expect(page.locator("#premios button:disabled")).toHaveCount(
-    awards.filter((item) => !item.credencialUrl).length,
+  await expect(page.locator("#sobre img, #premios")).toHaveCount(0);
+  await expect(page.locator("#competencias h2")).toHaveText(
+    "Ferramentas e tecnologias",
   );
-  for (const name of ["Leitor Destaque", "Destaque em Redação"]) {
-    const card = page
-      .locator("#premios li")
-      .filter({ has: page.getByRole("heading", { name, exact: true }) });
-    await expect(
-      card.getByRole("img", { name: "SESI", exact: true }),
-    ).toHaveAttribute("src", "/awards/logo-sesi.svg");
-  }
 
   if (info.project.name === "mobile") {
     await page.getByRole("button", { name: "Abrir menu", exact: true }).click();
@@ -48,7 +96,8 @@ test("editorial landing retains published copy, responsive layout and theme pers
       .click();
     await expect(page).toHaveURL(/#sobre$/);
     await expect(page.locator("#mobile-navigation")).toHaveCount(0);
-    await expect(page.locator("#sobre h2")).toBeInViewport();
+    await expect(page.locator("#sobre")).toBeFocused();
+    await expect(page.locator("#sobre")).toBeInViewport();
   }
   for (const width of info.project.name === "mobile"
     ? [320, 390]
@@ -60,22 +109,229 @@ test("editorial landing retains published copy, responsive layout and theme pers
       ),
     ).toBe(true);
   }
-  await page
-    .getByRole("button", { name: "Ativar modo escuro", exact: true })
-    .click();
-  await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.reload();
-  await expect(page.locator("html")).toHaveClass(/dark/);
-  await page
-    .getByRole("button", { name: "Ativar modo claro", exact: true })
-    .click();
-  await expect(page.locator("html")).not.toHaveClass(/dark/);
   expect(errors).toEqual([]);
 });
 
-test("project dialog traps focus, isolates gallery keyboard controls and restores focus", async ({
+test("touch navigation remains usable on small phones in both orientations", async ({
   page,
 }, info) => {
+  test.skip(info.project.name !== "mobile", "Requires a touch viewport");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const path of ["/", "/en"]) {
+    await page.goto(path);
+    for (const action of await page.locator(".hero-actions a").all()) {
+      await expect(action).toBeInViewport({ ratio: 1 });
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(320);
+  }
+
+  await page.setViewportSize({ width: 740, height: 360 });
+  for (const action of await page.locator(".hero-actions a").all()) {
+    await expect(action).toBeInViewport({ ratio: 1 });
+  }
+  const menu = page.locator(".site-menu-button");
+  await menu.tap();
+  const contact = page.locator('#mobile-navigation a[href="#contato"]');
+  await expect(contact).toBeInViewport({ ratio: 1 });
+  await contact.tap();
+  await expect(page.locator("#contato")).toBeFocused();
+  await expect(page).toHaveURL(/#contato$/);
+
+  await page.locator(".work-card").first().tap();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".work-media-frame").first()).toBeInViewport({
+    ratio: 1,
+  });
+  const scroll = dialog.locator(".work-modal-scroll");
+  await scroll.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await expect(
+    dialog.getByRole("button", { name: "Close", exact: true }),
+  ).toBeInViewport({ ratio: 1 });
+});
+
+test("the About slides respond to horizontal swipes and allow vertical scrolling", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "mobile", "Requires Chromium touch input");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const slide = page.locator('#sobre article[aria-hidden="false"]');
+  await slide.evaluate((element) =>
+    element.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  const { x, y, width, height } = await slide.boundingBox();
+  const client = await page.context().newCDPSession(page);
+  async function swipe(dx, dy) {
+    const start = { x: x + width * 0.75, y: y + height * 0.5 };
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [start],
+    });
+    for (const progress of [0.25, 0.5, 0.75, 1]) {
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [
+          { x: start.x + dx * progress, y: start.y + dy * progress },
+        ],
+      });
+    }
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  }
+
+  await swipe(-130, 0);
+  await expect(slide).toContainText("Ao observar as partes");
+  const before = await page.evaluate(() => scrollY);
+  await swipe(0, -135);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
+  await expect(slide).toContainText("Ao observar as partes");
+});
+
+test("education and languages share a responsive section in both locales", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({
+    width: info.project.name === "mobile" ? 320 : 1440,
+    height: 900,
+  });
+
+  for (const [path, title, educationLabel, languageLabel] of [
+    ["/", "Formação e idiomas", "Formação", "Idiomas"],
+    ["/en", "Education and languages", "Education", "Languages"],
+  ]) {
+    await page.goto(`${path}#idiomas`);
+    const section = page.getByRole("region", { name: title, exact: true });
+    await expect(
+      section.getByRole("heading", { level: 2 }),
+    ).toHaveAccessibleName(title);
+    const education = section.getByRole("heading", {
+      level: 3,
+      name: educationLabel,
+    });
+    const languages = section.getByRole("heading", {
+      level: 3,
+      name: languageLabel,
+    });
+    await expect(education).toBeVisible();
+    await expect(languages).toBeVisible();
+    const badges = section.locator("#idiomas li");
+    await expect(badges).toHaveCount(3);
+    await expect(badges.first()).toHaveCSS("animation-name", "none");
+    await expect(badges.first()).toHaveCSS("opacity", "1");
+
+    const educationBox = await education.boundingBox();
+    const languagesBox = await languages.boundingBox();
+    const lastSchool = await section.locator("article").last().boundingBox();
+    expect(languagesBox.x).toBeCloseTo(educationBox.x);
+    expect(languagesBox.y).toBeGreaterThan(lastSchool.y + lastSchool.height);
+    expect(languagesBox.x + languagesBox.width).toBeLessThanOrEqual(
+      await page.evaluate(() => innerWidth),
+    );
+  }
+});
+
+test("education courses and language badges enter in a cascade", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+
+  const section = page.locator("#educacao");
+  const courses = section.locator("article");
+  await courses.first().scrollIntoViewIfNeeded();
+  await expect(courses.first()).toHaveCSS("animation-delay", "0.11s");
+  await courses.last().scrollIntoViewIfNeeded();
+  await expect(courses.last().locator("div")).toHaveCSS(
+    "animation-delay",
+    "0.22s",
+  );
+
+  const badges = section.locator("#idiomas li");
+  await badges.last().scrollIntoViewIfNeeded();
+  for (const [index, delay] of ["0.14s", "0.225s", "0.31s"].entries()) {
+    await expect(badges.nth(index)).toHaveCSS("animation-delay", delay);
+    await expect(badges.nth(index)).toHaveCSS("opacity", "1");
+  }
+});
+
+test("the contact text types in order on scroll and honors reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+
+  const heading = page.locator("#contact-title");
+  const visual = heading.locator("[aria-hidden=true]");
+  const letters = visual.locator("[style*='--char-index']");
+  const description = page.locator(".contact-description");
+  const descriptionVisual = description.locator("[aria-hidden=true]");
+  const descriptionLetters = descriptionVisual.locator(
+    "[style*='--char-index']",
+  );
+  await expect(heading).toHaveAccessibleName("Vamos construir algo juntos?");
+  await expect(visual).toHaveAttribute("data-typewriting", "pending");
+  await expect(letters.first()).toHaveCSS("opacity", "0");
+  await expect(descriptionLetters.first()).toHaveCSS("opacity", "0");
+
+  await heading.scrollIntoViewIfNeeded();
+  await expect(visual).toHaveAttribute("data-typewriting", "playing");
+  await expect(letters.first()).toHaveCSS("animation-delay", "0s");
+  await expect(letters.last()).not.toHaveCSS("animation-delay", "0s");
+  await expect(letters.last()).toHaveCSS("opacity", "1");
+  await description.scrollIntoViewIfNeeded();
+  await expect(descriptionVisual).toHaveAttribute(
+    "data-typewriting",
+    "playing",
+  );
+  const animationDelay = (element) =>
+    Number.parseFloat(getComputedStyle(element).animationDelay);
+  expect(
+    await descriptionLetters.first().evaluate(animationDelay),
+  ).toBeGreaterThan(await letters.last().evaluate(animationDelay));
+  await expect(descriptionLetters.last()).toHaveCSS("opacity", "1");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(letters.last()).toHaveCSS("animation-name", "none");
+  await expect(letters.last()).toHaveCSS("opacity", "1");
+  await expect(descriptionLetters.last()).toHaveCSS("animation-name", "none");
+  await expect(descriptionLetters.last()).toHaveCSS("opacity", "1");
+});
+
+test("the hero letters tilt under the mouse and honor reduced motion", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "Requires a mouse");
+  await page.goto("/");
+  const letters = page.locator(".hero-name .hero-name-letter");
+  const letter = letters.nth(1);
+  const face = letter.locator(".hero-name-face");
+  const following = letters.nth(2).locator(".hero-name-face");
+  const transform = (element) => getComputedStyle(element).transform;
+  const resting = await face.evaluate(transform);
+  const followingResting = await following.evaluate(transform);
+
+  await letter.hover();
+  await expect.poll(() => face.evaluate(transform)).not.toBe(resting);
+  await expect
+    .poll(() => following.evaluate(transform))
+    .not.toBe(followingResting);
+  await page.mouse.move(0, 0);
+  await expect(face).toHaveCSS("transform", resting);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await letter.hover();
+  await expect(face).toHaveCSS("transform", resting);
+});
+
+test("project dialog traps focus and restores focus", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const trigger = page.getByRole("button", {
@@ -84,13 +340,8 @@ test("project dialog traps focus, isolates gallery keyboard controls and restore
   });
   await trigger.click();
   const dialog = page.getByRole("dialog");
-  const track = page.locator("#projetos .work-track");
-  const before = await track.evaluate((el) => getComputedStyle(el).transform);
   await dialog.getByRole("button", { name: "Fechar", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
-  expect(await track.evaluate((el) => getComputedStyle(el).transform)).toBe(
-    before,
-  );
   for (let i = 0; i < 8; i++) {
     await page.keyboard.press("Tab");
     expect(
@@ -100,15 +351,4 @@ test("project dialog traps focus, isolates gallery keyboard controls and restore
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
-  if (info.project.name === "desktop") {
-    await page
-      .getByRole("button", { name: "Próximo projeto", exact: true })
-      .click();
-    await expect(
-      page.getByRole("button", {
-        name: "Ver detalhes de Snack Point",
-        exact: true,
-      }),
-    ).toBeInViewport();
-  }
 });

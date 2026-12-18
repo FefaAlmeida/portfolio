@@ -2,46 +2,43 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
-// A smooth fade with flat endpoints keeps the solid joints crisp.
-const fadeSamples = Array.from({ length: 17 }, (_, step) => step / 16);
-function fadeStrength(progress) {
-  const t = Math.max(0, Math.min(1, (progress - 0.15) / 0.85));
-  const eased = t * t * t * (t * (t * 6 - 15) + 10);
-  return 1 - eased * 0.88;
-}
+const jointColor = "var(--experience-timeline-joint)";
+const centerColor = "var(--experience-timeline-center)";
 
 export default function ExperienceTimeline() {
   const ref = useRef(null);
   const id = useId();
   const [segments, setSegments] = useState([]);
+  const [drawnBranches, setDrawnBranches] = useState(() => new Set());
 
   useEffect(() => {
     const stories = ref.current.parentElement;
     const section = stories.closest("section");
+    const items = [...stories.querySelectorAll(":scope > article")];
+    const dates = items.map((item) => item.querySelector(".experience-date"));
+    const textBlocks = items.map((item) =>
+      item.querySelectorAll("[data-experience-typewriting]"),
+    );
+    const playing = new Set();
+    const desktop = matchMedia("(min-width: 48rem)");
+    const scrollport = stories.closest(".project-dialog-scroll");
+    const scrollTarget = scrollport ?? window;
     let frame;
+    let revealFrame;
     function measure() {
       const origin = stories.getBoundingClientRect();
-      const items = [...stories.querySelectorAll(":scope > article")];
-      const desktop = matchMedia("(min-width: 768px)").matches;
-      const axis = desktop ? origin.width / 2 : 4;
-      const boxes = items.map((item) => {
-        const date = item
-          .querySelector(".experience-date")
-          .getBoundingClientRect();
-        const heading = item.querySelector("header").getBoundingClientRect();
-        const body = item
-          .querySelector(".experience-body")
-          .getBoundingClientRect();
-        const textOnLeft = desktop && date.left - origin.left < axis;
+      const axis = origin.width / 2;
+      const boxes = items.map((item, index) => {
+        const date = dates[index].getBoundingClientRect();
+        const textOnLeft = date.left - origin.left < axis;
         return {
+          itemId: item.id,
+          hasImage: !item.classList.contains("experience-story-no-image"),
           axis,
-          mobileDateX: desktop ? null : date.left - origin.left,
           x: textOnLeft
             ? date.right - origin.left + 24
             : date.left - origin.left - 24,
           y: date.top - origin.top + date.height / 2,
-          fade: heading.top - origin.top - 16,
-          returnAt: body.bottom - origin.top + 16,
         };
       });
       setSegments(
@@ -56,16 +53,81 @@ export default function ExperienceTimeline() {
     function schedule() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measure);
+      scheduleReveal();
     }
     const observer = new ResizeObserver(schedule);
     observer.observe(stories);
     observer.observe(section);
-    for (const item of stories.querySelectorAll(":scope > article"))
-      observer.observe(item);
-    schedule();
+    for (const item of items) observer.observe(item);
+    function revealReachedDates() {
+      revealFrame = undefined;
+      if (!desktop.matches) return;
+      const bottom = scrollport
+        ? scrollport.getBoundingClientRect().top +
+          scrollport.clientTop +
+          scrollport.clientHeight
+        : document.documentElement.clientHeight;
+      // The SVG clip follows the bottom edge within its 1px view-timeline inset.
+      let changed = false;
+      items.forEach((item, index) => {
+        const wasPlaying = playing.has(item.id);
+        const { top, height } = dates[index].getBoundingClientRect();
+        // Keep the sequence running while the date is still partly visible.
+        const shouldPlay = wasPlaying
+          ? top < bottom
+          : top + height / 2 <= bottom - 1;
+        if (shouldPlay === wasPlaying) return;
+
+        const state = shouldPlay ? "playing" : "pending";
+        item.dataset.experienceSequence = state;
+        for (const text of textBlocks[index]) text.dataset.typewriting = state;
+        if (shouldPlay) playing.add(item.id);
+        else playing.delete(item.id);
+        changed = true;
+      });
+      if (changed) setDrawnBranches(new Set(playing));
+    }
+
+    function scheduleReveal() {
+      if (revealFrame === undefined) {
+        revealFrame = requestAnimationFrame(revealReachedDates);
+      }
+    }
+
+    function clearSequence() {
+      for (const item of items) delete item.dataset.experienceSequence;
+      for (const block of textBlocks) {
+        for (const text of block) delete text.dataset.typewriting;
+      }
+    }
+
+    function updateLayout() {
+      if (desktop.matches) {
+        for (const item of items) item.dataset.experienceSequence = "pending";
+        for (const block of textBlocks) {
+          for (const text of block) text.dataset.typewriting = "pending";
+        }
+      } else {
+        clearSequence();
+        playing.clear();
+        setDrawnBranches(new Set());
+      }
+      schedule();
+    }
+
+    desktop.addEventListener("change", updateLayout);
+    scrollTarget.addEventListener("scroll", scheduleReveal, { passive: true });
+    window.addEventListener("resize", scheduleReveal);
+    updateLayout();
+
     return () => {
       observer.disconnect();
+      desktop.removeEventListener("change", updateLayout);
+      scrollTarget.removeEventListener("scroll", scheduleReveal);
+      window.removeEventListener("resize", scheduleReveal);
+      clearSequence();
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(revealFrame);
     };
   }, []);
 
@@ -73,16 +135,13 @@ export default function ExperienceTimeline() {
     <svg
       ref={ref}
       aria-hidden="true"
-      className="experience-timeline pointer-events-none hidden md:block absolute inset-0 h-full w-full overflow-visible"
+      className="experience-timeline pointer-events-none hidden md:block absolute inset-0 w-full overflow-visible"
+      style={{ height: segments.at(-1)?.next.y ?? "100%" }}
     >
       {segments.map((segment, index) => {
-        const { x, y, axis, mobileDateX, fade, returnAt, next } = segment;
-        const start = y;
-        const end = next.y;
+        const { itemId, hasImage, x, y, axis, next } = segment;
         const gradient = `${id}-${index}`;
-        const offset = (position) =>
-          Math.max(0, Math.min(1, (position - start) / (end - start)));
-        const path = `M ${axis} ${start} V ${end}`;
+        const hasNextDate = index < segments.length - 1;
         return (
           <g key={gradient}>
             <defs>
@@ -91,48 +150,55 @@ export default function ExperienceTimeline() {
                 gradientUnits="userSpaceOnUse"
                 x1="0"
                 x2="0"
-                y1={start}
-                y2={end}
+                y1={y}
+                y2={next.y}
               >
-                {[
-                  ...fadeSamples.map((t) => [
-                    start + (fade - start) * t,
-                    fadeStrength(t),
-                  ]),
-                  ...fadeSamples.map((t) => [
-                    returnAt + (end - returnAt) * t,
-                    fadeStrength(1 - t),
-                  ]),
-                ].map(([position, opacity]) => (
+                <stop offset="0%" stopColor={jointColor} />
+                <stop offset="8%" stopColor={jointColor} stopOpacity="0.94" />
+                <stop offset="38%" stopColor={centerColor} stopOpacity="0.72" />
+                <stop offset="62%" stopColor={centerColor} stopOpacity="0.72" />
+                {hasNextDate && (
                   <stop
-                    key={`${gradient}-stop-${position}`}
-                    offset={offset(position)}
-                    stopColor="var(--timeline)"
-                    stopOpacity={opacity}
+                    offset="92%"
+                    stopColor={jointColor}
+                    stopOpacity="0.94"
                   />
-                ))}
+                )}
+                <stop
+                  offset="100%"
+                  stopColor={hasNextDate ? jointColor : centerColor}
+                  stopOpacity={hasNextDate ? 1 : 0.18}
+                />
               </linearGradient>
             </defs>
             <path
-              d={path}
+              className="experience-timeline-axis"
+              d={`M ${axis} ${y} V ${next.y}`}
               fill="none"
               stroke={`url(#${gradient})`}
               strokeWidth="2"
             />
-            <path
-              d={`M ${axis} ${y} H ${mobileDateX ?? x}`}
-              fill="none"
-              stroke="var(--timeline)"
-              strokeWidth="2"
-            />
-            <circle
-              cx={x}
-              cy={y}
-              r="6"
-              fill="var(--background)"
-              stroke="var(--primary)"
-            />
-            <circle cx={x} cy={y} r="3" fill="var(--primary)" />
+            <g
+              className="experience-timeline-branch"
+              data-drawn={drawnBranches.has(itemId)}
+              data-no-image={!hasImage || undefined}
+            >
+              <path
+                d={`M ${axis} ${y} H ${x}`}
+                pathLength="1"
+                fill="none"
+                stroke={jointColor}
+                strokeWidth="2"
+              />
+              <circle
+                cx={x}
+                cy={y}
+                r="6"
+                fill="var(--background)"
+                stroke="var(--primary)"
+              />
+              <circle cx={x} cy={y} r="3" fill="var(--primary)" />
+            </g>
           </g>
         );
       })}

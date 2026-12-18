@@ -1,0 +1,65 @@
+.backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  background-image:
+    url("/contact-grain.png"),
+    radial-gradient(
+      ellipse 62% 33% at 11% 38%,
+      #ba6a98,
+      #582740 57%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 56% 39% at 83% 59%,
+      #dc8bb1,
+      #62304c 57%,
+      transparent
+    );
+  background-color: #180b15;
+  background-blend-mode: soft-light, normal, normal;
+  background-size:
+    auto,
+    100% 48rem,
+    100% 48rem;
+  mask-image: linear-gradient(
+    transparent,
+    #000 5rem,
+    #000 calc(100% - 5rem),
+    transparent
+  );
+}
+
+.backdrop::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #110911b8, #11091199 52%, #1109111a);
+  content: "";
+}
+
+@media (max-width: 48rem) {
+  .backdrop::after {
+    background: linear-gradient(105deg, #110911b8, #11091188);
+  }
+}
+
+.field {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: min(100lvh, 100%);
+  visibility: hidden;
+}
+
+.field[data-ready] {
+  visibility: visible;
+}
+
+@media (forced-colors: active) {
+  .backdrop {
+    display: none;
+  }
+}

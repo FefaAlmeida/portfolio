@@ -2,6 +2,23 @@ import { z } from "zod";
 import defaults from "../../packages/i18n/default-site.json" with { type: "json" };
 import { validDocument } from "./schema.js";
 import { identifyBlocks } from "./translate.js";
+import previousCopy from "./previous-site-copy.json" with { type: "json" };
+
+const withoutBlockIds = (value) => JSON.stringify(value, (key, item) => {
+  if (key === "i18nId") return undefined;
+  if (key === "attrs" && item && Object.keys(item).every((name) => name === "i18nId")) return undefined;
+  return item;
+});
+
+const line = z.string().trim().min(1).max(500);
+const list = z.array(line).max(60).refine(items => new Set(items).size === items.length);
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+const resume = z.string().trim().max(2048).refine(value =>
+  /^https?:\/\//i.test(value) ? z.string().url().safeParse(value).success : /^\/[\w.-]+\.pdf$/i.test(value));
+const contactEmail = z.union([z.literal(""), z.email().max(254)]);
+const contactLinkedin = z.string().trim().max(2048).regex(/^(?:https:\/\/(?:[a-z]+\.)?linkedin\.com\/in\/[\w%.-]+\/?|)$/i);
+const contactWhatsapp = z.string().trim().max(30).refine(value =>
+  value === "" || /^[1-9]\d{7,14}$/.test(value.replace(/[\s()+.-]/g, "")));
 
 export const siteSchema = z.object({
   introGreeting: z.string().trim().min(1).max(500).optional(),
@@ -16,25 +33,67 @@ export const siteSchema = z.object({
   heroTitle: z.string().trim().min(1).max(500),
   aboutTitle: z.string().trim().min(1).max(500),
   aboutParagraphs: z.custom(validDocument),
-}).strict();
+  projectsTitle: line.optional(),
+  projectsIntro: line.optional(),
+  experienceIntro: line.optional(),
+  skillsTitle: line.optional(),
+  frontendSkills: list.optional(),
+  backendSkills: list.optional(),
+  databaseSkills: list.optional(),
+  otherSkills: list.optional(),
+  educationTitle: line.optional(),
+  technicalCourse: line.optional(),
+  technicalSchool: line.optional(),
+  technicalStart: month.optional(),
+  technicalEnd: month.optional(),
+  secondaryCourse: line.optional(),
+  secondarySchool: line.optional(),
+  secondaryYear: z.string().regex(/^\d{4}$/).optional(),
+  languages: list.optional(),
+  contactTitle: line.optional(),
+  contactDescription: line.optional(),
+  contactEmail: contactEmail.optional(),
+  contactLinkedin: contactLinkedin.optional(),
+  contactWhatsapp: contactWhatsapp.optional(),
+  resumePtUrl: resume.optional(),
+  resumeEnUrl: resume.optional(),
+}).strict().refine(
+  value => !value.technicalStart || !value.technicalEnd || value.technicalStart <= value.technicalEnd,
+  { path: ["technicalEnd"], message: "O fim do curso deve ser igual ou posterior ao início." },
+);
 export function getSite(db) {
   const saved = db.prepare("SELECT value FROM i18n_settings WHERE key='site'").get();
   if (saved) {
     const site = JSON.parse(saved.value);
     const legacySite = !Object.hasOwn(site.draftByLocale["pt-BR"], "introName");
     for (const key of ["draftByLocale", "publishedByLocale"]) {
-      site[key] = Object.fromEntries(Object.entries(defaults).map(([locale, value]) => [locale, { ...value, ...site[key]?.[locale] }]));
-    }
-    for (const key of ["draftByLocale", "publishedByLocale"]) {
-      for (const [locale, legacy] of Object.entries({ "pt-BR": "Entre código, design e novas ideias.", "en-US": "Code, design, and new ideas." })) {
-        if (legacySite && site[key][locale].aboutTitle === legacy) site[key][locale].aboutTitle = defaults[locale].aboutTitle;
-      }
+      site[key] = Object.fromEntries(Object.entries(defaults).map(([locale, value]) => {
+        const existing = site[key]?.[locale];
+        const updated = { ...value, ...existing };
+        const { aboutParagraphs: earlierAbout, ...earlierFields } = previousCopy[locale];
+        for (const [field, previous] of Object.entries(earlierFields)) {
+          if (withoutBlockIds(existing?.[field]) === withoutBlockIds(previous)) updated[field] = value[field];
+        }
+        const legacyTitle = locale === "pt-BR" ? "Entre código, design e novas ideias." : "Code, design, and new ideas.";
+        const originalAbout = withoutBlockIds(existing?.aboutParagraphs);
+        const knownAbout = !site.storyMigrated && [earlierAbout, previousCopy.recentAboutCopy[locale], previousCopy.preStoryAboutCopy[locale]]
+          .some(previous => withoutBlockIds(previous) === originalAbout);
+        const legacyPhotoCopy = !site.storyMigrated && updated.aboutTitle === legacyTitle && existing?.aboutParagraphs?.content?.length === 3 &&
+          withoutBlockIds(existing.aboutParagraphs.content.slice(1)) === withoutBlockIds(earlierAbout.content.slice(1));
+        if (knownAbout || legacyPhotoCopy) {
+          updated.aboutParagraphs = value.aboutParagraphs;
+        }
+        if (updated.aboutTitle === legacyTitle && (legacySite || knownAbout || legacyPhotoCopy)) {
+          updated.aboutTitle = value.aboutTitle;
+        }
+        return [locale, identifyBlocks("paginas", updated)];
+      }));
     }
     return site;
   }
   const pair = Object.fromEntries(Object.entries(defaults).map(([locale, value]) => [locale, identifyBlocks("paginas", value)]));
-  return { revision: 1, sourceLocale: "pt-BR", draftByLocale: pair, publishedByLocale: pair, protectedUnits: [], pendingUnits: [] };
+  return { revision: 1, storyMigrated: true, sourceLocale: "pt-BR", draftByLocale: pair, publishedByLocale: pair, protectedUnits: [], pendingUnits: [] };
 }
 export function saveSite(db, value) {
-  db.prepare("INSERT OR REPLACE INTO i18n_settings(key,value) VALUES('site',?)").run(JSON.stringify(value));
+  db.prepare("INSERT OR REPLACE INTO i18n_settings(key,value) VALUES('site',?)").run(JSON.stringify({ ...value, storyMigrated: true }));
 }

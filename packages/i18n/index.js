@@ -12,7 +12,13 @@ export const TRANSLATABLE_FIELDS = {
   projetos: projectFields,
   experiencias: ["titulo", "categoria", "periodo", "papel", "descricao", "imagemAlt", "imagemLegenda", "imagemSecundariaAlt", "resultados"],
   premios: ["titulo", "categoria", "instituicao", "descricao"],
-  paginas: ["titulo", "heroTitle", "aboutTitle", "aboutParagraphs", "introGreeting", "introDescription", "imagemAlt", "imagemSecundariaAlt"],
+  paginas: [
+    "titulo", "heroTitle", "aboutTitle", "aboutParagraphs", "introGreeting",
+    "introDescription", "imagemAlt", "imagemSecundariaAlt", "projectsTitle",
+    "projectsIntro", "experienceIntro", "skillsTitle", "educationTitle",
+    "technicalCourse", "technicalSchool", "secondaryCourse", "secondarySchool",
+    "languages", "contactTitle", "contactDescription",
+  ],
 };
 
 export function translatableFields(kind, payload) {

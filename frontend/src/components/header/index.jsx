@@ -1,31 +1,35 @@
 "use client";
 
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/portfolio/section";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import { rememberVisitorLocale } from "@/i18n/visitor-locale";
-import { portfolioSections as links } from "@/lib/sections";
+import { portfolioNavigation as links } from "@/lib/sections";
 import { cn } from "@/lib/utils";
 
 const iconClass =
-  "site-icon-button size-[38px] cursor-pointer rounded-full border-transparent bg-transparent p-0 text-[#524b45] shadow-none hover:bg-transparent hover:text-[#c85266] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#c85266] dark:text-[#d0bfc2] dark:hover:text-[#ef8799] motion-reduce:transition-none";
+  "site-icon-button size-11 min-[1001px]:size-[38px] cursor-pointer rounded-full border-transparent bg-transparent p-0 text-muted-foreground shadow-none hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary";
 
 export default function Header({ locale = "pt-BR" }) {
   const { ui, navigateLocale } = useI18n();
   const [activeSection, setActiveSection] = useState("inicio");
-  const [isDark, setIsDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const scrollAnimation = useRef(0);
   const reduceMotion = useReducedMotion();
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
+  const menuDestination = useRef(null);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen) {
+      menuDestination.current?.focus({ preventScroll: true });
+      menuDestination.current = null;
+      return;
+    }
 
     const bodyOverflow = document.body.style.overflow;
     const main = document.querySelector("main");
@@ -109,6 +113,7 @@ export default function Header({ locale = "pt-BR" }) {
     if (!section) return;
 
     cancelAnimationFrame(scrollAnimation.current);
+    if (menuOpen) menuDestination.current = section;
     setMenuOpen(false);
 
     const start = window.scrollY;
@@ -150,8 +155,6 @@ export default function Header({ locale = "pt-BR" }) {
   };
 
   useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-
     let frame = 0;
     let floating = false;
     const updateActiveSection = () => {
@@ -161,11 +164,18 @@ export default function Header({ locale = "pt-BR" }) {
         floating = hasScrolled;
         setScrolled(hasScrolled);
         const threshold = window.innerHeight * 0.38;
+        const atPageEnd =
+          hasScrolled &&
+          window.scrollY + window.innerHeight >=
+            document.documentElement.scrollHeight - 1;
         let current = "inicio";
 
         for (const link of links) {
           const section = document.getElementById(link.id);
-          if (section && section.getBoundingClientRect().top <= threshold) {
+          if (
+            section &&
+            (atPageEnd || section.getBoundingClientRect().top <= threshold)
+          ) {
             current = link.id;
           }
         }
@@ -184,17 +194,6 @@ export default function Header({ locale = "pt-BR" }) {
       window.removeEventListener("resize", updateActiveSection);
     };
   }, []);
-
-  const toggleTheme = () => {
-    const nextDark = !isDark;
-    document.documentElement.classList.toggle("dark", nextDark);
-    try {
-      localStorage.setItem("portfolio-theme", nextDark ? "dark" : "light");
-    } catch {
-      // The toggle still works when browser storage is unavailable.
-    }
-    setIsDark(nextDark);
-  };
 
   const navLinks = (mobile = false) =>
     links.map(({ id, label }) => (
@@ -215,101 +214,63 @@ export default function Header({ locale = "pt-BR" }) {
           scrollToSection(id);
         }}
         className={cn(
-          "nav-link inline-flex min-h-[38px] items-center justify-center rounded-[14px] px-2.5 py-2 text-sm font-medium text-[#524b45] transition duration-300 hover:-translate-y-px hover:text-[#c85266] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#c85266] dark:text-[#d0bfc2] dark:hover:text-[#ef8799] motion-reduce:transition-none",
-          activeSection === id &&
-            "nav-link-active text-[#b9435c] dark:text-[#ef8799]",
+          "nav-link inline-flex min-h-[38px] items-center justify-center rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary motion-reduce:transition-none",
+          activeSection === id && "nav-link-active",
           mobile &&
-            "nav-link-mobile w-full justify-center px-4 py-3 text-center font-serif text-[clamp(2rem,5.5vw,3.5rem)] leading-tight font-normal tracking-tight",
+            "nav-link-mobile min-h-11 w-full justify-center px-4 py-2 text-center font-serif text-[clamp(1.6rem,5.5vw,3.5rem)] leading-tight font-normal tracking-tight [@media(max-height:500px)]:text-[1.6rem]",
         )}
       >
         {ui(label)}
       </a>
     ));
 
-  const preferenceControls = (
-    <>
-      <Button asChild variant="ghost" className={iconClass}>
-        <a
-          href={locale === "en-US" ? "/" : "/en"}
-          onClick={(event) => {
-            const next = locale === "en-US" ? "pt-BR" : "en-US";
-            rememberVisitorLocale(next);
-            if (
-              !event.ctrlKey &&
-              !event.metaKey &&
-              !event.shiftKey &&
-              !event.altKey
-            ) {
-              event.preventDefault();
-              navigateLocale(next);
-            }
-          }}
-          hrefLang={locale === "en-US" ? "pt-BR" : "en-US"}
-          aria-label={
-            locale === "en-US"
-              ? ui("Versão em português")
-              : ui("English version")
+  const languageControl = (
+    <Button asChild variant="ghost" className={iconClass}>
+      <a
+        href={locale === "en-US" ? "/" : "/en"}
+        onClick={(event) => {
+          const next = locale === "en-US" ? "pt-BR" : "en-US";
+          rememberVisitorLocale(next);
+          if (
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.shiftKey &&
+            !event.altKey
+          ) {
+            event.preventDefault();
+            setMenuOpen(false);
+            navigateLocale(next);
           }
-        >
-          {locale === "en-US" ? "PT" : "EN"}
-        </a>
-      </Button>
-      <Button
-        type="button"
-        onClick={toggleTheme}
-        variant="ghost"
-        className={cn(
-          iconClass,
-          "site-theme-button text-[#231c20] hover:text-[#231c20] dark:text-[#f4eee1] dark:hover:text-[#f4eee1]",
-        )}
-        aria-label={isDark ? ui("Ativar modo claro") : ui("Ativar modo escuro")}
-        title={isDark ? ui("Ativar modo claro") : ui("Ativar modo escuro")}
+        }}
+        hrefLang={locale === "en-US" ? "pt-BR" : "en-US"}
+        aria-label={
+          locale === "en-US" ? ui("Versão em português") : ui("English version")
+        }
       >
-        {isDark ? (
-          <Sun
-            size={21}
-            className="size-[21px]"
-            fill="currentColor"
-            aria-hidden="true"
-          />
-        ) : (
-          <Moon
-            size={21}
-            className="size-[21px]"
-            fill="currentColor"
-            aria-hidden="true"
-          />
-        )}
-      </Button>
-    </>
+        {locale === "en-US" ? "PT" : "EN"}
+      </a>
+    </Button>
   );
 
   return (
     <header
       ref={headerRef}
+      data-menu-open={menuOpen ? "" : undefined}
       className={cn(
-        "site-header fixed inset-x-0 top-0 z-50 text-[#221f1e] dark:text-[#f5ede6]",
+        "site-header fixed inset-x-0 top-0 z-50 text-foreground",
         scrolled && "site-header-scrolled",
       )}
     >
-      <div
-        className={cn(
-          "site-header-inner relative z-10 shrink-0 bg-[#f4eee1] px-6 md:px-8 lg:px-20 py-2 transition-[background-color,backdrop-filter] duration-[420ms] dark:bg-[#231c20] motion-reduce:transition-none",
-          scrolled &&
-            "bg-[#f4eee1]/84 backdrop-blur-[20px] dark:bg-[#231c20]/84",
-          menuOpen &&
-            "max-[1000px]:relative max-[1000px]:z-10 max-[1000px]:bg-transparent max-[1000px]:backdrop-blur-none dark:max-[1000px]:bg-transparent",
-        )}
-      >
+      <div className="site-header-inner relative z-10 shrink-0 px-4 py-2 transition-[background-color,border-color,backdrop-filter] duration-300 md:px-8 lg:px-20 motion-reduce:transition-none">
         <Container className="flex min-h-14 items-center justify-between gap-[18px] max-[420px]:min-h-11">
           <button
             type="button"
-            className="site-logo relative inline-flex h-14 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent px-1 text-black dark:text-[#f5ede6] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#c85266] max-[420px]:h-11"
+            className="site-logo relative inline-flex h-14 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent px-1 text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary max-[420px]:h-11"
             aria-label={ui("Fernanda — voltar ao início")}
             onClick={() => scrollToSection("inicio")}
           >
             <span
-              className="site-logo-name block whitespace-nowrap font-serif text-[28px] leading-none font-normal tracking-[-.06em] max-[420px]:text-[22px]"
+              className="site-logo-name block whitespace-nowrap font-serif text-[32px] leading-none font-normal tracking-tight max-[420px]:text-[27px]"
               aria-hidden="true"
             >
               Fernanda<span className="text-primary">.</span>
@@ -317,18 +278,7 @@ export default function Header({ locale = "pt-BR" }) {
           </button>
 
           <div className="site-header-actions flex items-center">
-            <div
-              inert={menuOpen}
-              aria-hidden={menuOpen}
-              className={cn(
-                "flex items-center transition-opacity duration-200 motion-reduce:transition-none",
-                menuOpen
-                  ? "pointer-events-none opacity-0"
-                  : "opacity-100 delay-100",
-              )}
-            >
-              {preferenceControls}
-            </div>
+            {languageControl}
             <Button
               type="button"
               variant="ghost"
@@ -368,10 +318,10 @@ export default function Header({ locale = "pt-BR" }) {
       </div>
 
       <nav
-        className="site-nav-desktop fixed top-4 left-1/2 z-20 flex -translate-x-1/2 scale-[.98] items-center gap-[3px] rounded-[22px] border border-transparent px-1 whitespace-nowrap max-[1000px]:hidden"
+        className="site-nav-desktop fixed top-3.5 left-1/2 z-20 hidden -translate-x-1/2 items-center rounded-full border p-0.5 whitespace-nowrap transition-colors min-[1001px]:flex motion-reduce:transition-none"
         aria-label={ui("Seções do portfólio")}
       >
-        <div className="site-nav-links flex min-w-0 items-center gap-4">
+        <div className="site-nav-links flex min-w-0 items-center gap-1">
           {navLinks()}
         </div>
       </nav>
@@ -388,7 +338,7 @@ export default function Header({ locale = "pt-BR" }) {
               duration: reduceMotion ? 0 : 0.28,
               ease: "easeInOut",
             }}
-            className="site-nav-mobile fixed inset-0 flex h-dvh flex-col overflow-y-auto overscroll-contain bg-[#f4eee1]/75 px-6 py-[max(88px,env(safe-area-inset-bottom))] backdrop-blur-[20px] min-[1001px]:hidden dark:bg-[#231c20]/75"
+            className="site-nav-mobile fixed inset-x-0 bottom-0 flex flex-col overflow-y-auto overscroll-contain px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] backdrop-blur-[20px] min-[1001px]:hidden"
             aria-label={ui("Seções do portfólio")}
           >
             <motion.div
@@ -399,7 +349,7 @@ export default function Header({ locale = "pt-BR" }) {
                 duration: reduceMotion ? 0 : 0.28,
                 ease: "easeOut",
               }}
-              className="my-auto flex w-full shrink-0 flex-col items-center gap-2 sm:gap-4"
+              className="site-nav-mobile-links my-auto flex w-full shrink-0 flex-col items-center gap-1 sm:gap-4 [@media(max-height:500px)]:gap-0"
             >
               {navLinks(true)}
             </motion.div>

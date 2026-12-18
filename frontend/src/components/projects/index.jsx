@@ -1,91 +1,132 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import ArticlePreviewCard from "@/components/card";
 import {
   Container,
   Section,
   SectionHeading,
-  SectionSubtitle,
 } from "@/components/portfolio/section";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import { t } from "@/i18n/messages";
+import defaults from "@/i18n/default-site.json";
 
-const options = {
-  align: "start",
-  loop: true,
-  active: false,
-  breakpoints: {
-    "(min-width: 1024px)": { active: true },
-    "(prefers-reduced-motion: reduce)": { duration: 0 },
-  },
-};
+const cardRevealThreshold = 0.15;
 
 export default function Projects({
   projects = [],
   locale = "pt-BR",
-  statement,
+  content = defaults[locale],
 }) {
-  const m = t(locale);
-  const statementWords = (statement || m.hero).trim().split(/\s+/);
   const id = useId();
+  const sectionRef = useRef(null);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: A new project list can replace the observed card elements.
+  useEffect(() => {
+    if (typeof IntersectionObserver !== "function") return;
+
+    const section = sectionRef.current;
+    const title = section.querySelector(".projects-heading > h2");
+    const intro = section.querySelector(".projects-intro");
+    const cards = section.querySelectorAll(".work-card");
+    const targets = [title, intro, ...cards];
+    const lastTitleLetter = title.lastElementChild?.lastElementChild;
+
+    function finishTitle({ animationName, target }) {
+      if (
+        animationName === "projects-fade-in" &&
+        target === lastTitleLetter &&
+        title.dataset.reveal === "playing"
+      ) {
+        intro.dataset.reveal = "playing";
+      }
+    }
+
+    lastTitleLetter?.addEventListener("animationend", finishTitle);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const { target, isIntersecting, boundingClientRect, rootBounds } =
+            entry;
+          if (target === section) {
+            // Replay the entrance after the visitor has gone back above the section.
+            if (
+              !isIntersecting &&
+              rootBounds &&
+              boundingClientRect.top >= rootBounds.bottom
+            ) {
+              for (const element of targets) {
+                element.dataset.reveal = "pending";
+                observer.observe(element);
+              }
+            }
+            continue;
+          }
+          if (!isIntersecting) continue;
+
+          if (target === title || target === intro) {
+            title.dataset.reveal = "playing";
+            if (!lastTitleLetter) intro.dataset.reveal = "playing";
+          } else {
+            if (entry.intersectionRatio < cardRevealThreshold) continue;
+            target.dataset.reveal = "playing";
+          }
+          observer.unobserve(target);
+        }
+      },
+      { threshold: [0, cardRevealThreshold] },
+    );
+
+    for (const element of targets) {
+      element.dataset.reveal ??= "pending";
+      if (element.dataset.reveal === "pending") observer.observe(element);
+    }
+    observer.observe(section);
+    return () => {
+      lastTitleLetter?.removeEventListener("animationend", finishTitle);
+      observer.disconnect();
+    };
+  }, [projects, content.projectsTitle, content.projectsIntro]);
+
   return (
     <Section
+      ref={sectionRef}
       id="projetos"
-      className="pt-8 pb-12 md:pb-20 md:pt-10 font-[Arial,Helvetica,sans-serif]"
+      className="projects-section pt-14 pb-6 md:pt-24"
+      bubbles={false}
       aria-labelledby={`projects-title-${id}`}
     >
       <Container>
         <SectionHeading
           id={`projects-title-${id}`}
-          title={m.projectsTitle}
-          description={m.projectsIntro}
-          className="mb-3 font-serif text-xl text-left md:w-full md:font-[Arial,Helvetica,sans-serif] md:text-base md:border-b md:mb-10 md:pb-8 [&_h2]:text-[clamp(2.75rem,12vw,3.5rem)] md:[&_h2]:text-[clamp(36px,4vw,60px)] [&_h2]:leading-[1.15] [&_p]:hidden md:[&_p]:block [&_p]:mt-5"
-        />
-        <SectionSubtitle
-          className="mb-7 md:hidden"
-          highlight={statementWords.at(-1)}
-        >
-          {statementWords.slice(0, -1).join(" ")}
-        </SectionSubtitle>
-        <Carousel
-          opts={options}
-          aria-label={m.projectsTitle}
-          className="w-full"
-        >
-          <CarouselContent
-            id={id}
-            className="work-track -ml-5 flex-col gap-y-7 pt-1.5 pb-[18px] lg:flex-row"
-          >
-            {projects.map((project) => (
-              <CarouselItem key={project.id} className="flex pl-5 lg:basis-1/3">
-                <ArticlePreviewCard projeto={project} locale={locale} />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          {projects.length > 3 && (
+          title={content.projectsTitle}
+          description={
             <>
-              <CarouselPrevious
-                variant="brand"
-                className="-left-14 hidden size-11 lg:flex"
-                aria-label={m.previousProject}
-                aria-controls={id}
-              />
-              <CarouselNext
-                variant="brand"
-                className="-right-14 hidden size-11 lg:flex"
-                aria-label={m.nextProject}
-                aria-controls={id}
-              />
+              <span className="sr-only">{content.projectsIntro}</span>
+              <span className="projects-intro block" aria-hidden="true">
+                {Array.from(
+                  content.projectsIntro.normalize("NFC"),
+                  (character, index) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: Animation delays identify characters by position.
+                    <span key={index} style={{ "--character-index": index }}>
+                      {character}
+                    </span>
+                  ),
+                )}
+              </span>
             </>
-          )}
-        </Carousel>
+          }
+          animated
+          className="projects-heading mb-7 pb-6 md:mb-10 md:pb-8"
+        />
+        <div className="grid gap-5 sm:grid-cols-2 md:gap-7">
+          {projects.map((project) => (
+            <ArticlePreviewCard
+              key={project.id}
+              projeto={project}
+              locale={locale}
+            />
+          ))}
+        </div>
       </Container>
     </Section>
   );

@@ -1,108 +1,273 @@
 import { expect, test } from "@playwright/test";
 import { completeReview } from "./review-helper";
 
-const titles = [
-  "MatMov",
-  "Vozes Além das Fronteiras",
-  "Jornal SESI 222",
-  "Nossa Casinha",
-  "Juventudes em Diálogo",
-];
-
-test("English experiences retain their inline emphasis and highlight styling", async ({
+test("the timeline summarizes all extracurricular projects in both languages", async ({
   page,
-}) => {
-  await page.goto("/en#experiencias");
-  const expected = {
-    "exp-01": [
-      "5 members",
-      "4 exhibitions",
-      "1 digital presentation",
-      "4 middle school classes",
+}, info) => {
+  for (const [path, heading, skills] of [
+    [
+      "/",
+      "A mesma vontade de resolver problemas que me levou à tecnologia também me aproximou de projetos de educação, comunicação e voluntariado.",
+      [
+        "liderança e oratória",
+        "em inglês com famílias imigrantes",
+        "Excel",
+        "Canva",
+        "leitura, organização e escrita de artigos",
+      ],
     ],
-    "exp-02": ["6 months", "10 babies each Saturday", "2 weeks"],
-    "exp-03": ["50+ students", "16–25 students", "50 participants"],
-    "exp-04": ["6 contributors", "15+ articles published", "2 videos"],
-    "exp-05": ["1 published issue", "10 contributors"],
-  };
-  for (const [id, phrases] of Object.entries(expected)) {
-    const bold = page.locator(`#experiencia-${id} strong`);
-    await expect(bold).toHaveText(phrases);
-    await expect(bold.first()).toHaveCSS("font-weight", "600");
-    await expect(bold.first()).toHaveCSS("color", "rgb(164, 62, 89)");
+    [
+      "/en",
+      "The same drive to solve problems that drew me to technology also led me to projects in education, communication, and volunteering.",
+      [
+        "leadership and public speaking skills",
+        "spoke English with immigrant families",
+        "Excel",
+        "Canva",
+        "reading, organization and article writing",
+      ],
+    ],
+  ]) {
+    await page.goto(`${path}#experiencias`);
+    const section = page.locator("#experiencias");
+    const sharedBackground = page.locator(".projects-experiences");
+    await expect(sharedBackground).toHaveCSS(
+      "background-color",
+      "rgb(0, 0, 0)",
+    );
+    await expect(
+      sharedBackground.locator(":scope > .room-background"),
+    ).toHaveCount(1);
+    await expect(
+      sharedBackground.locator("#projetos + #experiencias"),
+    ).toHaveCount(1);
+    await expect(section).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    const title = section.getByRole("heading", { level: 2 });
+    await expect(title).toHaveAccessibleName(heading);
+    await expect(title).toHaveCSS(
+      "text-align",
+      info.project.name === "mobile" ? "start" : "justify",
+    );
+    await expect(section.getByRole("heading", { level: 3 })).toHaveCount(5);
+    for (const title of await section.getByRole("heading").all()) {
+      await expect(title).toHaveCSS("background-image", "none");
+      await expect(title).not.toHaveCSS("color", "rgba(0, 0, 0, 0)");
+    }
+    await expect(section.locator(".experience-timeline path")).toHaveCount(10);
+    for (const [index, id] of [
+      "exp-01",
+      "exp-02",
+      "exp-03",
+      "exp-05",
+      "exp-04",
+    ].entries()) {
+      const project = section.locator(`#experiencia-${id}`);
+      await expect(project.locator(".experience-date")).toHaveText(
+        /\d{2}\/\d{4}/,
+      );
+      await expect(
+        project.locator(".experience-context p, .experience-body p"),
+      ).toHaveCount(2);
+      await expect(
+        project.getByText(skills[index], { exact: true }),
+      ).toBeVisible();
+    }
   }
 });
 
-test("editorial experiences expose inline highlights, real links and the MatMov gallery", async ({
+test("the desktop timeline reveals each project when the line reaches its date", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "Mobile uses date connectors.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const timeline = page.locator(".experience-timeline");
+  const axes = timeline.locator(".experience-timeline-axis");
+  const stories = page.locator(".experience-story");
+  await expect(axes).toHaveCount(5);
+
+  for (const index of [0, 2]) {
+    await axes.nth(index).evaluate((path) => {
+      const bounds = path.getBoundingClientRect();
+      window.scrollBy({
+        top: bounds.top + bounds.height / 2 - window.innerHeight,
+        behavior: "instant",
+      });
+    });
+    await expect
+      .poll(() =>
+        timeline.evaluate((svg) => {
+          const { top, height } = svg.getBoundingClientRect();
+          const clip = getComputedStyle(svg).clipPath;
+          const hidden = Number(clip.match(/([\d.]+)%/)?.[1]);
+          return Math.abs(
+            top + height * (1 - hidden / 100) - window.innerHeight,
+          );
+        }),
+      )
+      .toBeLessThan(3);
+    await expect(axes.nth(index)).toHaveCSS("clip-path", "none");
+    await expect(stories.nth(index)).toHaveAttribute(
+      "data-experience-sequence",
+      "playing",
+    );
+
+    const nextStory = stories.nth(index + 1);
+    await expect(nextStory).toHaveAttribute(
+      "data-experience-sequence",
+      "pending",
+    );
+    await nextStory.locator(".experience-date").evaluate((date) => {
+      const { top, height } = date.getBoundingClientRect();
+      window.scrollBy({
+        top: top + height / 2 - window.innerHeight + 4,
+        behavior: "instant",
+      });
+    });
+    await expect(nextStory).toHaveAttribute(
+      "data-experience-sequence",
+      "playing",
+    );
+  }
+});
+
+test("a pending photo does not hold back the timeline heading", async ({
   page,
 }) => {
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  let releaseImages;
+  const imageGate = new Promise((resolve) => {
+    releaseImages = resolve;
+  });
+  await page.route("**/api/media/**", async (route) => {
+    if (route.request().resourceType() === "image") await imageGate;
+    await route.continue();
+  });
+
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const story = page.locator(".experience-story").first();
+    await expect(story).toHaveAttribute("data-experience-sequence", "pending");
+    const heading = story.locator(".experience-story-heading");
+    await heading.scrollIntoViewIfNeeded();
+    await expect(heading.getByRole("heading").locator("span").last()).toHaveCSS(
+      "opacity",
+      "1",
+    );
+    const image = story.locator(".experience-figure img").first();
+    expect(await image.evaluate((element) => element.complete)).toBe(false);
+  } finally {
+    releaseImages();
+    await page.unrouteAll({ behavior: "wait" });
+  }
+});
+
+test("the portrait and transition typing replay together", async ({ page }) => {
+  await page.goto("/");
+  const intro = page.locator(".experience-intro");
+  const writing = intro.locator("[data-typewriting]");
+  const portrait = intro.locator("..").locator("canvas");
+  const firstLetter = intro.locator("[style*='--char-index']").first();
+  const lastLetter = intro.locator("[style*='--char-index']").last();
+
+  await expect(writing).toHaveAttribute("data-typewriting", "pending");
+  await intro.locator("..").scrollIntoViewIfNeeded();
+  await expect(writing).toHaveAttribute("data-typewriting", "playing");
+  await expect(firstLetter).toHaveCSS("opacity", "1");
+  await expect(lastLetter).toHaveCSS("opacity", "0");
+  const portraitPixels = () =>
+    portrait.evaluate((canvas) => canvas.toDataURL());
+  const animatedFrame = await portraitPixels();
+  await expect.poll(portraitPixels).not.toBe(animatedFrame);
+  await expect(lastLetter).toHaveCSS("opacity", "1");
+  await intro.evaluate(async (element) => {
+    const animations = element.getAnimations({ subtree: true });
+    await Promise.all(animations.map((animation) => animation.finished));
+  });
+  const restingFrame = await portraitPixels();
+  await expect(lastLetter).toHaveCSS("opacity", "1");
+  expect(await portraitPixels()).toBe(restingFrame);
+  await page.evaluate(async () => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  });
+  await expect(writing).toHaveAttribute("data-typewriting", "pending");
+  await intro.locator("..").scrollIntoViewIfNeeded();
+  await expect(writing).toHaveAttribute("data-typewriting", "playing");
+  await expect(lastLetter).toHaveCSS("opacity", "0");
+  await expect.poll(portraitPixels).not.toBe(restingFrame);
+  await expect(lastLetter).toHaveCSS("opacity", "1");
+
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await intro.locator("..").scrollIntoViewIfNeeded();
+  await expect(lastLetter).toHaveCSS("opacity", "1");
+  const blankFrame = await portrait.evaluate((canvas) => {
+    const blank = document.createElement("canvas");
+    blank.width = canvas.width;
+    blank.height = canvas.height;
+    return blank.toDataURL();
+  });
+  await expect.poll(portraitPixels).not.toBe(blankFrame);
+  const stillFrame = await portraitPixels();
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 150)));
+  expect(await portraitPixels()).toBe(stillFrame);
+});
+
+test("the portrait tilts on hover and ripples when activated", async ({
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#experiencias");
-  const section = page.locator("#experiencias");
-  await expect
-    .poll(async () => (await section.locator("h3").allTextContents()).sort())
-    .toEqual([...titles].sort());
-  await expect(
-    section.locator(".experience-results,.experience-result"),
-  ).toHaveCount(0);
-  await expect(
-    section.getByRole("link", { name: /abre em nova aba/ }),
-  ).toHaveCount(5);
-  const vaf = page.locator("#experiencia-exp-04");
-  await expect(vaf.locator("strong")).toHaveText([
-    "6 colaboradores",
-    "+15 textos publicados",
-    "2 vídeos",
-  ]);
-  await expect(vaf.locator("strong").first()).toHaveCSS(
-    "color",
-    "rgb(164, 62, 89)",
+  const intro = page.locator(".experience-intro");
+  const scene = intro.locator("..");
+  const portrait = scene.locator("canvas");
+  const control = scene.getByRole("button", {
+    name: "Animar retrato em partículas",
+  });
+  await scene.scrollIntoViewIfNeeded();
+  await expect(control).toBeEnabled();
+  await expect(intro.locator("[data-typewriting]")).toHaveAttribute(
+    "data-typewriting",
+    "playing",
   );
-  await expect(vaf.locator("strong").first()).toHaveCSS("font-weight", "600");
-  const gallery = page.locator("#experiencia-exp-03 [data-slot=carousel]");
-  await expect(gallery.getByRole("status")).toHaveCount(0);
-  await expect(
-    gallery.getByRole("button", { name: "Próxima imagem" }),
-  ).toHaveCount(0);
-  await expect(
-    gallery.getByRole("button", { name: "Imagem anterior" }),
-  ).toHaveCount(0);
-  const slides = gallery.locator("[data-slot=carousel-item]");
-  await gallery.focus();
-  await gallery.press("ArrowRight");
-  await expect
-    .poll(async () => {
-      const slide = await slides.nth(1).boundingBox();
-      const frame = await gallery.boundingBox();
-      return Math.abs(slide.x + 16 - frame.x);
-    })
-    .toBeLessThan(2);
-  await gallery.press("ArrowLeft");
-  await expect(
-    gallery.getByRole("button", { name: "Iniciar troca automática" }),
-  ).toBeVisible();
-  await page.goto("/#experiencia-exp-01");
-  const last = page.locator("#experiencia-exp-01");
-  await last.scrollIntoViewIfNeeded();
-  await expect(last.locator("h3")).toBeInViewport();
-  await expect(last.locator("img")).toHaveCount(1);
-  await expect(last.locator(".experience-date")).toHaveText(
-    "07/2025 — 12/2025",
-  );
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
+  await intro.evaluate(async (element) => {
+    const animations = element.getAnimations({ subtree: true });
+    await Promise.all(animations.map((animation) => animation.finished));
+  });
+  const bounds = await control.boundingBox();
+  const position = { x: bounds.width * 0.55, y: bounds.height * 0.4 };
+
+  if (testInfo.project.name === "desktop") {
+    const restingTilt = await portrait.evaluate(
+      (canvas) => getComputedStyle(canvas).transform,
+    );
+    await control.hover({ position });
+    await expect(portrait).not.toHaveCSS("transform", restingTilt);
+    await page.mouse.move(0, 0);
+    await expect(portrait).toHaveCSS("transform", restingTilt);
+  }
+
+  const pixels = () => portrait.evaluate((canvas) => canvas.toDataURL());
+  const restingFrame = await pixels();
+  await Promise.all([
+    page.waitForFunction(
+      (frame) =>
+        document
+          .querySelector(".experience-intro")
+          .parentElement.querySelector("canvas")
+          .toDataURL() !== frame,
+      restingFrame,
     ),
-  ).toBe(true);
-  await page.evaluate(() => document.documentElement.classList.add("dark"));
-  await expect(section).toHaveCSS("background-color", "rgb(35, 28, 32)");
-  await expect(vaf.locator("strong").first()).toHaveCSS(
-    "color",
-    "rgb(240, 162, 180)",
-  );
-  expect(errors).toEqual([]);
+    testInfo.project.name === "mobile"
+      ? control.tap({ position })
+      : control.click({ position }),
+  ]);
+  await expect.poll(pixels).toBe(restingFrame);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(scene.locator("button")).toBeDisabled();
 });
 
 test("editor bold persists as an inline pink highlight in previews and the public page", async ({
@@ -119,6 +284,9 @@ test("editor bold persists as an inline pink highlight in previews and the publi
     .getByRole("button", { name: "Nova experiência", exact: true })
     .click();
   await page.getByRole("textbox", { name: "Título", exact: true }).fill(title);
+  await page
+    .getByRole("textbox", { name: "Categoria", exact: true })
+    .fill("Voluntariado");
   await page
     .getByRole("combobox", { name: "Visibilidade" })
     .selectOption("publico");
@@ -160,7 +328,7 @@ test("editor bold persists as an inline pink highlight in previews and the publi
   await expect(preview.locator("strong")).toHaveText(text);
   await expect(preview.locator("strong")).toHaveCSS(
     "color",
-    "rgb(164, 62, 89)",
+    "rgb(255, 195, 224)",
   );
   await expect(preview.locator(".experience-result")).toHaveCount(0);
   await page.goto("/");

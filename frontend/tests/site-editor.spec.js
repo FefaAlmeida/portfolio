@@ -17,7 +17,7 @@ test.beforeEach(resetSite);
 // Restore both languages and pending reviews even when the editor test fails.
 test.afterEach(resetSite);
 
-test("site sections share navigation, publish rich text and photos, and protect unsaved edits", async ({
+test("site sections share navigation, publish rich text, and protect unsaved edits", async ({
   page,
 }, info) => {
   const name = `Nome de teste ${info.project.name}`;
@@ -32,7 +32,9 @@ test("site sections share navigation, publish rich text and photos, and protect 
     "Sobre",
     "Projetos",
     "Experiência",
-    "Prêmios",
+    "Competências",
+    "Formação e idiomas",
+    "Contato",
   ]);
   await tabs.getByRole("button", { name: "Início", exact: true }).click();
   await page.getByRole("textbox", { name: "Nome", exact: true }).fill(name);
@@ -72,18 +74,10 @@ test("site sections share navigation, publish rich text and photos, and protect 
     "justify",
   );
   await expect(editor.locator("strong")).toHaveText(story);
-  for (const label of ["Foto principal", "Foto secundária"]) {
-    await page
-      .getByLabel(label, { exact: true })
-      .setInputFiles("public/foto_perfil.jpeg");
-    await expect(page.locator(".admin-notice")).toContainText(
-      "Arquivo enviado",
-    );
-  }
   await page.getByRole("button", { name: "Preview", exact: true }).click();
   const preview = page.getByRole("dialog");
   await expect(preview.locator("strong:visible")).toHaveText(story);
-  await expect(preview.locator('img[src^="/api/media/"]')).toHaveCount(2);
+  await expect(preview.locator("#sobre img")).toHaveCount(0);
   await page
     .getByRole("button", { name: "Fechar prévia", exact: true })
     .click();
@@ -114,15 +108,103 @@ test("site sections share navigation, publish rich text and photos, and protect 
   await expect(
     page.locator("#sobre p:visible").filter({ hasText: story }),
   ).toHaveCSS("text-align", "center");
-  await expect(page.locator("#sobre img")).toHaveCount(2);
-  // The collage is desktop-only; verify image loading at a visible viewport.
-  await page.setViewportSize({ width: 1280, height: 900 });
-  for (const img of await page.locator("#sobre img").all()) {
-    await expect(img).toHaveAttribute("src", /^\/api\/media\//);
-    await expect
-      .poll(() =>
-        img.evaluate((node) => node.complete && node.naturalWidth > 0),
-      )
-      .toBeTruthy();
-  }
+  await expect(page.locator("#sobre img")).toHaveCount(0);
+});
+
+test("current site sections preview and publish through the admin", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/admin");
+  await page.getByLabel("E-mail", { exact: true }).fill("editor@example.com");
+  await page.getByLabel("Senha", { exact: true }).fill("browser-test-password");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  const tabs = page.getByRole("navigation", { name: "Seções do portfólio" });
+  const save = page.getByRole("button", { name: "Salvar", exact: true });
+  const preview = page.getByRole("button", { name: "Preview", exact: true });
+  const closePreview = page.getByRole("button", { name: "Fechar prévia" });
+
+  await page.getByRole("button", { name: "Editar apresentação" }).click();
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: "Título da seção" })
+    .fill("Selected projects");
+  await preview.click();
+  await expect(
+    page
+      .getByRole("dialog")
+      .getByRole("heading", { name: "Selected projects" }),
+  ).toBeVisible();
+  await closePreview.click();
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  await tabs.getByRole("button", { name: "Experiência", exact: true }).click();
+  await page.getByRole("button", { name: "Editar apresentação" }).click();
+  const experienceIntro = "What I learned while volunteering.";
+  await page
+    .getByRole("textbox", { name: "Texto de apresentação" })
+    .fill(experienceIntro);
+  await preview.click();
+  await expect(
+    page.getByRole("dialog").getByRole("heading", { name: experienceIntro }),
+  ).toBeVisible();
+  await closePreview.click();
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  await tabs.getByRole("button", { name: "Competências", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: "Front-end", exact: true })
+    .fill("TypeScript");
+  await page
+    .getByRole("textbox", { name: "Front-end", exact: true })
+    .press("Enter");
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  await tabs
+    .getByRole("button", { name: "Formação e idiomas", exact: true })
+    .click();
+  await page.getByLabel("Fim do curso técnico").fill("2027-03");
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  await tabs.getByRole("button", { name: "Contato", exact: true }).click();
+  await page
+    .getByLabel("E-mail", { exact: true })
+    .fill("portfolio@example.com");
+  await page
+    .getByLabel("Link do currículo em inglês")
+    .fill("https://example.com/resume.pdf");
+  await preview.click();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "Email", exact: true }),
+  ).toHaveAttribute("href", "mailto:portfolio@example.com");
+  await closePreview.click();
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  await page.goto("/en");
+  await expect(page.locator("#experiencias h2")).toHaveAccessibleName(
+    experienceIntro,
+  );
+  await expect(page.locator("#projetos h2")).toHaveAccessibleName(
+    "Selected projects",
+  );
+  await expect(page.locator("#competencias")).toContainText("TypeScript");
+  await expect(
+    page.locator('#educacao time[datetime="2027-03"]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('#inicio a[href="https://example.com/resume.pdf"]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('#contato a[href="mailto:portfolio@example.com"]'),
+  ).toBeVisible();
+  await page.goto("/");
+  await expect(page.locator("#projetos h2")).toHaveAccessibleName(
+    "Projetos de tecnologia",
+  );
+  await expect(page.locator("#competencias")).toContainText("TypeScript");
 });

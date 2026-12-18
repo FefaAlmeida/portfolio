@@ -4,11 +4,14 @@ import {
   ArrowUpRight,
   Award,
   BriefcaseBusiness,
+  Code2,
   Eye,
   FolderOpen,
+  GraduationCap,
   House,
   ImagePlus,
   LogOut,
+  Mail,
   Pencil,
   Plus,
   Redo2,
@@ -26,6 +29,7 @@ import defaults from "@/i18n/default-site.json";
 import { useI18n } from "@/i18n/provider";
 import { projectCover } from "@/lib/project-media";
 import { portfolioSections } from "@/lib/sections";
+import ChipInput from "./chip-input";
 import ConfirmDialog from "./confirm-dialog";
 import { draftFingerprint } from "./draft-state";
 import TextEditor from "./editor";
@@ -39,9 +43,16 @@ import SortableList from "./sortable-list";
 import TranslationReview from "./translation-review";
 import useDraftHistory from "./use-draft-history";
 
-const sections = Object.fromEntries(
-  portfolioSections.map(({ id, label }) => [id, label]),
-);
+const sections = {
+  ...Object.fromEntries(portfolioSections.map(({ id, label }) => [id, label])),
+  "projetos-secao": "Apresentação dos projetos",
+  "experiencias-secao": "Apresentação da experiência",
+  premios: "Prêmios",
+};
+const listSections = {
+  projetos: "projetos-secao",
+  experiencias: "experiencias-secao",
+};
 const itemLabels = {
   projetos: { singular: "projeto", createPrefix: "Novo" },
   experiencias: { singular: "experiência", createPrefix: "Nova" },
@@ -52,14 +63,17 @@ const sectionIcons = {
   sobre: UserRound,
   projetos: FolderOpen,
   experiencias: BriefcaseBusiness,
+  competencias: Code2,
+  educacao: GraduationCap,
+  contato: Mail,
   premios: Award,
 };
 const sectionDescriptions = {
   inicio: "Edite sua apresentação e a frase de destaque.",
-  sobre: "Edite sua história e as duas fotos de perfil.",
+  sobre: "Cada parágrafo do texto aparece em uma etapa da história.",
   projetos: "Os projetos, as ideias e as soluções que contam sua história.",
   experiencias: "As experiências que fazem parte da sua trajetória.",
-  premios: "Reconhecimentos e conquistas que merecem estar em destaque.",
+  premios: "Arquivo de reconhecimentos das versões anteriores do portfólio.",
 };
 const doc = () => ({ type: "doc", content: [{ type: "paragraph" }] });
 function blank(kind) {
@@ -138,7 +152,7 @@ async function request(path, { method = "GET", body, csrf, signal } = {}) {
     });
   return result;
 }
-export default function AdminPanel({ publicUrl = "/" }) {
+export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
   const {
     ui,
     locale: interfaceLocale,
@@ -146,7 +160,10 @@ export default function AdminPanel({ publicUrl = "/" }) {
   } = useI18n();
   const [session, setSession] = useState(null),
     [kind, setKind] = useState("projetos");
-  const isSite = kind === "inicio" || kind === "sobre";
+  const isSite = !Object.hasOwn(itemLabels, kind);
+  const parentSection = Object.keys(listSections).find(
+    (section) => listSections[section] === kind,
+  );
   const itemLabel = itemLabels[kind] || itemLabels.projetos;
   const createLabel = `${ui(itemLabel.createPrefix)} ${ui(itemLabel.singular)}`;
   const [items, setItems] = useState([]),
@@ -281,6 +298,22 @@ export default function AdminPanel({ publicUrl = "/" }) {
     setBaseline(null);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
+  async function selectSection(next) {
+    if (next === kind) {
+      if (draft && !isSite) await backToList();
+      return;
+    }
+    if (!(await leave())) return;
+    setKind(next);
+    setSelected(null);
+    setDraft(null);
+    setBaseline(null);
+    setItems([]);
+    setSearch("");
+    setStatusFilter("all");
+    setError("");
+    setNotice("");
+  }
   async function edit(row) {
     if (!(await leave())) return;
     if (row?.draft?.imagemId && row.imagemBg)
@@ -344,12 +377,16 @@ export default function AdminPanel({ publicUrl = "/" }) {
       required = false,
       maxLength = 500,
       details = false,
+      fallback = "",
+      pattern = type === "url" ? "https?://.*" : undefined,
+      min = type === "number" ? 1900 : undefined,
+      max = type === "number" ? 2200 : undefined,
     } = {},
   ) {
     const value = details ? draft.detalhes[key] : draft[key];
     const props = {
       id: key,
-      value: value ?? "",
+      value: value ?? fallback,
       required,
       maxLength,
       onChange: (e) =>
@@ -360,7 +397,7 @@ export default function AdminPanel({ publicUrl = "/" }) {
               ? ""
               : Number(e.target.value)
             : e.target.value,
-          type === "text" || type === "url" ? key : null,
+          ["text", "url", "email", "tel"].includes(type) ? key : null,
         ),
     };
     return (
@@ -372,14 +409,20 @@ export default function AdminPanel({ publicUrl = "/" }) {
         {textarea ? (
           <textarea {...props} rows={3} />
         ) : (
-          <input
-            {...props}
-            type={type}
-            pattern={type === "url" ? "https?://.*" : undefined}
-            {...(type === "number" ? { min: 1900, max: 2200 } : {})}
-          />
+          <input {...props} type={type} pattern={pattern} min={min} max={max} />
         )}
       </label>
+    );
+  }
+  function chips(key, label) {
+    return (
+      <ChipInput
+        key={key}
+        label={ui(label)}
+        value={draft[key]}
+        disabled={busy}
+        onChange={(items) => update(key, items)}
+      />
     );
   }
   function rich(key, label, details = false) {
@@ -783,31 +826,17 @@ export default function AdminPanel({ publicUrl = "/" }) {
             </span>
           </div>
           <nav className="admin-tabs" aria-label={ui("Seções do portfólio")}>
-            {Object.entries(sections).map(([key, label]) => {
-              const Icon = sectionIcons[key];
+            {portfolioSections.map(({ id, label }) => {
+              const Icon = sectionIcons[id];
               return (
                 <button
-                  key={key}
+                  key={id}
                   type="button"
-                  aria-current={kind === key ? "page" : undefined}
+                  aria-current={
+                    (parentSection || kind) === id ? "page" : undefined
+                  }
                   disabled={busy}
-                  onClick={async () => {
-                    if (key === kind) {
-                      if (draft && !isSite) await backToList();
-                      return;
-                    }
-                    if (await leave()) {
-                      setKind(key);
-                      setSelected(null);
-                      setDraft(null);
-                      setBaseline(null);
-                      setItems([]);
-                      setSearch("");
-                      setStatusFilter("all");
-                      setError("");
-                      setNotice("");
-                    }
-                  }}
+                  onClick={() => selectSection(id)}
                 >
                   <span className="nav-icon">
                     <Icon aria-hidden="true" />
@@ -818,6 +847,15 @@ export default function AdminPanel({ publicUrl = "/" }) {
             })}
           </nav>
           <div className="admin-sidebar-bottom">
+            <button
+              className="admin-archive"
+              type="button"
+              aria-current={kind === "premios" ? "page" : undefined}
+              disabled={busy}
+              onClick={() => selectSection("premios")}
+            >
+              <Award aria-hidden="true" /> {ui("Prêmios")}
+            </button>
             <LocalizationSettings request={request} mutation={mutation} />
             <label className="admin-field">
               {ui("Idioma da interface")}
@@ -867,9 +905,11 @@ export default function AdminPanel({ publicUrl = "/" }) {
             ) : (
               <div>
                 <h1>{ui(sections[kind])}</h1>
-                <p className="page-description">
-                  {ui(sectionDescriptions[kind])}
-                </p>
+                {sectionDescriptions[kind] && (
+                  <p className="page-description">
+                    {ui(sectionDescriptions[kind])}
+                  </p>
+                )}
               </div>
             )}
             {draft && (
@@ -927,15 +967,26 @@ export default function AdminPanel({ publicUrl = "/" }) {
               </div>
             )}
             {!draft && !isSite && (
-              <button
-                ref={createButton}
-                className="primary"
-                type="button"
-                disabled={busy || loading}
-                onClick={() => edit(null)}
-              >
-                <Plus aria-hidden="true" /> {createLabel}
-              </button>
+              <div className="admin-section-actions">
+                {listSections[kind] && (
+                  <button
+                    type="button"
+                    disabled={busy || loading}
+                    onClick={() => selectSection(listSections[kind])}
+                  >
+                    <Pencil aria-hidden="true" /> {ui("Editar apresentação")}
+                  </button>
+                )}
+                <button
+                  ref={createButton}
+                  className="primary"
+                  type="button"
+                  disabled={busy || loading}
+                  onClick={() => edit(null)}
+                >
+                  <Plus aria-hidden="true" /> {createLabel}
+                </button>
+              </div>
             )}
           </header>
           {draft && (
@@ -1248,7 +1299,7 @@ export default function AdminPanel({ publicUrl = "/" }) {
             <section className="admin-edit" aria-label={ui("Editor")}>
               <form
                 id="admin-item-form"
-                key={`${kind}-${selected?.id || "new"}`}
+                key={`${kind}-${selected?.id || "new"}-${contentLocale}`}
                 noValidate={kind === "projetos"}
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1304,11 +1355,6 @@ export default function AdminPanel({ publicUrl = "/" }) {
                         {field("introName", "Nome", { required: true })}
                         {field("introSurname", "Sobrenome")}
                         {rich("introDescription", "Texto de apresentação")}
-                        {field("githubUrl", "Link do GitHub", {
-                          type: "url",
-                          required: true,
-                          maxLength: 2048,
-                        })}
                         {field("heroTitle", "Frase de destaque", {
                           required: true,
                         })}
@@ -1320,16 +1366,118 @@ export default function AdminPanel({ publicUrl = "/" }) {
                           required: true,
                         })}
                         {rich("aboutParagraphs", "Texto sobre mim")}
-                        {fileField("imagemId", "Foto principal")}
+                      </>
+                    )}
+                    {kind === "projetos-secao" && (
+                      <>
+                        {field("projectsTitle", "Título da seção", {
+                          required: true,
+                        })}
+                        {field("projectsIntro", "Texto de apresentação", {
+                          required: true,
+                          textarea: true,
+                        })}
+                      </>
+                    )}
+                    {kind === "experiencias-secao" &&
+                      field("experienceIntro", "Texto de apresentação", {
+                        required: true,
+                        textarea: true,
+                      })}
+                    {kind === "competencias" && (
+                      <>
+                        {field("skillsTitle", "Título da seção", {
+                          required: true,
+                        })}
+                        {chips("frontendSkills", "Front-end")}
+                        {chips("backendSkills", "Back-end")}
+                        {chips("databaseSkills", "Banco de dados")}
+                        {chips("otherSkills", "Ferramentas")}
+                      </>
+                    )}
+                    {kind === "educacao" && (
+                      <>
+                        {field("educationTitle", "Título da seção", {
+                          required: true,
+                        })}
+                        {field("technicalCourse", "Curso técnico", {
+                          required: true,
+                        })}
                         {field(
-                          "imagemAlt",
-                          "Texto alternativo da foto principal",
+                          "technicalSchool",
+                          "Instituição do curso técnico",
+                          { required: true },
                         )}
-                        {fileField("imagemSecundariaId", "Foto secundária")}
+                        <div className="field-grid">
+                          {field("technicalStart", "Início do curso técnico", {
+                            type: "month",
+                            required: true,
+                            max: draft.technicalEnd,
+                          })}
+                          {field("technicalEnd", "Fim do curso técnico", {
+                            type: "month",
+                            required: true,
+                            min: draft.technicalStart,
+                          })}
+                        </div>
+                        {field("secondaryCourse", "Ensino médio", {
+                          required: true,
+                        })}
                         {field(
-                          "imagemSecundariaAlt",
-                          "Texto alternativo da foto secundária",
+                          "secondarySchool",
+                          "Instituição do ensino médio",
+                          { required: true },
                         )}
+                        {field(
+                          "secondaryYear",
+                          "Ano de conclusão do ensino médio",
+                          { maxLength: 4, pattern: "[0-9]{4}", required: true },
+                        )}
+                        {chips("languages", "Idiomas")}
+                      </>
+                    )}
+                    {kind === "contato" && (
+                      <>
+                        {field("contactTitle", "Título da seção", {
+                          required: true,
+                        })}
+                        {field("contactDescription", "Texto de apresentação", {
+                          required: true,
+                          textarea: true,
+                        })}
+                        {field("contactEmail", "E-mail", {
+                          type: "email",
+                          maxLength: 254,
+                          fallback: contactDefaults.email,
+                        })}
+                        {field(
+                          "contactWhatsapp",
+                          "WhatsApp com código do país",
+                          {
+                            type: "tel",
+                            maxLength: 30,
+                            fallback: contactDefaults.whatsapp,
+                          },
+                        )}
+                        {field("contactLinkedin", "Link do LinkedIn", {
+                          type: "url",
+                          maxLength: 2048,
+                          fallback: contactDefaults.linkedin,
+                        })}
+                        {field("githubUrl", "Link do GitHub", {
+                          type: "url",
+                          required: true,
+                          maxLength: 2048,
+                        })}
+                        {field(
+                          "resumePtUrl",
+                          "Link do currículo em português",
+                          { required: true, maxLength: 2048 },
+                        )}
+                        {field("resumeEnUrl", "Link do currículo em inglês", {
+                          required: true,
+                          maxLength: 2048,
+                        })}
                       </>
                     )}
                     {kind === "projetos" && (
@@ -1425,6 +1573,7 @@ export default function AdminPanel({ publicUrl = "/" }) {
           onOpenChange={setPreviewOpen}
           kind={kind}
           locale={contentLocale}
+          contactDefaults={contactDefaults}
           draft={{
             ...normalize(projectPayload(draft)),
             imagemBg: imageColors[draft.imagemId],

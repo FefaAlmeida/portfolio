@@ -46,6 +46,9 @@ services:
     command: ['npm', 'run', 'dev', '--', '--webpack', '--hostname', '0.0.0.0']
     environment:
       API_URL: http://api:3001
+      PORTFOLIO_CONTACT_EMAIL: ${PORTFOLIO_CONTACT_EMAIL:-}
+      PORTFOLIO_LINKEDIN_URL: ${PORTFOLIO_LINKEDIN_URL:-}
+      PORTFOLIO_WHATSAPP_NUMBER: ${PORTFOLIO_WHATSAPP_NUMBER:-}
       WATCHPACK_POLLING: '500'
     ports: ['127.0.0.1:3000:3000']
     volumes:
