@@ -71,7 +71,7 @@ test("reopening an item created in English loads the Portuguese draft", async ({
   await page.reload();
   await page.getByRole("button", { name: "Experiência", exact: true }).click();
   await page
-    .getByRole("button", { name: `Editar ${english}`, exact: true })
+    .getByRole("button", { name: `Editar ${portuguese}`, exact: true })
     .click();
   await expect(title).toHaveValue(portuguese);
   await page.getByRole("button", { name: "English", exact: true }).click();

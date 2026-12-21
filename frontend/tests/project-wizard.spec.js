@@ -33,6 +33,16 @@ async function openPreview(page, title) {
   return page.getByRole("dialog").last().locator(".project-features");
 }
 
+async function closePreview(page, title) {
+  const details = page.getByRole("dialog", { name: title, exact: true });
+  await details.getByRole("button", { name: "Fechar", exact: true }).click();
+  await expect(details).toBeHidden();
+  await page
+    .getByRole("dialog", { name: "Preview do item", exact: true })
+    .getByRole("button", { name: "Fechar prévia", exact: true })
+    .click();
+}
+
 test("creation history reveals the section of each change in both directions", async ({
   page,
 }) => {
@@ -201,10 +211,7 @@ test("wizard preserves profiles through navigation, selection, undo, save and re
   await expect(
     features.getByRole("heading", { name: "Leitor", exact: true }),
   ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await page
-    .getByRole("button", { name: "Fechar prévia", exact: true })
-    .click();
+  await closePreview(page, title);
   await step(page, "Perfis e funcionalidades");
   await selection.selectOption("admin");
   await next(page);
@@ -269,10 +276,7 @@ test("wizard preserves profiles through navigation, selection, undo, save and re
     "Consultar catálogo",
     "Reservar livros",
   ]);
-  await page.keyboard.press("Escape");
-  await page
-    .getByRole("button", { name: "Fechar prévia", exact: true })
-    .click();
+  await closePreview(page, title);
   await save(page);
   await page.goto("/");
   await page
