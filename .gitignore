@@ -7,3 +7,7 @@ backups/
 **/.next/
 **/test-results/
 **/playwright-report/
+
+/frontend/debug.log
+/frontend@0.1.0
+/playwright
