@@ -18,7 +18,7 @@ test("admin has its own root, login origin, language and link to the public land
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Ver site", exact: true }),
-  ).toHaveAttribute("href", "http://localhost:3100");
+  ).toHaveAttribute("href", "http://localhost:3100/#projetos");
   await page.getByLabel("Idioma da interface").selectOption("en-US");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
