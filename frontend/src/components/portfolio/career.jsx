@@ -43,7 +43,7 @@ export function Skills({ locale, content = defaults[locale] }) {
         {/* biome-ignore-start lint/a11y/noRedundantRoles lint/a11y/useSemanticElements: Explicit roles preserve table semantics when its elements display as blocks on mobile. */}
         <table
           aria-labelledby="skills-title"
-          className="w-full border bg-card text-left max-sm:block"
+          className="w-full table-fixed border bg-card text-left max-sm:block"
           role="table"
         >
           <tbody
@@ -70,8 +70,10 @@ export function Skills({ locale, content = defaults[locale] }) {
                 >
                   <ul className="flex flex-wrap gap-2">
                     {skills.map((skill) => (
-                      <li key={skill}>
-                        <Badge className="px-2.5 py-1 text-xs">{skill}</Badge>
+                      <li key={skill} className="min-w-0 max-w-full">
+                        <Badge className="block max-w-full px-2.5 py-1 text-xs">
+                          {skill}
+                        </Badge>
                       </li>
                     ))}
                   </ul>
@@ -121,7 +123,7 @@ export function Education({ locale, content = defaults[locale] }) {
   return (
     <Section
       id="educacao"
-      className="pt-10 pb-24 md:pt-12 md:pb-36"
+      className="pt-10 pb-14 sm:pb-20 md:pt-12 lg:pb-36"
       aria-labelledby="education-languages-title"
       bubbles={false}
     >
@@ -152,7 +154,7 @@ export function Education({ locale, content = defaults[locale] }) {
                 data-education-reveal
                 className={`${educationStyles.item} ${educationStyles.firstCourse}`}
               >
-                <p className="mb-3 flex items-center gap-2 text-xs tracking-[.035em] text-primary tabular-nums">
+                <p className="mb-3 flex flex-wrap items-center gap-2 text-xs tracking-[.035em] text-primary tabular-nums">
                   <time dateTime={content.technicalStart}>
                     <EducationText text={technicalStart} />
                   </time>
@@ -218,8 +220,12 @@ export function Education({ locale, content = defaults[locale] }) {
             </h3>
             <ul className={`flex flex-wrap gap-2 ${educationStyles.badges}`}>
               {content.languages.map((language, index) => (
-                <li key={language} style={{ "--badge-index": index }}>
-                  <Badge className="px-2.5 py-1 text-xs">
+                <li
+                  key={language}
+                  className="min-w-0 max-w-full"
+                  style={{ "--badge-index": index }}
+                >
+                  <Badge className="block max-w-full px-2.5 py-1 text-xs">
                     <EducationText text={language} />
                   </Badge>
                 </li>
@@ -309,7 +315,7 @@ export function Contact({
                 key={label}
                 asChild
                 variant={href === primaryUrl ? "default" : "outline"}
-                className="h-11 gap-2 rounded-full px-4"
+                className="h-auto min-h-11 min-w-0 max-w-full gap-2 rounded-full px-3 py-2 text-center whitespace-normal sm:px-4"
               >
                 <a href={href} download={download}>
                   {Icon && <Icon aria-hidden="true" />}

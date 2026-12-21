@@ -261,23 +261,23 @@ export default function Header({ locale = "pt-BR" }) {
         scrolled && "site-header-scrolled",
       )}
     >
-      <div className="site-header-inner relative z-10 shrink-0 px-4 py-2 transition-[background-color,border-color,backdrop-filter] duration-300 md:px-8 lg:px-20 motion-reduce:transition-none">
-        <Container className="flex min-h-14 items-center justify-between gap-[18px] max-[420px]:min-h-11">
+      <div className="site-header-inner relative z-10 shrink-0 transition-[background-color,border-color,backdrop-filter] duration-300 motion-reduce:transition-none">
+        <Container className="flex items-center justify-between gap-2">
           <button
             type="button"
-            className="site-logo relative inline-flex h-14 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent px-1 text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary max-[420px]:h-11"
+            className="site-logo relative inline-flex h-11 min-w-0 cursor-pointer items-center justify-center rounded-full border border-transparent px-1 text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary"
             aria-label={ui("Fernanda — voltar ao início")}
             onClick={() => scrollToSection("inicio")}
           >
             <span
-              className="site-logo-name block whitespace-nowrap font-serif text-[32px] leading-none font-normal tracking-tight max-[420px]:text-[27px]"
+              className="site-logo-name block truncate leading-none"
               aria-hidden="true"
             >
               Fernanda<span className="text-primary">.</span>
             </span>
           </button>
 
-          <div className="site-header-actions flex items-center">
+          <div className="site-header-actions flex shrink-0 items-center">
             {languageControl}
             <Button
               type="button"
@@ -318,7 +318,7 @@ export default function Header({ locale = "pt-BR" }) {
       </div>
 
       <nav
-        className="site-nav-desktop fixed top-3.5 left-1/2 z-20 hidden -translate-x-1/2 items-center rounded-full border p-0.5 whitespace-nowrap transition-colors min-[1001px]:flex motion-reduce:transition-none"
+        className="site-nav-desktop fixed left-1/2 z-20 hidden -translate-x-1/2 items-center rounded-full border p-0.5 whitespace-nowrap transition-colors min-[1001px]:flex motion-reduce:transition-none"
         aria-label={ui("Seções do portfólio")}
       >
         <div className="site-nav-links flex min-w-0 items-center gap-1">

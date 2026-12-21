@@ -547,6 +547,21 @@ test('site translations use revision protection and glossary settings require au
   assert.equal(settings.budget.annualLimitBrl,105);assert.equal(settings.budget.apiLimitBrl,84);
 });
 
+test("saving an earlier site title keeps the chosen text after publication", async () => {
+  const path = "/api/admin/i18n/site";
+  const { body: current } = await agent.get(path).expect(200);
+  const title = "Transformando aprendizado em projetos e conquistas.";
+  const { body: staged } = await mutate("put", path, {
+    locale: "pt-BR",
+    revision: current.revision,
+    draft: { ...current.draftByLocale["pt-BR"], heroTitle: title },
+  }).expect(200);
+  assert.equal(staged.draftByLocale["pt-BR"].heroTitle, title);
+  await review(staged, "paginas");
+  assert.equal((await agent.get(path).expect(200)).body.draftByLocale["pt-BR"].heroTitle, title);
+  assert.equal((await agent.get("/api/site").expect(200)).body.heroTitle, title);
+});
+
 for (const legacy of [true, false]) {
   for (const visibility of ["publico", "privado"]) {
     test(`award PDF persists without translation (legacy=${legacy}, ${visibility})`, async () => {

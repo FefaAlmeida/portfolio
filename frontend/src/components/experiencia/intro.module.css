@@ -53,7 +53,7 @@
   }
 }
 
-@media (width < 36rem), (width < 48rem) and (orientation: portrait) {
+@media (width < 34rem), (width < 48rem) and (height > 30rem) {
   .scene {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
@@ -61,6 +61,12 @@
 
   .portrait {
     grid-row: 1;
-    width: min(64%, 14rem);
+    width: min(68%, 14rem);
+  }
+}
+
+@media (height <= 30rem) {
+  .portrait {
+    max-width: clamp(8rem, 54svh, 15rem);
   }
 }

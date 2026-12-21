@@ -133,7 +133,7 @@ test("the desktop timeline reveals each project when the line reaches its date",
 
 test("a pending photo does not hold back the timeline heading", async ({
   page,
-}) => {
+}, info) => {
   let releaseImages;
   const imageGate = new Promise((resolve) => {
     releaseImages = resolve;
@@ -146,13 +146,21 @@ test("a pending photo does not hold back the timeline heading", async ({
   try {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const story = page.locator(".experience-story").first();
-    await expect(story).toHaveAttribute("data-experience-sequence", "pending");
+    if (info.project.name === "desktop") {
+      await expect(story).toHaveAttribute(
+        "data-experience-sequence",
+        "pending",
+      );
+    }
     const heading = story.locator(".experience-story-heading");
     await heading.scrollIntoViewIfNeeded();
     await expect(heading.getByRole("heading").locator("span").last()).toHaveCSS(
       "opacity",
       "1",
     );
+    if (info.project.name === "mobile") {
+      await expect(story).not.toHaveAttribute("data-experience-sequence");
+    }
     const image = story.locator(".experience-figure img").first();
     expect(await image.evaluate((element) => element.complete)).toBe(false);
   } finally {

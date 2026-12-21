@@ -53,6 +53,7 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
     const canvas = canvasRef.current;
     const button = buttonRef.current;
     if (typeof IntersectionObserver !== "function") return;
+    const revealThreshold = 0.25;
     const context = canvas.getContext("2d");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const image = new Image();
@@ -148,7 +149,11 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        readyToPlay = entry.intersectionRatio >= 0.65;
+        readyToPlay =
+          visible &&
+          (entry.intersectionRatio >= revealThreshold ||
+            entry.boundingClientRect.height * revealThreshold >
+              entry.rootBounds?.height);
         if (!visible) {
           resetPlayback();
           if (!motion.matches) setPlaying(false);
@@ -157,7 +162,7 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
         }
         updatePortrait();
       },
-      { threshold: [0, 0.65] },
+      { threshold: [0, revealThreshold] },
     );
     observer.observe(scene);
     button.addEventListener("pointermove", move);

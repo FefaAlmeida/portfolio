@@ -16,10 +16,10 @@ test("English public route and admin interface keep their language after reload"
   await page.goto("/en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
   await expect(
-    page.getByRole("heading", { name: "Projects", exact: true }),
+    page.getByRole("heading", { name: "Technology projects", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "About me", exact: true }),
+    page.getByRole("region", { name: "About me", exact: true }),
   ).toBeVisible();
   await login(page);
   await page.getByLabel("Idioma da interface").selectOption("en-US");
@@ -31,13 +31,58 @@ test("English public route and admin interface keep their language after reload"
   await expect(
     page.getByRole("heading", { name: "Projects", exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Translations and budget", exact: true })
-    .click();
+  const settings = page.getByRole("button", {
+    name: "Translations and budget",
+    exact: true,
+  });
+  await settings.click();
   await expect(
     page.getByRole("heading", { name: "Translation settings" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Glossary")).toBeVisible();
+  const glossary = page.getByLabel("Glossary");
+  await glossary.fill("Keep MatMov unchanged.");
+  await page.getByRole("button", { name: "Save glossary" }).click();
+  await expect(
+    page.getByText("Glossary saved.", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await settings.click();
+  await expect(glossary).toHaveValue("Keep MatMov unchanged.");
+});
+
+test("reopening an item created in English loads the Portuguese draft", async ({
+  page,
+}, info) => {
+  await login(page);
+  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await page.getByRole("button", { name: "Nova experiência" }).click();
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  const title = page.getByRole("textbox", { name: "Título", exact: true });
+  const english = `English original ${info.project.name}`;
+  const portuguese = `Versão em português ${info.project.name}`;
+  const save = page.getByRole("button", { name: "Salvar", exact: true });
+  await title.fill(english);
+  await save.click();
+  await completeReview(page);
+  await page.getByRole("button", { name: "Português", exact: true }).click();
+  await title.fill(portuguese);
+  await save.click();
+  await completeReview(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await page
+    .getByRole("button", { name: `Editar ${english}`, exact: true })
+    .click();
+  await expect(title).toHaveValue(portuguese);
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(title).toHaveValue(english);
+  await page.getByRole("button", { name: "Voltar", exact: true }).click();
+  await page.getByRole("button", { name: `Deletar ${english}` }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Excluir", exact: true })
+    .click();
+  await expect(page.getByText("Item excluído.", { exact: true })).toBeVisible();
 });
 test("manual English changes are preserved and stale translations keep the previous publication", async ({
   page,

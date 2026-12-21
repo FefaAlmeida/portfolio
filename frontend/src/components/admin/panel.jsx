@@ -323,11 +323,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
       }));
     setSelected(row || { id: null });
     const initial = {
-      ...structuredClone(
-        (contentLocale === "pt-BR"
-          ? row?.draft
-          : row?.draftByLocale?.[contentLocale]) || blank(kind),
-      ),
+      ...structuredClone(row?.draftByLocale?.[contentLocale] || blank(kind)),
       visibilidade: row?.visibilidade || "privado",
     };
     if (

@@ -99,6 +99,7 @@ export default function ExperienceGallery({ item }) {
   }, [api, paused, slides.length]);
 
   function frame(slide) {
+    const withMargin = slide.logo || item.imagemAjuste === "contain";
     return (
       <div
         className={cn(
@@ -122,9 +123,11 @@ export default function ExperienceGallery({ item }) {
           loading="lazy"
           decoding="async"
           className={cn(
-            "absolute inset-0 block h-full w-full object-cover",
-            (slide.logo || item.imagemAjuste === "contain") &&
-              "object-contain p-[15%]",
+            "absolute inset-0 block h-full w-full",
+            withMargin && "p-[15%]",
+            !withMargin && item.imagemAjuste === "cover"
+              ? "object-cover"
+              : "object-contain",
           )}
         />
       </div>
@@ -155,12 +158,12 @@ export default function ExperienceGallery({ item }) {
             </CarouselContent>
             <CarouselPrevious
               variant="default"
-              className="left-2 size-11 md:hidden"
+              className="left-2 size-11 md:[@media(pointer:fine)]:hidden"
               aria-label={ui("Imagem anterior")}
             />
             <CarouselNext
               variant="default"
-              className="right-2 size-11 md:hidden"
+              className="right-2 size-11 md:[@media(pointer:fine)]:hidden"
               aria-label={ui("Próxima imagem")}
             />
             <div

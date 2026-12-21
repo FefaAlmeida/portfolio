@@ -141,7 +141,7 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
         showCloseButton={false}
         aria-describedby={undefined}
       >
-        <header className="grid shrink-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 px-3 pt-3 pb-3 sm:gap-3 sm:px-8 sm:pt-6 sm:pb-4 [@media(max-height:480px)_and_(pointer:coarse)]:py-2">
+        <header className="grid shrink-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 px-3 pt-3 pb-3 sm:gap-3 sm:px-8 sm:pt-6 sm:pb-4">
           <DialogTitle className="col-start-2 text-center font-serif text-[clamp(1.5rem,7vw,2rem)] leading-[1.15] font-normal tracking-tight [overflow-wrap:anywhere] sm:text-[38px]">
             {projeto.titulo}
           </DialogTitle>

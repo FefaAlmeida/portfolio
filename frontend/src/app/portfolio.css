@@ -1,5 +1,11 @@
+:root {
+  --portfolio-gutter: clamp(1rem, calc(8vw - 2.5rem), 5rem);
+  --site-header-height: calc(4.5rem + 1px);
+}
+
 [data-portfolio] {
   color-scheme: dark;
+  scroll-padding-top: var(--site-header-height);
   --portfolio-type: var(--font-geist-sans);
   --background: #000;
   --foreground: #f6f3fa;
@@ -30,7 +36,7 @@
   --primary-foreground: #23131c;
   min-height: 100svh;
   overflow: hidden;
-  padding-block: clamp(4.5rem, 9vh, 6rem) 1.25rem;
+  padding-block: max(calc(var(--site-header-height) + 0.75rem), 9svh) 1.25rem;
   background: var(--background);
 }
 
@@ -144,7 +150,7 @@
 }
 
 .hero-stage {
-  --portrait-size: clamp(300px, 57svh, 600px);
+  --portrait-size: clamp(12rem, min(57svh, 62vw), 37.5rem);
   position: relative;
   display: grid;
   height: var(--portrait-size);
@@ -166,6 +172,7 @@
   z-index: 1;
   top: 1.25rem;
   left: 0;
+  max-inline-size: min(28rem, 100%);
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -173,6 +180,7 @@
 }
 
 .hero-greeting::before {
+  flex-shrink: 0;
   width: 0.4rem;
   height: 0.4rem;
   background: var(--primary);
@@ -293,7 +301,7 @@
 
 .hero-details {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
   align-items: start;
   margin-top: clamp(1.5rem, 4vh, 2.75rem);
@@ -322,10 +330,14 @@
 }
 
 .hero-actions a {
-  height: 2.75rem;
-  padding-inline: 0.85rem;
+  max-inline-size: 100%;
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.85rem;
   border-radius: 2px;
   font: inherit;
+  text-align: center;
+  white-space: normal;
 }
 
 .hero-actions .hero-resume-link {
@@ -339,41 +351,37 @@
   color: var(--primary);
 }
 
-@media (width < 48rem) {
+@media (width < 60rem) {
   .portfolio-hero {
     min-height: auto;
-    padding-block: 4.5rem 2rem;
+    padding-block-end: clamp(2rem, 5vw, 3rem);
   }
 
   .hero-stage {
-    --portrait-size: clamp(8rem, min(76vw, 32svh), 22rem);
-    width: min(100%, var(--portrait-size));
+    --portrait-size: clamp(8rem, min(68vw, 33svh), 25rem);
     height: auto;
-    aspect-ratio: 1;
-    margin-inline: auto;
+    align-content: end;
   }
 
   .hero-greeting {
-    top: 0;
-    left: auto;
-    justify-self: center;
-    width: max-content;
-    max-width: min(calc(100vw - 2rem), 28rem);
+    position: static;
+    margin-bottom: 0.25rem;
     text-align: center;
   }
 
   .hero-name {
     padding-inline: 0.2em;
-    font-size: clamp(1.4rem, 7vw, 3.5rem);
+    font-size: clamp(1.4rem, 6.6vw, 3.5rem);
     text-wrap: balance;
   }
+}
 
+@media (width < 48rem) {
   .hero-details {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     margin-top: 0.75rem;
     padding-block: 0.75rem;
-    overflow-wrap: anywhere;
   }
 
   .hero-summary {
@@ -387,26 +395,18 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
   }
-
-  .hero-actions a {
-    height: auto;
-    min-height: 2.75rem;
-    padding-block: 0.5rem;
-    text-align: center;
-    white-space: normal;
-  }
 }
 
-@media (36rem <= width < 62.5rem) and (height <= 30rem) and (orientation: landscape) {
+@media (width >= 34rem) and (height <= 30rem) and (orientation: landscape) {
   .portfolio-hero {
     min-height: 100svh;
-    padding-block: 5.5rem 1.5rem;
+    padding-block-end: 1.5rem;
   }
 
   .hero-content {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    column-gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    column-gap: clamp(1rem, 4vw, 3rem);
     align-items: center;
   }
 
@@ -416,18 +416,14 @@
   }
 
   .hero-stage {
-    --portrait-size: clamp(8rem, 60svh, 15rem);
+    --portrait-size: clamp(8rem, 53svh, 15rem);
     grid-row: span 3;
-    width: min(100%, var(--portrait-size));
     height: auto;
-    aspect-ratio: 1;
-    margin-inline: auto;
   }
 
   .hero-greeting {
-    top: 0;
-    left: auto;
-    max-width: 100%;
+    position: static;
+    margin-bottom: 0.25rem;
     text-align: center;
   }
 
@@ -441,9 +437,8 @@
   .hero-details {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
-    margin-top: 0.75rem;
-    padding-block: 0.75rem;
-    overflow-wrap: anywhere;
+    margin-top: 0.4rem;
+    padding-block: 0.5rem;
   }
 
   .hero-summary {
@@ -451,22 +446,18 @@
   }
 
   .hero-actions a {
-    flex: 1 1 0;
+    flex: 1 1 8rem;
     min-width: 0;
-    height: auto;
-    min-height: 2.75rem;
-    padding: 0.3rem 0.5rem;
-    text-align: center;
-    white-space: normal;
+    padding-inline: 0.5rem;
   }
 }
 
-.site-header {
-  --site-header-height: calc(4.5rem + 1px);
-}
-
 .site-header-inner {
+  display: grid;
+  align-items: center;
+  min-block-size: var(--site-header-height);
   border-bottom: 1px solid transparent;
+  padding-inline: var(--portfolio-gutter);
 }
 
 .site-header-inner [data-slot="portfolio-container"] {
@@ -487,6 +478,7 @@
 }
 
 .site-nav-desktop {
+  top: calc((var(--site-header-height) - 42px) / 2);
   border: 0;
   border-radius: 0;
 }
@@ -520,13 +512,13 @@
   backdrop-filter: none;
 }
 
-@media (max-width: 420px) {
-  .site-header {
+@media (max-width: 420px), (max-height: 30rem) {
+  :root {
     --site-header-height: calc(3.75rem + 1px);
   }
 }
 
-@media (min-width: 36rem) and (max-height: 30rem) {
+@media (min-width: 34rem) and (max-height: 30rem) {
   .site-nav-mobile .site-nav-mobile-links {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -553,15 +545,7 @@
 #education-languages-title {
   --letter-depth: 0.035em;
   max-width: none;
-  font-size: clamp(1.55rem, 4.3vw, 3.25rem);
-}
-
-@media (width < 48rem) {
-  #projetos .portfolio-section-heading h2,
-  #skills-title,
-  #education-languages-title {
-    font-size: clamp(1.35rem, 6vw, 2.1rem);
-  }
+  font-size: clamp(1.35rem, 4.3vw, 3.25rem);
 }
 
 [data-portfolio] .work-card,
@@ -581,7 +565,7 @@
   border-color: var(--primary);
 }
 
-@media (max-height: 30rem) and (pointer: coarse) {
+@media (max-height: 30rem) {
   .portfolio-project-modal {
     inset: 0;
     width: 100%;
@@ -593,13 +577,17 @@
     border-radius: 0;
   }
 
-  .portfolio-project-modal .work-modal-scroll :is(.work-media, .project-video:not(.project-video-expanded, :fullscreen)) {
+  .portfolio-project-modal:not([data-video-expanded="true"]) .work-media {
     max-width: calc(max(8rem, 100dvh - 5rem) * 16 / 9);
     margin-inline: auto;
   }
 
   .portfolio-project-modal [data-slot="dialog-title"] {
     font-size: clamp(1.4rem, 4vw, 2rem);
+  }
+
+  .portfolio-project-modal > header {
+    padding-block: 0.5rem;
   }
 }
 
@@ -621,6 +609,14 @@
   color: #f3dfec;
   font-size: clamp(0.95rem, 1.3vw, 1.1rem);
   line-height: 1.6;
+}
+
+@media (width < 30rem) {
+  .contact-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 0.5rem;
+  }
 }
 
 .portfolio-contact .contact-actions [data-variant="outline"] {

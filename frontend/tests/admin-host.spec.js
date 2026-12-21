@@ -28,7 +28,7 @@ test("admin has its own root, login origin, language and link to the public land
   await page.goto("http://localhost:3100/admin");
   await expect(page).toHaveURL(admin);
   await page.goto("http://localhost:3100/");
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   await expect(
     page.getByRole("heading", { name: "Projects", exact: true }),
   ).toHaveCount(0);

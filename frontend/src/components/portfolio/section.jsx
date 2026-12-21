@@ -18,7 +18,7 @@ export function Section({ className, children, bubbles = true, id, ...props }) {
       id={id}
       tabIndex={id ? -1 : undefined}
       className={cn(
-        "relative isolate scroll-mt-20 bg-background px-4 text-foreground md:scroll-mt-28 md:px-8 lg:px-20",
+        "relative isolate scroll-mt-6 bg-background px-[var(--portfolio-gutter)] wrap-anywhere text-foreground",
         className,
       )}
       {...props}

@@ -23,12 +23,6 @@ uniform vec3 waves[${waveCount}];
 uniform float scrollOffset;
 uniform float time;
 
-float hash(vec2 cell) {
-  vec3 p = fract(vec3(cell.xyx) * 0.1031);
-  p += dot(p, p.yzx + 33.33);
-  return fract((p.x + p.y) * p.z);
-}
-
 void main() {
   vec2 pixel = vec2(gl_FragCoord.x, bufferSize.y - gl_FragCoord.y)
     * resolution / bufferSize;
@@ -68,11 +62,6 @@ void main() {
   vec3 rose = vec3(0.43, 0.19, 0.35);
   vec3 light = vec3(0.91, 0.55, 0.73);
   vec3 color = mix(mix(ink, rose, ribbon), light, sheen);
-
-  vec2 weave = vec2(surface.x + surface.y * 0.16, surface.y - surface.x * 0.13);
-  float threads = sin(weave.x * 2.1) * 0.6 + sin(weave.y * 2.5) * 0.4;
-  float grain = mix(hash(floor(surface)), hash(floor(surface / 1.7)), 0.34);
-  color += (grain - 0.55 + threads * 0.26) * (0.10 + sheen * 0.22 + rim * 0.07);
 
   float edge = smoothstep(0.24, 0.49, abs(pixel.x / resolution.x - 0.5));
   gl_FragColor = vec4(color * (0.72 + edge * 0.25), 1.0);

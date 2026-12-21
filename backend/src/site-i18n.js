@@ -71,8 +71,10 @@ export function getSite(db) {
         const existing = site[key]?.[locale];
         const updated = { ...value, ...existing };
         const { aboutParagraphs: earlierAbout, ...earlierFields } = previousCopy[locale];
-        for (const [field, previous] of Object.entries(earlierFields)) {
-          if (withoutBlockIds(existing?.[field]) === withoutBlockIds(previous)) updated[field] = value[field];
+        if (!site.storyMigrated) {
+          for (const [field, previous] of Object.entries(earlierFields)) {
+            if (withoutBlockIds(existing?.[field]) === withoutBlockIds(previous)) updated[field] = value[field];
+          }
         }
         const legacyTitle = locale === "pt-BR" ? "Entre código, design e novas ideias." : "Code, design, and new ideas.";
         const originalAbout = withoutBlockIds(existing?.aboutParagraphs);

@@ -629,13 +629,14 @@ export function createApp({
         req.mediaDirectory = await fs.mkdtemp(
           path.join(os.tmpdir(), "portfolio-media-"),
         );
-        const clean = () =>
-          fs
-            .rm(req.mediaDirectory, { recursive: true, force: true })
-            .catch(() => {});
-        res.once("finish", clean);
+        let cleanup;
+        req.cleanProjectUpload = () =>
+          (cleanup ??= fs
+            .rm(req.mediaDirectory, { recursive: true, force: true, maxRetries: 3 })
+            .catch((error) => console.error("Project upload cleanup:", error)));
+        res.once("finish", req.cleanProjectUpload);
         projectUpload.single("file")(req, res, async (error) => {
-          if (error || req.aborted) await clean();
+          if (error || req.aborted) await req.cleanProjectUpload();
           if (error) return next(error);
           if (!req.aborted) next();
         });
@@ -650,7 +651,7 @@ export function createApp({
         const assetId = await storeProjectMedia(db, storage, req.file);
         res.status(201).json(resolveMedia(db, { assetId, corFundo: null }));
       } finally {
-        await fs.rm(req.mediaDirectory, { recursive: true, force: true });
+        await req.cleanProjectUpload();
       }
     }),
   );

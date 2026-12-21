@@ -124,6 +124,7 @@
   grid-column: 1;
   grid-row: 1;
   min-height: 5.4em;
+  min-width: 0;
 }
 
 @keyframes appear { to { opacity: .88; transform: scale(1); } }
@@ -135,7 +136,7 @@
   .portraitConnections circle { opacity: 1; }
 }
 
-@media (width < 36rem), (width < 48rem) and (orientation: portrait) {
+@media (width < 34rem), (width < 48rem) and (height > 30rem) {
   .slide {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -157,7 +158,12 @@
 
 @media (width < 48rem) {
   .slide .caption {
-    overflow-wrap: anywhere;
     text-align: start;
+  }
+}
+
+@media (height <= 30rem) {
+  .scene {
+    --scene-height: clamp(8rem, 58svh, 15rem);
   }
 }

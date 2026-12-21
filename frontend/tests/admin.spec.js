@@ -48,6 +48,7 @@ test("project editor accepts missing, null, plain and formatted descriptions", a
           ],
         };
       }
+      row.draftByLocale[row.sourceLocale] = row.draft;
     }
     await route.fulfill({ response, json: rows });
   });
@@ -348,6 +349,24 @@ test("visual editor, preview, unified saving, visibility and deletion", async ({
   await expect(page.getByText("Item excluído.", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
+test("authenticated draft previews load projects, experiences and awards", async ({
+  page,
+}) => {
+  await login(page);
+  for (const kind of ["projetos", "experiencias", "premios"]) {
+    const response = await page.request.get(`/api/admin/${kind}`);
+    expect(response.ok()).toBe(true);
+    const [item] = await response.json();
+    await page.goto(`/admin/preview/${kind}/${item.id}`);
+    await expect(
+      page.getByRole("heading", { name: "Prévia do rascunho" }),
+    ).toBeVisible();
+    await expect(page.locator("[data-portfolio]")).toContainText(
+      item.draft.titulo,
+    );
+  }
+});
+
 test("experience formatting, ordering, awards PDF, and logout", async ({
   page,
 }, info) => {
@@ -356,6 +375,24 @@ test("experience formatting, ordering, awards PDF, and logout", async ({
   await expect(page.locator(".admin-list .item-title")).toHaveCount(5);
   await page.locator(".admin-list .item-title").first().click();
   await expect(page.locator(".tiptap strong").first()).toBeVisible();
+  const framing = page.getByLabel("Enquadramento da imagem");
+  const originalFraming = await framing.inputValue();
+  const preview = page.getByRole("button", { name: "Preview", exact: true });
+  const closePreview = page.getByRole("button", { name: "Fechar prévia" });
+  const previewImage = page
+    .getByRole("dialog")
+    .locator('.experience-image-frame img[src^="/api/media/"]')
+    .first();
+  for (const [value, fit] of [
+    ["natural", "contain"],
+    ["cover", "cover"],
+  ]) {
+    await framing.selectOption(value);
+    await preview.click();
+    await expect(previewImage).toHaveCSS("object-fit", fit);
+    await closePreview.click();
+  }
+  await framing.selectOption(originalFraming);
   await page.locator('.admin-tabs button[aria-current="page"]').click();
   const firstTitle = await page
     .locator(".admin-list .item-title strong")
