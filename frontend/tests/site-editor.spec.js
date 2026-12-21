@@ -17,6 +17,76 @@ test.beforeEach(resetSite);
 // Restore both languages and pending reviews even when the editor test fails.
 test.afterEach(resetSite);
 
+test("uploads a portfolio portrait and a downloadable résumé from the panel", async ({
+  page,
+  request,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/admin");
+  await page.getByLabel("E-mail", { exact: true }).fill("editor@example.com");
+  await page.getByLabel("Senha", { exact: true }).fill("browser-test-password");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  const tabs = page.getByRole("navigation", { name: "Seções do portfólio" });
+  const save = page.getByRole("button", { name: "Salvar", exact: true });
+
+  await tabs.getByRole("button", { name: "Início", exact: true }).click();
+  await page
+    .getByLabel("Retrato de apresentação")
+    .setInputFiles("public/foto_perfil.jpeg");
+  await expect(page.locator(".file-preview img")).toHaveAttribute(
+    "src",
+    /^\/api\/media\//,
+  );
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  await expect(
+    page.getByRole("dialog").locator(".hero-portrait-frame img"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Fechar prévia" }).click();
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  await tabs.getByRole("button", { name: "Formação e idiomas" }).click();
+  await page
+    .getByLabel("Foto da formação")
+    .setInputFiles("public/foto_perfil.jpeg");
+  await expect(page.locator(".file-preview img")).toHaveAttribute(
+    "src",
+    /^\/api\/media\//,
+  );
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  await tabs.getByRole("button", { name: "Contato", exact: true }).click();
+  await page
+    .getByLabel("PDF do currículo em português")
+    .setInputFiles("public/fernanda-gabriela-curriculo.pdf");
+  await expect(
+    page.getByRole("link", { name: "Ver arquivo enviado ↗" }),
+  ).toHaveAttribute("href", /^\/api\/media\//);
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  await page.goto("/");
+  const portrait = page.locator(".hero-portrait-frame img");
+  await expect(portrait).toHaveAttribute("src", /^\/api\/media\//);
+  expect((await request.get(await portrait.getAttribute("src"))).ok()).toBe(
+    true,
+  );
+  await expect(page.locator("#educacao img")).toHaveAttribute(
+    "src",
+    /^\/api\/media\//,
+  );
+  const resume = page.locator("#inicio a[download]");
+  await expect(resume).toHaveAttribute("href", /^\/api\/media\//);
+  await expect(page.locator("#contato a[download]")).toHaveAttribute(
+    "href",
+    await resume.getAttribute("href"),
+  );
+  const response = await request.get(await resume.getAttribute("href"));
+  expect(response.ok()).toBe(true);
+  expect(response.headers()["content-type"]).toContain("application/pdf");
+});
+
 test("site sections share navigation, publish rich text, and protect unsaved edits", async ({
   page,
 }, info) => {
@@ -134,6 +204,9 @@ test("current site sections preview and publish through the admin", async ({
     page
       .getByRole("dialog")
       .getByRole("heading", { name: "Selected projects" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("dialog").locator(".work-card").first(),
   ).toBeVisible();
   await closePreview.click();
   await save.click();

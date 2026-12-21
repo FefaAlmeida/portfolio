@@ -11,11 +11,16 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { useI18n } from "@/i18n/provider";
+import {
+  experienceImageSettings,
+  hasDefaultExperienceLogo,
+} from "@/lib/experience-media";
 import { cn } from "@/lib/utils";
 
 export default function ExperienceGallery({ item }) {
   const { ui } = useI18n();
-  const isMatmov = item.id === "exp-03" || /^matmov$/i.test(item.titulo);
+  const isMatmov =
+    hasDefaultExperienceLogo(item) && item.imagemLogoPadrao !== false;
   const slides = [
     ...(isMatmov
       ? [{ url: "/matmov.png", alt: ui("Logo do MatMov"), logo: true }]
@@ -23,6 +28,7 @@ export default function ExperienceGallery({ item }) {
     {
       url: item.imagemUrl,
       alt: item.imagemAlt || ui("Imagem do projeto {0}", { 0: item.titulo }),
+      primary: true,
     },
     ...(item.imagemDupla &&
     (item.imagemSecundariaId || item.imagemSecundariaUrl)
@@ -99,21 +105,20 @@ export default function ExperienceGallery({ item }) {
   }, [api, paused, slides.length]);
 
   function frame(slide) {
-    const withMargin = slide.logo || item.imagemAjuste === "contain";
+    const { adjustment, focus } = slide.primary
+      ? experienceImageSettings(item)
+      : { adjustment: item.imagemAjuste, focus: 50 };
+    const withMargin = slide.logo || adjustment === "contain";
     return (
       <div
         className={cn(
           "experience-image-frame relative grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-sm",
           slide.logo && "border border-timeline bg-[#f8f8f6]",
-          !isMatmov &&
-            item.imagemAjuste === "contain" &&
-            "border border-timeline",
+          !isMatmov && adjustment === "contain" && "border border-timeline",
         )}
         style={{
           backgroundColor:
-            !slide.logo && item.imagemAjuste === "contain"
-              ? item.imagemBg
-              : undefined,
+            !slide.logo && adjustment === "contain" ? item.imagemBg : undefined,
         }}
       >
         {/* biome-ignore lint/performance/noImgElement: authenticated previews need the media session. */}
@@ -125,10 +130,15 @@ export default function ExperienceGallery({ item }) {
           className={cn(
             "absolute inset-0 block h-full w-full",
             withMargin && "p-[15%]",
-            !withMargin && item.imagemAjuste === "cover"
+            !withMargin && adjustment === "cover"
               ? "object-cover"
               : "object-contain",
           )}
+          style={
+            !withMargin && adjustment === "cover"
+              ? { objectPosition: `center ${focus}%` }
+              : undefined
+          }
         />
       </div>
     );

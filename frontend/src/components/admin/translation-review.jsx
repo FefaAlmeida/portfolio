@@ -83,6 +83,9 @@ function ChangedText({ before, after }) {
 const labels = {
   titulo: "Título",
   subtitulo: "Subtítulo",
+  pitch: "Resumo no card",
+  heroPortraitAlt: "Texto alternativo do retrato",
+  educationPortraitAlt: "Texto alternativo da foto",
   descricao: "Descrição",
   problema: "O problema",
   solucao: "A solução",

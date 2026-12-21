@@ -69,12 +69,21 @@ const sectionIcons = {
   premios: Award,
 };
 const sectionDescriptions = {
-  inicio: "Edite sua apresentação e a frase de destaque.",
+  inicio: "Nome, apresentação e retrato exibidos no início do portfólio.",
   sobre: "Cada parágrafo do texto aparece em uma etapa da história.",
   projetos: "Os projetos, as ideias e as soluções que contam sua história.",
   experiencias: "As experiências que fazem parte da sua trajetória.",
   premios: "Arquivo de reconhecimentos das versões anteriores do portfólio.",
 };
+const portraitSources = {
+  heroPortraitId: "/foto_sobre_secundaria.jpeg",
+  educationPortraitId: "/fernanda-formatura-rosa.webp",
+};
+const resumeFiles = {
+  resumePtId: "resumePtUrl",
+  resumeEnId: "resumeEnUrl",
+};
+const imageTypes = "image/jpeg,image/png,image/webp";
 const doc = () => ({ type: "doc", content: [{ type: "paragraph" }] });
 function blank(kind) {
   if (kind === "projetos")
@@ -322,8 +331,15 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
         [row.draft.imagemId]: row.imagemBg,
       }));
     setSelected(row || { id: null });
+    const locale =
+      row && !row.draftByLocale?.[contentLocale]
+        ? row.sourceLocale || "pt-BR"
+        : contentLocale;
+    setContentLocale(locale);
     const initial = {
-      ...structuredClone(row?.draftByLocale?.[contentLocale] || blank(kind)),
+      ...structuredClone(
+        row?.draftByLocale?.[locale] || row?.draft || blank(kind),
+      ),
       visibilidade: row?.visibilidade || "privado",
     };
     if (
@@ -516,11 +532,13 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
     setDraft(normalized);
     setBaseline(draftFingerprint(projectPayload(normalized)));
   }
-  async function upload(file, key) {
+  async function upload(file, key, accept) {
     if (!file) return;
     await run(async () => {
       if (file.size > 10 * 1024 * 1024)
         throw new Error(ui("O arquivo deve ter no máximo 10 MB."));
+      if (file.type && !accept.split(",").includes(file.type))
+        throw new Error(ui("Selecione um arquivo no formato indicado."));
       const form = new FormData();
       form.append("file", file);
       const result = await mutation("/admin/uploads", "POST", form);
@@ -529,11 +547,8 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
           ...colors,
           [result.id]: result.imagemBg,
         }));
-      if (
-        ["imagemId", "imagemSecundariaId"].includes(key) &&
-        !result.mime.startsWith("image/")
-      )
-        throw new Error(ui("A capa deve ser uma imagem."));
+      if (!accept.split(",").includes(result.mime))
+        throw new Error(ui("Selecione um arquivo no formato indicado."));
       if (key === "credencialId")
         changeDraft((old) => ({
           ...old,
@@ -545,13 +560,26 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
     });
   }
   function fileField(key, label) {
+    const original = portraitSources[key];
+    const isPortrait = Boolean(original);
+    const isImage =
+      isPortrait || ["imagemId", "imagemSecundariaId"].includes(key);
+    const isResume = Object.hasOwn(resumeFiles, key);
+    const accept = isImage
+      ? imageTypes
+      : isResume
+        ? "application/pdf"
+        : `${imageTypes},application/pdf`;
+    const source = draft[key] ? `/api/media/${draft[key]}` : original;
     return (
       <div className="admin-field admin-upload">
         <label htmlFor={key}>{ui(label)}</label>
         <small>
-          {["imagemId", "imagemSecundariaId"].includes(key)
-            ? "JPEG, PNG ou WebP"
-            : "JPEG, PNG, WebP ou PDF"}{" "}
+          {isImage
+            ? "JPEG, PNG, WebP"
+            : isResume
+              ? "PDF"
+              : "JPEG, PNG, WebP, PDF"}{" "}
           {ui("· até 10 MB")}
         </small>
         <div className="upload-control">
@@ -559,33 +587,20 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
           <input
             id={key}
             type="file"
-            accept={
-              ["imagemId", "imagemSecundariaId"].includes(key)
-                ? "image/jpeg,image/png,image/webp"
-                : "image/jpeg,image/png,image/webp,application/pdf"
-            }
+            accept={accept}
             onChange={(e) => {
-              upload(e.target.files?.[0], key);
+              upload(e.target.files?.[0], key, accept);
               e.target.value = "";
             }}
           />
         </div>
-        {(draft[key] || isSite) && (
+        {source && (
           <div className="file-preview">
-            {["imagemId", "imagemSecundariaId"].includes(key) ? (
+            {isImage ? (
               // biome-ignore lint/performance/noImgElement: private previews require the session cookie on the original media request.
-              <img
-                src={
-                  draft[key] ? `/api/media/${draft[key]}` : "/foto_perfil.jpeg"
-                }
-                alt={ui("Capa selecionada")}
-              />
+              <img src={source} alt={ui(label)} />
             ) : (
-              <a
-                href={`/api/media/${draft[key]}`}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={source} target="_blank" rel="noreferrer">
                 {ui("Ver arquivo enviado ↗")}
               </a>
             )}
@@ -594,7 +609,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
               disabled={!draft[key]}
               onClick={() => update(key, null)}
             >
-              {ui(isSite ? "Restaurar foto original" : "Remover arquivo")}
+              {ui(isPortrait ? "Restaurar foto original" : "Remover arquivo")}
             </button>
           </div>
         )}
@@ -619,7 +634,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
     deleteReturnFocus.current = document.activeElement;
     setPendingDelete({
       row,
-      title: row.draft.titulo,
+      title: localizedDraft(row).titulo,
     });
   }
   function confirmDelete() {
@@ -720,17 +735,25 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
         </form>
       </main>
     );
+  function localizedDraft(row) {
+    return row.draftByLocale?.[contentLocale] || row.draft;
+  }
   const filteredItems = items.filter(
     (row) => statusFilter === "all" || row.visibilidade === statusFilter,
   );
   const visibleItems = filteredItems.filter((row) =>
-    row.draft.titulo
-      .toLocaleLowerCase("pt-BR")
+    localizedDraft(row)
+      .titulo.toLocaleLowerCase("pt-BR")
       .includes(search.toLocaleLowerCase("pt-BR")),
   );
   const publishedCount = items.filter(
     (row) => row.visibilidade === "publico",
   ).length;
+  const publicSection = parentSection || kind;
+  const publicHref =
+    publicUrl.replace(/\/$/, "") +
+    (contentLocale === "en-US" ? "/en" : "/") +
+    (publicSection === "premios" ? "" : `#${publicSection}`);
   return (
     <>
       <TranslationReview
@@ -818,7 +841,8 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
         <aside className="admin-sidebar" aria-label={ui("Painel de Fernanda")}>
           <div className="admin-sidebar-brand">
             <span className="admin-brand-logo">
-              Fernanda<span className="site-logo-accent">.</span>
+              {ui("Portfólio")}
+              <span>.</span>
             </span>
           </div>
           <nav className="admin-tabs" aria-label={ui("Seções do portfólio")}>
@@ -864,7 +888,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
               </select>
             </label>
             <div className="admin-actions">
-              <Link href={publicUrl} target="_blank">
+              <Link href={publicHref} target="_blank">
                 {ui("Ver site")}
                 <ArrowUpRight aria-hidden="true" />
               </Link>
@@ -987,7 +1011,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
           </header>
           {draft && (
             <section
-              className="px-5 py-3 flex flex-wrap items-center gap-2 border-b border-[#a38f7e]/25"
+              className="admin-content-language"
               aria-label={ui("Idioma do conteúdo")}
             >
               {[
@@ -999,7 +1023,6 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                   type="button"
                   disabled={busy || (dirty && locale !== contentLocale)}
                   aria-pressed={contentLocale === locale}
-                  className={`px-3 py-2 rounded border ${contentLocale === locale ? "border-[#c85266] text-[#c85266]" : "border-[#a38f7e]/40"}`}
                   onClick={() => switchContentLocale(locale)}
                 >
                   {ui(label)}
@@ -1212,7 +1235,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                   <SortableList
                     key={`${kind}-${search}-${statusFilter}`}
                     items={items}
-                    getLabel={(row) => row.draft.titulo}
+                    getLabel={(row) => localizedDraft(row).titulo}
                     visibleIds={filteredItems.map((row) => row.id)}
                     search={search}
                     disabled={busy || loading}
@@ -1220,6 +1243,8 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                   >
                     {(row) => {
                       const Icon = sectionIcons[kind];
+                      const item = localizedDraft(row);
+                      const cover = projectCover(item);
                       return (
                         <>
                           <button
@@ -1229,19 +1254,15 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                             onClick={() => edit(row)}
                           >
                             <span className="item-cover" aria-hidden="true">
-                              {projectCover(row.draft).url ? (
+                              {cover.url ? (
                                 // biome-ignore lint/performance/noImgElement: authenticated media preview.
-                                <img
-                                  src={projectCover(row.draft).url}
-                                  alt=""
-                                  draggable={false}
-                                />
+                                <img src={cover.url} alt="" draggable={false} />
                               ) : (
                                 <Icon />
                               )}
                             </span>
                             <span className="item-copy">
-                              <strong>{row.draft.titulo}</strong>
+                              <strong>{item.titulo}</strong>
                               <span
                                 className={`item-status ${row.visibilidade === "publico" ? "published" : ""}`}
                               >
@@ -1257,7 +1278,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                               className="edit-item"
                               type="button"
                               aria-label={ui("Editar {0}", {
-                                0: row.draft.titulo,
+                                0: item.titulo,
                               })}
                               title={ui("Editar")}
                               disabled={busy}
@@ -1269,7 +1290,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                               className="delete-item"
                               type="button"
                               aria-label={ui("Deletar {0}", {
-                                0: row.draft.titulo,
+                                0: item.titulo,
                               })}
                               title={ui("Deletar")}
                               disabled={busy}
@@ -1354,6 +1375,12 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                         {field("heroTitle", "Frase de destaque", {
                           required: true,
                         })}
+                        {fileField("heroPortraitId", "Retrato de apresentação")}
+                        {draft.heroPortraitId &&
+                          field(
+                            "heroPortraitAlt",
+                            "Texto alternativo do retrato",
+                          )}
                       </>
                     )}
                     {kind === "sobre" && (
@@ -1430,6 +1457,12 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                           { maxLength: 4, pattern: "[0-9]{4}", required: true },
                         )}
                         {chips("languages", "Idiomas")}
+                        {fileField("educationPortraitId", "Foto da formação")}
+                        {draft.educationPortraitId &&
+                          field(
+                            "educationPortraitAlt",
+                            "Texto alternativo da foto",
+                          )}
                       </>
                     )}
                     {kind === "contato" && (
@@ -1465,15 +1498,37 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                           required: true,
                           maxLength: 2048,
                         })}
-                        {field(
-                          "resumePtUrl",
-                          "Link do currículo em português",
-                          { required: true, maxLength: 2048 },
-                        )}
-                        {field("resumeEnUrl", "Link do currículo em inglês", {
-                          required: true,
-                          maxLength: 2048,
-                        })}
+                        <fieldset className="admin-resumes">
+                          <legend>{ui("Currículos em PDF")}</legend>
+                          <p className="field-hint">
+                            {ui(
+                              "Estes arquivos aparecem no início e no contato. Você pode enviar um PDF ou informar um link.",
+                            )}
+                          </p>
+                          <div className="field-grid">
+                            {Object.entries(resumeFiles).map(([key, link]) => (
+                              <div key={key}>
+                                {fileField(
+                                  key,
+                                  key === "resumePtId"
+                                    ? "PDF do currículo em português"
+                                    : "PDF do currículo em inglês",
+                                )}
+                                {!draft[key] &&
+                                  field(
+                                    link,
+                                    key === "resumePtId"
+                                      ? "Link do currículo em português"
+                                      : "Link do currículo em inglês",
+                                    {
+                                      required: true,
+                                      maxLength: 2048,
+                                    },
+                                  )}
+                              </div>
+                            ))}
+                          </div>
+                        </fieldset>
                       </>
                     )}
                     {kind === "projetos" && (
@@ -1514,7 +1569,9 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                         {field("imagemAlt", ui("Texto alternativo"))}
                         {rich("descricao", ui("Descrição"))}
                         <ExperienceFields
+                          id={selected?.id}
                           draft={draft}
+                          initial={selected?.draftByLocale?.[contentLocale]}
                           changeDraft={changeDraft}
                           disabled={busy}
                         />
@@ -1568,6 +1625,8 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
           open={previewOpen}
           onOpenChange={setPreviewOpen}
           kind={kind}
+          id={selected?.id}
+          position={selected?.position}
           locale={contentLocale}
           contactDefaults={contactDefaults}
           draft={{

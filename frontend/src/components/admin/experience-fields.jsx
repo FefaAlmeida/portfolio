@@ -1,13 +1,38 @@
 "use client";
 
 import { useI18n } from "@/i18n/provider";
+import {
+  experienceImageSettings,
+  hasDefaultExperienceLogo,
+} from "@/lib/experience-media";
 
-export default function ExperienceFields({ draft, changeDraft, disabled }) {
+export default function ExperienceFields({
+  id,
+  draft,
+  initial,
+  changeDraft,
+  disabled,
+}) {
   const { ui } = useI18n();
+  const item = { ...draft, id };
+  const { adjustment, focus } = experienceImageSettings(item);
   const change = (key, value) =>
     changeDraft((old) => ({ ...old, [key]: value }));
   return (
     <>
+      {hasDefaultExperienceLogo(item) && (
+        <label className="admin-field">
+          <span>{ui("Exibir o logo original do MatMov")}</span>
+          <input
+            type="checkbox"
+            checked={draft.imagemLogoPadrao !== false}
+            disabled={disabled}
+            onChange={(event) =>
+              change("imagemLogoPadrao", event.target.checked)
+            }
+          />
+        </label>
+      )}
       <label className="admin-field">
         <span>{ui("Adicionar segunda imagem à galeria")}</span>
         <input
@@ -25,9 +50,26 @@ export default function ExperienceFields({ draft, changeDraft, disabled }) {
       <label className="admin-field">
         {ui("Enquadramento da imagem")}
         <select
-          value={draft.imagemAjuste || "natural"}
+          value={adjustment}
           disabled={disabled}
-          onChange={(event) => change("imagemAjuste", event.target.value)}
+          onChange={(event) => {
+            const value = event.target.value;
+            changeDraft((old) => {
+              const next = { ...old, imagemAjuste: value };
+              if (id === "exp-01" && old.imagemFoco == null) {
+                if (value === "natural") next.imagemFoco = null;
+                if (
+                  initial?.imagemFoco === undefined &&
+                  value ===
+                    experienceImageSettings({ ...initial, id }).adjustment
+                ) {
+                  next.imagemAjuste = initial?.imagemAjuste;
+                  delete next.imagemFoco;
+                }
+              }
+              return next;
+            });
+          }}
         >
           <option value="natural">{ui("Preservar proporção original")}</option>
           <option value="contain">
@@ -36,6 +78,30 @@ export default function ExperienceFields({ draft, changeDraft, disabled }) {
           <option value="cover">{ui("Preencher com recorte")}</option>
         </select>
       </label>
+      {adjustment === "cover" && (
+        <label className="admin-field">
+          <span>
+            {ui("Posição vertical do recorte")} · {focus}%
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={focus}
+            disabled={disabled}
+            onChange={(event) =>
+              changeDraft(
+                (old) => ({
+                  ...old,
+                  imagemAjuste: "cover",
+                  imagemFoco: event.target.valueAsNumber,
+                }),
+                "imagemFoco",
+              )
+            }
+          />
+        </label>
+      )}
       <label className="admin-field">
         {ui("Legenda da imagem")}
         <input

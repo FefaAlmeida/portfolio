@@ -223,6 +223,8 @@ export const schemas = {
       imagemSecundariaId: id,
       imagemSecundariaAlt: short.default(""),
       imagemAjuste: z.enum(["natural", "contain", "cover"]).default("natural"),
+      imagemFoco: z.number().int().min(0).max(100).nullable().optional(),
+      imagemLogoPadrao: z.boolean().optional(),
       resultados: z.array(short.min(1)).max(3).default([]),
       siteUrl: url.default(""),
       instagramUrl: url.default(""),

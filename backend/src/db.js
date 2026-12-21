@@ -164,11 +164,16 @@ export function createGate() {
   };
 }
 export const now = () => new Date().toISOString();
+export const portraitAssetFields = ["heroPortraitId", "educationPortraitId"];
+export const resumeAssetFields = ["resumePtId", "resumeEnId"];
+
 export function assetIds(payload) {
   return [
     payload?.imagemId,
     payload?.imagemSecundariaId,
     payload?.credencialId,
+    ...portraitAssetFields.map((key) => payload?.[key]),
+    ...resumeAssetFields.map((key) => payload?.[key]),
     ...(payload?.midias || []).map((media) => media.assetId),
   ].filter(Boolean);
 }

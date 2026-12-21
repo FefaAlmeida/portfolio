@@ -108,7 +108,11 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
                 </span>
               </div>
               <RichText
-                value={projeto.pitch || projeto.subtitulo || projeto.descricao}
+                value={
+                  hasText(projeto.pitch)
+                    ? projeto.pitch
+                    : projeto.subtitulo || projeto.descricao
+                }
                 links={false}
                 className="line-clamp-2 min-h-[3.2em] text-[13px] leading-[1.6] text-muted-foreground [overflow-wrap:anywhere]"
               />
@@ -124,6 +128,7 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
         </button>
       </DialogTrigger>
       <DialogContent
+        data-portfolio=""
         ref={dialogRef}
         onEscapeKeyDown={(event) => {
           const dialog = dialogRef.current;
@@ -136,7 +141,7 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
             event.preventDefault();
           }
         }}
-        className="portfolio-project-modal flex h-dvh max-h-dvh w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-card p-0 max-sm:inset-0 max-sm:translate-none sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100%-4rem)] sm:max-w-[880px] sm:rounded-[22px] sm:border data-[video-expanded=true]:inset-0 data-[video-expanded=true]:h-dvh data-[video-expanded=true]:max-h-none data-[video-expanded=true]:w-screen data-[video-expanded=true]:max-w-none data-[video-expanded=true]:translate-none data-[video-expanded=true]:rounded-none"
+        className="dark portfolio-project-modal flex h-dvh max-h-dvh w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 bg-card p-0 max-sm:inset-0 max-sm:translate-none sm:h-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100%-4rem)] sm:max-w-[880px] sm:rounded-[22px] sm:border data-[video-expanded=true]:inset-0 data-[video-expanded=true]:h-dvh data-[video-expanded=true]:max-h-none data-[video-expanded=true]:w-screen data-[video-expanded=true]:max-w-none data-[video-expanded=true]:translate-none data-[video-expanded=true]:rounded-none"
         overlayClassName="bg-black/70 backdrop-blur-sm dark:bg-black/70"
         showCloseButton={false}
         aria-describedby={undefined}

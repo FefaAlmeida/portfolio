@@ -149,7 +149,6 @@ export default function ProjectEditor({
           </h2>
         )}
         {field("titulo", ui("Título"), { required: true, maxLength: 160 })}
-        {field("subtitulo", ui("Subtítulo"))}
         {field("tipo", ui("Tipo de projeto"), { details: true })}
         <label className="admin-field" htmlFor="tagDireita">
           <span>{ui("Status do projeto")}</span>
@@ -171,7 +170,12 @@ export default function ProjectEditor({
           disabled={busy}
           onChange={(value) => update("detalhes", value)}
         />
-        {rich("descricao", ui("Descrição"))}
+        {rich("descricao", "Descrição")}
+        {rich("pitch", "Resumo no card")}
+        {field("subtitulo", ui("Subtítulo"))}
+        <p className="field-hint">
+          {ui("O subtítulo aparece no card quando o resumo está vazio.")}
+        </p>
       </section>
       <section
         data-project-step="1"

@@ -19,7 +19,7 @@ import {
   hydratePayload,
   resolveMedia,
 } from "./schema.js";
-import { now, referencedAssets, assetIds, createGate } from "./db.js";
+import { now, referencedAssets, assetIds, createGate, portraitAssetFields, resumeAssetFields } from "./db.js";
 import { hash, createBackup } from "./backup.js";
 import { geminiTranslate, translationBudget, translateThroughGateway, identifyBlocks, sameTranslatableContent } from "./translate.js";
 import { LOCALES } from "../../packages/i18n/index.js";
@@ -253,13 +253,16 @@ export function createApp({
   app.get("/api/site", (req, res) => res.json(getSite(db).publishedByLocale[req.query.locale === "en-US" ? "en-US" : "pt-BR"]));
   function validateAssets(payload) {
     let videos = 0;
+    const images = [payload.imagemId, payload.imagemSecundariaId, ...portraitAssetFields.map((key) => payload[key])];
+    const resumes = resumeAssetFields.map((key) => payload[key]);
     for (const id of assetIds(payload)) {
       const asset = db
         .prepare("SELECT mime,metadata FROM assets WHERE id = ?")
         .get(id);
       if (
         !asset ||
-        ([payload.imagemId, payload.imagemSecundariaId].includes(id) && !asset.mime.startsWith("image/"))
+        (images.includes(id) && !asset.mime.startsWith("image/")) ||
+        (resumes.includes(id) && asset.mime !== "application/pdf")
       )
         throw Object.assign(new Error("Arquivo inválido ou não encontrado."), {
           status: 400,

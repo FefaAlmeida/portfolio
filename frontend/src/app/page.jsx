@@ -32,7 +32,7 @@ export default async function Home({ locale = "pt-BR" }) {
   return (
     <>
       {process.env.NODE_ENV === "development" && <DevContentRefresh />}
-      <Header locale={locale} />
+      <Header locale={locale} name={profile.introName} />
       <a
         href="#conteudo"
         className="sr-only fixed top-3 left-3 z-[60] rounded-md bg-primary p-3 text-primary-foreground focus:not-sr-only"

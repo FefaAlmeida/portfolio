@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 const iconClass =
   "site-icon-button size-11 min-[1001px]:size-[38px] cursor-pointer rounded-full border-transparent bg-transparent p-0 text-muted-foreground shadow-none hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary";
 
-export default function Header({ locale = "pt-BR" }) {
+export default function Header({ locale = "pt-BR", name = "Fernanda" }) {
   const { ui, navigateLocale } = useI18n();
   const [activeSection, setActiveSection] = useState("inicio");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -266,14 +266,15 @@ export default function Header({ locale = "pt-BR" }) {
           <button
             type="button"
             className="site-logo relative inline-flex h-11 min-w-0 cursor-pointer items-center justify-center rounded-full border border-transparent px-1 text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary"
-            aria-label={ui("Fernanda — voltar ao início")}
+            aria-label={ui("{0} — voltar ao início", { 0: name })}
             onClick={() => scrollToSection("inicio")}
           >
             <span
               className="site-logo-name block truncate leading-none"
               aria-hidden="true"
             >
-              Fernanda<span className="text-primary">.</span>
+              {name}
+              <span className="text-primary">.</span>
             </span>
           </button>
 

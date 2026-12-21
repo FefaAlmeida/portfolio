@@ -14,7 +14,7 @@ export const TRANSLATABLE_FIELDS = {
   premios: ["titulo", "categoria", "instituicao", "descricao"],
   paginas: [
     "titulo", "heroTitle", "aboutTitle", "aboutParagraphs", "introGreeting",
-    "introDescription", "imagemAlt", "imagemSecundariaAlt", "projectsTitle",
+    "introDescription", "heroPortraitAlt", "educationPortraitAlt", "imagemAlt", "imagemSecundariaAlt", "projectsTitle",
     "projectsIntro", "experienceIntro", "skillsTitle", "educationTitle",
     "technicalCourse", "technicalSchool", "secondaryCourse", "secondarySchool",
     "languages", "contactTitle", "contactDescription",

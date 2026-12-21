@@ -86,6 +86,8 @@ export default function Experiencias({
   showBackground = true,
   intro,
   previewIntro = false,
+  showIntro = true,
+  startIndex = 0,
 }) {
   const { locale, ui } = useI18n();
   const instance = useId();
@@ -105,21 +107,24 @@ export default function Experiencias({
     <Section
       id="experiencias"
       className="experience-journal pt-7 pb-10 md:pt-18 md:pb-12"
-      aria-labelledby={`experience-title-${instance}`}
+      aria-labelledby={showIntro ? `experience-title-${instance}` : undefined}
+      aria-label={showIntro ? undefined : ui("Experiência")}
       bubbles={false}
     >
       {showBackground && <RoomBackground />}
       <Container>
-        <ExperienceIntro
-          id={`experience-title-${instance}`}
-          locale={locale}
-          text={intro ?? defaults[locale].experienceIntro}
-          emphasis={
-            locale === "en-US"
-              ? /(solve problems|technology|volunteering)/i
-              : /(resolver problemas|tecnologia|voluntariado)/i
-          }
-        />
+        {showIntro && (
+          <ExperienceIntro
+            id={`experience-title-${instance}`}
+            locale={locale}
+            text={intro ?? defaults[locale].experienceIntro}
+            emphasis={
+              locale === "en-US"
+                ? /(solve problems|technology|volunteering)/i
+                : /(resolver problemas|tecnologia|voluntariado)/i
+            }
+          />
+        )}
         {metrics.length > 0 && (
           <ul className="my-8 grid grid-cols-2 gap-4 sm:grid-cols-4 md:mb-12">
             {metrics.map(([id, value, label]) => (
@@ -144,7 +149,7 @@ export default function Experiencias({
             <ExperienceTimeline key={experiencias.map(anchor).join(",")} />
           )}
           {experiencias.map((item, index) => {
-            const reversed = index % 2 === 1;
+            const reversed = (startIndex + index) % 2 === 1;
             const [context, contribution] = paragraphs(item.descricao);
             const contextLength = textLength(context);
             const category = Array.from(item.categoria || "");

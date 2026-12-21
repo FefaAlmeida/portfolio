@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import ArticlePreviewCard from "@/components/card";
 import Experiencias from "@/components/experiencia";
+import RoomBackground from "@/components/portfolio/room-background";
 import Premios from "@/components/premios";
 import { formatMessage } from "@/i18n/format";
 import { I18nProvider } from "@/i18n/provider";
@@ -40,16 +41,27 @@ export default async function Preview({ params, searchParams }) {
         <h1>{ui("Prévia do rascunho")}</h1>
         <p>{ui("Somente você pode ver esta versão.")}</p>
       </header>
-      <div data-portfolio="" className="dark bg-background text-foreground">
+      <div
+        data-portfolio=""
+        className="dark projects-experiences relative isolate bg-background text-foreground"
+      >
+        {kind !== "premios" && <RoomBackground />}
         {kind === "projetos" && (
-          <div className="mx-auto max-w-xl p-6">
+          <div className="relative mx-auto max-w-xl p-6">
             <p className="mb-4">
               {ui("Clique no card para conferir os detalhes.")}
             </p>
             <ArticlePreviewCard projeto={item} locale={locale} />
           </div>
         )}
-        {kind === "experiencias" && <Experiencias experiencias={[item]} />}
+        {kind === "experiencias" && (
+          <Experiencias
+            experiencias={[item]}
+            showBackground={false}
+            showIntro={false}
+            startIndex={row.position}
+          />
+        )}
         {kind === "premios" && <Premios premiosData={[item]} locale={locale} />}
       </div>
     </I18nProvider>

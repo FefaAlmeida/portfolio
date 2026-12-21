@@ -233,7 +233,19 @@ export function Education({ locale, content = defaults[locale] }) {
             </ul>
           </div>
         </EducationReveal>
-        <GraduationPortrait locale={locale} />
+        {content.educationPortraitId ? (
+          // biome-ignore lint/performance/noImgElement: Authenticated previews need the session on the media request.
+          <img
+            src={`/api/media/${content.educationPortraitId}`}
+            alt={
+              content.educationPortraitAlt ||
+              `${content.introName} ${content.introSurname}`.trim()
+            }
+            className="mx-auto mt-8 w-full max-w-80 self-center object-contain md:mt-0 md:max-w-none"
+          />
+        ) : (
+          <GraduationPortrait locale={locale} />
+        )}
       </Container>
     </Section>
   );

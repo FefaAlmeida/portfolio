@@ -23,7 +23,12 @@ export default function Hero({ locale = "pt-BR", content }) {
       <Container className="hero-content">
         <div className="hero-stage">
           <p className="hero-greeting">{value.introGreeting}</p>
-          <HeroAvatar locale={locale} />
+          <HeroAvatar
+            locale={locale}
+            name={name}
+            portraitId={value.heroPortraitId}
+            portraitAlt={value.heroPortraitAlt}
+          />
         </div>
         <HeroName name={name} />
         <div className="hero-details">

@@ -1,10 +1,10 @@
 .admin-shell {
-  --admin-ground: #f7f4ee;
+  --admin-ground: #f7f3f6;
   --admin-paper: #fff;
-  --admin-ink: #2b211d;
-  --admin-muted: #78655e;
-  --admin-line: #e7dfd2;
-  --admin-pink: #c93a6c;
+  --admin-ink: #281f28;
+  --admin-muted: #6d5c68;
+  --admin-line: #e9dfe7;
+  --admin-pink: #973f65;
   --admin-blush: #fef8f5;
   --admin-shadow: 0 1px 2px #4a3b3608, 0 10px 28px -14px #4a3b3629;
   color-scheme: light;
@@ -135,25 +135,31 @@
   grid-template-rows: minmax(0, 1fr);
 }
 .admin-sidebar {
-  --admin-pink: #c85266;
+  --sidebar-line: #392c37;
+  --sidebar-muted: #d0becb;
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
   padding: 32px 18px 24px;
-  border-right: 1px solid var(--admin-line);
-  background: var(--admin-paper);
+  border-right: 1px solid var(--sidebar-line);
+  background: #100d12;
+  color: #f6f3fa;
+  scrollbar-color: var(--portfolio-pink) transparent;
 }
 .admin-sidebar-brand {
   padding: 0 10px 28px;
 }
 .admin-brand-logo {
   display: block;
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: 32px;
-  font-weight: 500;
+  font-size: 27px;
+  font-weight: 900;
   letter-spacing: -0.04em;
-  line-height: 1.3;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.admin-brand-logo > span {
+  color: var(--portfolio-pink);
 }
 .admin-sidebar-bottom {
   margin-top: auto;
@@ -163,11 +169,30 @@
   width: 100%;
   justify-content: flex-start;
   margin-bottom: 12px;
-  color: var(--admin-muted);
+  color: var(--sidebar-muted);
 }
 .admin-shell .admin-archive[aria-current="page"] {
-  border-color: var(--admin-pink);
-  color: var(--admin-pink);
+  border-color: var(--portfolio-pink);
+  color: var(--portfolio-pink);
+}
+.admin-shell .admin-sidebar-bottom > button,
+.admin-shell .admin-sidebar-bottom > .admin-field select {
+  background: #1c161e;
+  border-color: var(--sidebar-line);
+  color: inherit;
+}
+.admin-sidebar .admin-actions {
+  border-color: var(--sidebar-line);
+}
+.admin-sidebar .admin-actions a:hover,
+.admin-shell .admin-sidebar .logout-button:hover:not(:disabled),
+.admin-shell .admin-sidebar-bottom > button:hover:not(:disabled) {
+  background: #261b25;
+  border-color: var(--sidebar-line);
+  color: var(--portfolio-pink);
+}
+.admin-shell .admin-sidebar :is(a, button, select):focus-visible {
+  outline-color: var(--portfolio-pink);
 }
 .admin-section-actions {
   display: flex;
@@ -204,20 +229,21 @@
   width: 36px;
   height: 36px;
   flex-shrink: 0;
-  border: 1px solid #ead8d0;
+  border: 1px solid var(--sidebar-line);
   border-radius: 50%;
-  color: var(--admin-muted);
+  color: var(--sidebar-muted);
 }
 .admin-tabs button[aria-current="page"],
-.admin-tabs button:hover:not(:disabled) {
-  background: var(--admin-pink);
-  color: #fff;
+.admin-shell .admin-tabs button:hover:not(:disabled) {
+  background: var(--portfolio-pink);
+  border-color: var(--portfolio-pink);
+  color: #24131e;
 }
 .admin-tabs button[aria-current="page"] .nav-icon,
 .admin-tabs button:hover .nav-icon {
-  background: white;
-  border-color: white;
-  color: var(--admin-pink);
+  background: #ffffff60;
+  border-color: #ffffff60;
+  color: #24131e;
 }
 .admin-main {
   min-width: 0;
@@ -238,6 +264,11 @@
   align-items: flex-end;
   gap: 24px;
   margin-bottom: 30px;
+}
+.admin-header h1 {
+  font-family: var(--font-geist-sans), sans-serif;
+  font-weight: 800;
+  line-height: 1.08;
 }
 .admin-shell .admin-header > .primary {
   flex-shrink: 0;
@@ -589,6 +620,34 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+}
+.admin-content-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px 14px;
+  border-bottom: 1px solid var(--admin-line);
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.admin-content-language button[aria-pressed="true"] {
+  border-color: var(--admin-pink);
+  background: #f8e8f3;
+  color: var(--admin-pink);
+}
+.admin-shell .admin-resumes {
+  border-top: 1px solid var(--admin-line);
+  padding-top: 12px;
+  margin-top: 24px;
+}
+.admin-resumes legend {
+  padding-right: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.admin-resumes .field-grid > div {
+  min-width: 0;
 }
 .form-section {
   padding: 28px 32px;
@@ -1185,7 +1244,7 @@
     padding: 20px;
     margin-bottom: 0;
     border-right: 0;
-    border-bottom: 1px solid var(--admin-line);
+    border-bottom: 1px solid var(--sidebar-line);
   }
   .admin-sidebar-brand {
     padding: 0 0 16px;
@@ -1209,7 +1268,7 @@
     flex-shrink: 0;
     padding: 8px 14px;
     border-radius: 999px;
-    border: 1px solid #e7d7ce;
+    border: 1px solid var(--sidebar-line);
     min-height: 42px;
     gap: 7px;
     font-size: 12px;

@@ -1,3 +1,6 @@
 export function resumeUrl(locale, content) {
-  return locale === "en-US" ? content.resumeEnUrl : content.resumePtUrl;
+  const key = locale === "en-US" ? "resumeEn" : "resumePt";
+  return content[`${key}Id`]
+    ? `/api/media/${content[`${key}Id`]}`
+    : content[`${key}Url`];
 }

@@ -219,7 +219,6 @@ test("visual editor, preview, unified saving, visibility and deletion", async ({
     "Diferencial",
     "Ciclo de aprendizado",
     "Modelo de negócio",
-    "Resumo do card",
   ]) {
     await expect(page.getByRole("textbox", { name, exact: true })).toHaveCount(
       0,
@@ -262,6 +261,10 @@ test("visual editor, preview, unified saving, visibility and deletion", async ({
     .first()
     .getByRole("button", { name: "Negrito", exact: true })
     .click();
+  const summary = "Resumo publicado no card do projeto.";
+  await page
+    .getByRole("textbox", { name: "Resumo no card", exact: true })
+    .fill(summary);
   await projectStep(page, 2);
   await page
     .getByLabel("Mídias do projeto", { exact: true })
@@ -281,6 +284,9 @@ test("visual editor, preview, unified saving, visibility and deletion", async ({
   await expect(
     page.getByRole("dialog").getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
+  await expect(page.getByRole("dialog").locator(".work-card")).toContainText(
+    summary,
+  );
   await page
     .getByRole("button", { name: `Ver detalhes de ${title}`, exact: true })
     .click();
@@ -304,6 +310,7 @@ test("visual editor, preview, unified saving, visibility and deletion", async ({
     await (await page.request.get("/api/projetos")).json()
   ).find((row) => row.titulo === title);
   expect(published.tecnologias).toEqual(["JavaScript"]);
+  expect(published.pitch.content[0].content[0].text).toBe(summary);
   expect(published.descricao.content[0].content[0].marks).toContainEqual({
     type: "bold",
   });
