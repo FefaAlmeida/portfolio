@@ -228,13 +228,17 @@ test("the portrait tilts on hover and ripples when activated", async ({
 }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#experiencias");
+  await expect(page.locator("[data-portfolio-opening]")).toBeHidden();
   const intro = page.locator(".experience-intro");
   const scene = intro.locator("..");
   const portrait = scene.locator("canvas");
   const control = scene.getByRole("button", {
     name: "Animar retrato em partículas",
   });
-  await scene.scrollIntoViewIfNeeded();
+  await scene.evaluate((element) => {
+    element.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  await expect(scene).toBeInViewport({ ratio: 0.25 });
   await expect(control).toBeEnabled();
   await expect(intro.locator("[data-typewriting]")).toHaveAttribute(
     "data-typewriting",
