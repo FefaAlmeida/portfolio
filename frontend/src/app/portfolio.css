@@ -397,6 +397,12 @@
   }
 }
 
+@media (width < 30rem) and (height <= 38rem) {
+  .hero-stage {
+    --portrait-size: clamp(8rem, 27svh, 10rem);
+  }
+}
+
 @media (width >= 34rem) and (height <= 30rem) and (orientation: landscape) {
   .portfolio-hero {
     min-height: 100svh;
