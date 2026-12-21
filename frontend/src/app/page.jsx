@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import DevContentRefresh from "@/components/dev-content-refresh";
 import Experiencias from "@/components/experiencia";
 import Header from "@/components/header";
@@ -8,7 +9,7 @@ import Projects from "@/components/projects";
 import About from "@/components/sobreMim";
 import defaults from "@/i18n/default-site.json";
 import { t } from "@/i18n/messages";
-import { publicContent } from "@/lib/api";
+import { englishReadiness, publicContent } from "@/lib/api";
 import { configuredContact } from "@/lib/contact";
 
 export const dynamic = "force-dynamic";
@@ -18,23 +19,15 @@ export const metadata = {
 
 export default async function Home({ locale = "pt-BR" }) {
   const m = t(locale);
-  const [projects, experiences, site, englishReadiness] =
-    await Promise.allSettled([
-      publicContent("projetos", locale),
-      publicContent("experiencias", locale),
-      publicContent("site", locale),
-      locale === "en-US" ? publicContent("i18n/ready", locale) : null,
-    ]);
-  const listsUnavailable =
-    projects.status === "rejected" || experiences.status === "rejected";
-  const translationsPending =
-    listsUnavailable &&
-    englishReadiness.status === "fulfilled" &&
-    englishReadiness.value?.ready === false;
-  const unavailable = site.status === "rejected" || listsUnavailable;
+  const lists = Promise.allSettled([
+    publicContent("projetos", locale),
+    publicContent("experiencias", locale),
+    locale === "en-US" ? englishReadiness() : null,
+  ]);
+  const site = await publicContent("site", locale).catch(() => null);
   const profile = {
     ...defaults[locale],
-    ...(site.status === "fulfilled" ? site.value : null),
+    ...site,
   };
   return (
     <>
@@ -49,29 +42,9 @@ export default async function Home({ locale = "pt-BR" }) {
       <main id="conteudo" tabIndex={-1}>
         <Hero locale={locale} content={profile} />
         <About locale={locale} content={profile} />
-        {unavailable && (
-          <output className="block p-6 text-center">
-            {translationsPending
-              ? "English translations are in progress. Select PT in the navigation to see all projects and experiences."
-              : m.unavailable}
-          </output>
-        )}
-
-        <div className="projects-experiences relative isolate bg-background">
-          <RoomBackground />
-          <Projects
-            projects={projects.status === "fulfilled" ? projects.value : []}
-            locale={locale}
-            content={profile}
-          />
-          <Experiencias
-            experiencias={
-              experiences.status === "fulfilled" ? experiences.value : []
-            }
-            showBackground={false}
-            intro={profile.experienceIntro}
-          />
-        </div>
+        <Suspense fallback={null}>
+          <PortfolioLists lists={lists} locale={locale} profile={profile} siteUnavailable={!site} />
+        </Suspense>
         <Skills locale={locale} content={profile} />
         <Education locale={locale} content={profile} />
         <Contact
@@ -80,6 +53,36 @@ export default async function Home({ locale = "pt-BR" }) {
           contactDefaults={configuredContact()}
         />
       </main>
+    </>
+  );
+}
+
+async function PortfolioLists({ lists, locale, profile, siteUnavailable }) {
+  const [projects, experiences, readiness] = await lists;
+  const unavailable = siteUnavailable || projects.status === "rejected" || experiences.status === "rejected";
+  const translationsPending = readiness.status === "fulfilled" && readiness.value?.ready === false;
+  return (
+    <>
+      {(unavailable || translationsPending) && (
+        <output className="block p-6 text-center">
+          {unavailable
+            ? t(locale).unavailable
+            : "English translations are in progress. Select PT in the navigation to see all projects and experiences."}
+        </output>
+      )}
+      <div className="projects-experiences relative isolate bg-background">
+        <RoomBackground />
+        <Projects
+          projects={projects.status === "fulfilled" ? projects.value : []}
+          locale={locale}
+          content={profile}
+        />
+        <Experiencias
+          experiencias={experiences.status === "fulfilled" ? experiences.value : []}
+          showBackground={false}
+          intro={profile.experienceIntro}
+        />
+      </div>
     </>
   );
 }

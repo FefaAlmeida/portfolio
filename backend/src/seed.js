@@ -8,6 +8,7 @@ import { schemas } from "./schema.js";
 import { migrateProjectDescription } from "./project-payload.js";
 import { now } from "./db.js";
 import { hash } from "./backup.js";
+import { applySeedTranslations } from "./seed-translations.js";
 export async function seed(db, storage) {
   if (db.prepare("SELECT 1 FROM operations WHERE key = 'seeded'").get())
     return { imported: false };
@@ -62,6 +63,7 @@ export async function seed(db, storage) {
       ).run(...row);
     for (const row of rows)
       db.prepare("INSERT INTO entry_i18n(entry_id) VALUES(?)").run(row[0]);
+    applySeedTranslations(db);
     db.prepare("INSERT INTO operations VALUES ('seeded', ?)").run(now());
   })();
   await initializeMediaMetadata(db, storage);

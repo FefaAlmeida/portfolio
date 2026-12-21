@@ -5,12 +5,14 @@ import { configuration } from "./config.js";
 import { openDatabase } from "./db.js";
 import { createStorage } from "./storage.js";
 import { createApp } from "./app.js";
+import { applySeedTranslations } from "./seed-translations.js";
 const config = configuration();
 const release = await databaseLease(config.database);
 const db = openDatabase(config.database);
 const storage = createStorage(config.s3);
 await storage.initialize();
 await initializeMediaMetadata(db, storage);
+applySeedTranslations(db);
 const app = createApp({ db, storage, config });
 const stopContentSync = process.env.NODE_ENV === "development"
   ? (await import("./dev-content.js")).startDevContentSync({ db, gate: app.locals.gate })

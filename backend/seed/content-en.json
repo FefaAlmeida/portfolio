@@ -1,0 +1,134 @@
+{
+  "luminar": {
+    "subtitulo": "Solar energy management and access platform",
+    "pitch": "A centralized platform that makes solar panels more affordable and simplifies real-time monitoring of solar installations.",
+    "problema": "The high upfront cost of solar panels puts clean energy out of reach. Customers also lack visibility into equipment health and their actual savings.",
+    "solucao": "An affordable payment plan combines an upfront installation fee with installments for the panels and a monitoring dashboard.",
+    "descricao": "As a full-stack developer, I helped build a centralized platform to support the transition to clean energy. Customers pay the installation fee upfront and spread the cost of the panels over time. An integrated dashboard monitors the entire solar installation in real time.",
+    "detalhes.periodo": "First half of 2025",
+    "detalhes.tipo": "SENAI integrative project",
+    "detalhes.modeloNegocio": "Financial accessibility: customers pay the installation fee upfront and cover the cost of the panels in affordable installments.",
+    "detalhes.perfis.@admin.nome": "The management team can:",
+    "detalhes.perfis.@admin.funcionalidades": [
+      "Monitor the solar installation using dashboards and tables.",
+      "Review maintenance alerts and panel diagnostics.",
+      "Manage customers, users, and permissions.",
+      "Assign tasks and track support tickets.",
+      "Help customers and exchange messages through the support center.",
+      "Manage panel orders and inventory."
+    ],
+    "detalhes.perfis.@usuario.nome": "Customers can:",
+    "detalhes.perfis.@usuario.funcionalidades": [
+      "Track energy generation.",
+      "Analyze savings on their electricity bills.",
+      "Review performance and efficiency metrics.",
+      "Receive maintenance notifications and other alerts.",
+      "Open and track support tickets."
+    ]
+  },
+  "lector-hub": {
+    "subtitulo": "Smart library management system",
+    "pitch": "A platform for managing library collections that connects readers and librarians through loan management and an interactive community.",
+    "problema": "Manual catalog management created paperwork, made it difficult to approve loans, and limited reader engagement with the library.",
+    "solucao": "A digital platform with an administrative dashboard for managing collections and a reader portal for reserving and reviewing books.",
+    "descricao": "I coordinated Lector Hub and worked as a full-stack developer, focusing on the back end. The platform encourages reading by making the collection easier to access and helping readers discover books through personalized recommendations. It also simplifies the librarian’s day-to-day work and helps prevent books from going missing.",
+    "detalhes.periodo": "Second half of 2024",
+    "detalhes.tipo": "SENAI academic project",
+    "detalhes.perfis.@admin.nome": "Librarians can:",
+    "detalhes.perfis.@admin.funcionalidades": [
+      "Add and organize books and categories.",
+      "Approve or decline loan requests.",
+      "Manage returns, due dates, and borrowing restrictions.",
+      "Manage users and review library activity."
+    ],
+    "detalhes.perfis.@usuario.nome": "Readers can:",
+    "detalhes.perfis.@usuario.funcionalidades": [
+      "Explore the digital book catalog.",
+      "Request loans and reserve books.",
+      "Review, rate, and comment on books.",
+      "See their reading history and receive personalized recommendations."
+    ]
+  },
+  "wisen": {
+    "subtitulo": "A learning platform built around the news",
+    "pitch": "Use real news stories to understand concepts, connect events, and review what you’ve learned.",
+    "problema": "News stories often mention terms and events that need more context to make sense.",
+    "solucao": "Wisen connects news stories, events, and concepts to explain the context and bring together resources for further study and review.",
+    "descricao": "I created Wisen as my SENAI capstone and led its research and development. Wisen turns reading the news into an opportunity to learn. Starting with a real news story, readers can understand the event’s context, explore related concepts, and review what they’ve learned.",
+    "detalhes.periodo": "2025 — Capstone",
+    "detalhes.tipo": "SENAI capstone project",
+    "detalhes.cicloAprendizado": "Read a news story, explore its context, study the related concepts, and review what you’ve learned.",
+    "detalhes.diferencial": "Learning starts with real events. Readers can explore how news stories and concepts relate to one another and revisit what they studied in review sessions.",
+    "detalhes.aplicacoes": [
+      "Understand the news and current events.",
+      "Explore concepts through real examples.",
+      "Revisit previous material in review sessions."
+    ],
+    "detalhes.perfis.@usuario.nome": "Readers can:",
+    "detalhes.perfis.@usuario.funcionalidades": [
+      "Search for news on a topic without needing the exact words from an article.",
+      "Understand the context of an event and explore related concepts.",
+      "Save material for later and track their learning history.",
+      "Review what they’ve learned with quizzes and flashcards."
+    ],
+    "detalhes.perfis.@admin.nome": "The editorial team can:",
+    "detalhes.perfis.@admin.funcionalidades": [
+      "Curate events and resources for the catalog.",
+      "Manage the news sources and categories available to readers."
+    ]
+  },
+  "snack-point": {
+    "subtitulo": "Mobile ordering app for shorter cafeteria lines",
+    "pitch": "An easy-to-use Android app that helps reduce lines at the SENAI cafeteria by making it easier to choose, customize, and place orders.",
+    "problema": "Long lines and wait times during class breaks caused bottlenecks at the SENAI cafeteria.",
+    "solucao": "A native mobile app for browsing the menu, filtering by category, customizing items, and building a cart saved in SQLite.",
+    "descricao": [
+      "I worked as the front-end developer and handled back-end integrations for an Android app designed to reduce lines at the SENAI cafeteria. The app makes it easier to choose, customize, and place orders.",
+      "The native app lets customers browse the menu, filter by category, customize items, and build a shopping cart that persists in SQLite."
+    ],
+    "detalhes.periodo": "August–September 2024",
+    "detalhes.tipo": "SENAI mobile app project",
+    "detalhes.perfis.@usuario.nome": "Customers can:",
+    "detalhes.perfis.@usuario.funcionalidades": [
+      "Browse the cafeteria’s full digital menu.",
+      "Filter menu items by category: savory snacks, sweets, drinks, and meals.",
+      "Customize ingredients and add notes to an order.",
+      "Manage their cart and see the total update automatically.",
+      "Submit orders to speed up service at the counter.",
+      "Keep cart data and history saved locally."
+    ]
+  },
+  "01": {
+    "titulo": "Letrus Writing Achievement",
+    "categoria": "WRITING",
+    "descricao": "Excellence in written work."
+  },
+  "04": {
+    "titulo": "Avalia SESI Outstanding Achievement",
+    "categoria": "ACADEMIC",
+    "descricao": "Recognition for strong results on the school assessment."
+  },
+  "05": {
+    "titulo": "OLITEF Bronze Medal",
+    "categoria": "OLYMPIAD",
+    "instituicao": "Financial Literacy Olympiad",
+    "descricao": "Awarded for demonstrating knowledge of financial literacy."
+  },
+  "06": {
+    "titulo": "Outstanding Reader",
+    "categoria": "CULTURE",
+    "instituicao": "School library",
+    "descricao": "Recognition for participation in reading activities."
+  },
+  "02": {
+    "titulo": "Letrus Writing Achievement",
+    "categoria": "WRITING",
+    "descricao": "High-quality written work."
+  },
+  "03": {
+    "titulo": "Outstanding Writing",
+    "categoria": "WRITING",
+    "instituicao": "Institution to be confirmed",
+    "descricao": "Active participation and progress in writing."
+  }
+}

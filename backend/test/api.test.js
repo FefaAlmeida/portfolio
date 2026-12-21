@@ -305,8 +305,14 @@ test("seed imports current 4/5/6 content and is idempotent", async () => {
     ["projetos", 4],
     ["experiencias", 5],
     ["premios", 6],
-  ])
+  ]) {
     assert.equal((await request(app).get(`/api/${kind}`)).body.length, count);
+    assert.equal((await request(app).get(`/api/${kind}?locale=en-US`)).body.length, count);
+  }
+  assert.deepEqual((await request(app).get("/api/i18n/ready")).body, {
+    ready: true,
+    missing: 0,
+  });
   assert.equal(
     (await request(app).get("/api/premios")).body.some((p) =>
       p.credencialUrl.includes("example.com"),
@@ -638,20 +644,24 @@ test('restoring content retains translation spend incurred after the snapshot',a
  assert.equal(db.prepare("SELECT reserved_usd_micros FROM translation_usage WHERE request_key='paid-after-backup'").get().reserved_usd_micros,1000000);
 });
 
-test('gateway requires its dedicated token and English publication waits for backfill',async()=>{
+test('gateway requires its token and pending translations do not hide published English entries',async()=>{
  const token='dedicated-i18n-test-token-32-characters';
  const gateway=createApp({db,storage,limit:false,config:{production:true,publicUrl:origin,i18nSyncToken:token,i18nUsdBrlRate:7},translate:async units=>units.map(value=>`Translated: ${value}`)});
  await request(gateway).post('/api/i18n/translate').send({units:['Teste'],from:'pt-BR',to:'en-US'}).expect(401);
  const translated=await request(gateway).post('/api/i18n/translate').set('authorization',`Bearer ${token}`).send({units:['Teste'],from:'pt-BR',to:'en-US'}).expect(200);
  assert.deepEqual(translated.body.units,['Translated: Teste']);
  let row=await review((await mutate('post','/api/admin/projetos',{titulo:'Legacy',visibilidade:'publico'}).expect(201)).body);
+ const published=await review((await mutate('post','/api/admin/projetos',{titulo:'Translated project',visibilidade:'publico'}).expect(201)).body);
  db.prepare('UPDATE entry_i18n SET draft_en=NULL,published_en=NULL WHERE entry_id=?').run(row.id);
- await agent.get('/api/projetos?locale=en-US').expect(503);
+ const englishIds=async()=> (await agent.get('/api/projetos?locale=en-US').expect(200)).body.map(item=>item.id);
+ assert.ok((await englishIds()).includes(published.id));
+ assert.ok(!(await englishIds()).includes(row.id));
+ assert.equal((await agent.get('/api/i18n/ready')).body.ready,false);
  await agent.post('/api/internal/i18n/backfill').set('authorization','Bearer test-operations-token-with-32-characters').send({}).expect(200);
- await agent.get('/api/projetos?locale=en-US').expect(503);
+ assert.ok(!(await englishIds()).includes(row.id));
  row=(await agent.get(`/api/admin/projetos/${row.id}`).expect(200)).body;
  await review(row);
- await agent.get('/api/projetos?locale=en-US').expect(200);
+ assert.ok((await englishIds()).includes(row.id));
  assert.equal((await agent.get('/api/i18n/ready')).body.ready,true);
 });
 

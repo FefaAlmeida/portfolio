@@ -698,30 +698,21 @@ export function createApp({
       res.status(201).json({ id, url: `/api/media/${id}`, mime: type.mime, imagemBg: serializePayload({ imagemId: id }, db).imagemBg });
     }),
   );
-  app.use((req, res, next) => {
-    if (req.query.locale === "en-US" && kinds.some((kind) => req.path === `/api/${kind}`)) {
-      const missing = db.prepare("SELECT COUNT(*) AS n FROM entries e LEFT JOIN entry_i18n i ON i.entry_id=e.id WHERE e.published IS NOT NULL AND i.published_en IS NULL").get().n;
-      if (missing) return res.status(503).json({ error: "English content is being prepared." });
-    }
-    next();
-  });
   for (const kind of kinds) {
-    app.get(`/api/${kind}`, (req, res) =>
-      res.json(
-        db
-          .prepare(
-            "SELECT id, published FROM entries WHERE kind = ? AND published IS NOT NULL ORDER BY position, id",
-          )
-          .all(kind)
-          .map((row) => {
-            const locale = req.query.locale === "en-US" ? "en-US" : "pt-BR";
-            const localized = locale === "en-US"
-              ? db.prepare("SELECT published_en FROM entry_i18n WHERE entry_id=?").get(row.id)?.published_en
-              : row.published;
-            return localized ? { ...serializePayload(JSON.parse(localized), db), id: row.id } : null;
-          }).filter(Boolean),
-      ),
-    );
+    app.get(`/api/${kind}`, (req, res) => {
+      const english = req.query.locale === "en-US";
+      const rows = db.prepare(english
+        ? `SELECT e.id, i.published_en AS published FROM entries e
+           JOIN entry_i18n i ON i.entry_id = e.id
+           WHERE e.kind = ? AND e.published IS NOT NULL AND i.published_en IS NOT NULL
+           ORDER BY e.position, e.id`
+        : "SELECT id, published FROM entries WHERE kind = ? AND published IS NOT NULL ORDER BY position, id"
+      ).all(kind);
+      res.json(rows.map(({ id, published }) => ({
+        ...serializePayload(JSON.parse(published), db),
+        id,
+      })));
+    });
     app.get(`/api/admin/${kind}`, (req, res) =>
       res.json(
         db
