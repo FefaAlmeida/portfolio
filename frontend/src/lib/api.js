@@ -13,4 +13,6 @@ export async function publicContent(kind, locale = "pt-BR") {
   return response.json();
 }
 
-export const englishReadiness = cache(() => publicContent("i18n/ready", "en-US"));
+export const englishReadiness = cache(() =>
+  publicContent("i18n/ready", "en-US"),
+);
