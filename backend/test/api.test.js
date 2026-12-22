@@ -592,6 +592,37 @@ test("the About migration restores saved legacy typography and copy without repl
   assert.equal(result.revision, saved.revision + 1);
 });
 
+test("the portfolio migration aligns published Wisen and the experience order while preserving media and drafts", async () => {
+  await seed(db, storage);
+  const wisen = db.prepare("SELECT draft FROM entries WHERE id='wisen'").get();
+  const published = JSON.parse(wisen.draft);
+  const legacy = JSON.stringify({
+    ...published,
+    subtitulo: "Plataforma Adaptativa de Conhecimento Baseada em Eventos",
+    tagDireita: "EM DESENVOLVIMENTO",
+    linkDeploy: "",
+  });
+  const draft = JSON.stringify({ ...JSON.parse(legacy), subtitulo: "Rascunho independente" });
+  db.prepare("UPDATE entries SET draft=?, published=? WHERE id='wisen'").run(draft, legacy);
+  const updatePosition = db.prepare("UPDATE entries SET position=? WHERE id=?");
+  ["exp-04", "exp-05", "exp-03", "exp-02", "exp-01"].forEach((id, index) => updatePosition.run(index, id));
+  db.prepare("DELETE FROM migrations WHERE version=12").run();
+
+  const migrated = openDatabase(path.join(directory, "live.sqlite"));
+  migrated.close();
+  const pt = (await agent.get("/api/projetos").expect(200)).body.find(({ id }) => id === "wisen");
+  const en = (await agent.get("/api/projetos?locale=en-US").expect(200)).body.find(({ id }) => id === "wisen");
+  assert.equal(pt.pitch, published.pitch);
+  assert.equal(pt.tagDireita, published.tagDireita);
+  assert.equal(pt.linkDeploy, published.linkDeploy);
+  assert.equal(pt.capaId, published.capaId);
+  assert.equal(en.capaId, published.capaId);
+  assert.equal(en.pitch, "I researched and built a platform for learning from the news.");
+  assert.equal(db.prepare("SELECT draft FROM entries WHERE id='wisen'").get().draft, draft);
+  assert.deepEqual((await agent.get("/api/experiencias").expect(200)).body.map(({ id }) => id),
+    ["exp-01", "exp-02", "exp-04", "exp-05", "exp-03"]);
+});
+
 test("all skill group and education headings save and publish in both languages", async () => {
   const path = "/api/admin/i18n/site";
   const headings = {

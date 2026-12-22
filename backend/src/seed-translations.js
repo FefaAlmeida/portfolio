@@ -31,7 +31,7 @@ function paragraphs(value) {
   };
 }
 
-function translateSeed(kind, id, payload) {
+export function translateSeed(kind, id, payload) {
   if (!payload || sourceVersion(kind, payload) !== sourceVersions[id]) return null;
   const translation = structuredClone(payload);
   if (kind === "experiencias") {

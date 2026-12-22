@@ -431,6 +431,129 @@
   ],
   "experiencias": [
     {
+      "id": "exp-01",
+      "titulo": "Juventudes em Diálogo",
+      "categoria": "PROJETO ESCOLAR · REDE SESI",
+      "periodo": "julho — dezembro de 2025",
+      "papel": "Integrante e facilitadora de dinâmicas",
+      "imageFile": "/juventudes.jpeg",
+      "descricao": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Facilitei atividades sobre meio ambiente, convivência e saúde mental em um projeto escolar da Rede SESI."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Desenvolvi habilidades de "
+              },
+              {
+                "type": "text",
+                "text": "liderança e oratória",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " ao preparar e apresentar palestras sobre diferentes temas."
+              }
+            ]
+          }
+        ]
+      },
+      "inicio": "2025-07",
+      "fim": "2025-12",
+      "resultados": [],
+      "imagemAjuste": "natural",
+      "imagemLegenda": "Juventudes em Diálogo",
+      "imagemAlt": "Registro do projeto Juventudes em Diálogo",
+      "siteUrl": "",
+      "instagramUrl": "",
+      "imagemDupla": true,
+      "imagemSecundariaId": null,
+      "imagemSecundariaAlt": ""
+    },
+    {
+      "id": "exp-02",
+      "titulo": "Nossa Casinha",
+      "categoria": "VOLUNTARIADO · UFABC",
+      "periodo": "julho a dezembro de 2024",
+      "papel": "Voluntária no berçário e apoio à organização",
+      "imageFile": "/nossa_casinha.jpeg",
+      "descricao": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Fui voluntária no berçário da UFABC enquanto os responsáveis pelas crianças frequentavam aulas de português."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Em algumas ocasiões, me comuniquei "
+              },
+              {
+                "type": "text",
+                "text": "em inglês com famílias imigrantes",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": ". Usei "
+              },
+              {
+                "type": "text",
+                "text": "Excel",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " para organizar inscrições e desenvolvi habilidades socioemocionais para lidar com diferentes situações no berçário."
+              }
+            ]
+          }
+        ]
+      },
+      "inicio": "2024-07",
+      "fim": "2024-12",
+      "resultados": [],
+      "imagemAjuste": "natural",
+      "imagemLegenda": "Nossa Casinha",
+      "imagemAlt": "Registro do projeto Nossa Casinha",
+      "siteUrl": "",
+      "instagramUrl": "https://www.instagram.com/cursonossacasa/",
+      "imagemDupla": false,
+      "imagemSecundariaId": null,
+      "imagemSecundariaAlt": ""
+    },
+    {
       "id": "exp-04",
       "titulo": "Vozes Além das Fronteiras",
       "categoria": "MÍDIA JOVEM · PESQUISA E REDAÇÃO",
@@ -618,129 +741,6 @@
       "siteUrl": "https://matmov.org.br/",
       "instagramUrl": "https://www.instagram.com/matematicaemmovimento",
       "imagemDupla": false,
-      "imagemSecundariaId": null,
-      "imagemSecundariaAlt": ""
-    },
-    {
-      "id": "exp-02",
-      "titulo": "Nossa Casinha",
-      "categoria": "VOLUNTARIADO · UFABC",
-      "periodo": "julho a dezembro de 2024",
-      "papel": "Voluntária no berçário e apoio à organização",
-      "imageFile": "/nossa_casinha.jpeg",
-      "descricao": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Fui voluntária no berçário da UFABC enquanto os responsáveis pelas crianças frequentavam aulas de português."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Em algumas ocasiões, me comuniquei "
-              },
-              {
-                "type": "text",
-                "text": "em inglês com famílias imigrantes",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": ". Usei "
-              },
-              {
-                "type": "text",
-                "text": "Excel",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": " para organizar inscrições e desenvolvi habilidades socioemocionais para lidar com diferentes situações no berçário."
-              }
-            ]
-          }
-        ]
-      },
-      "inicio": "2024-07",
-      "fim": "2024-12",
-      "resultados": [],
-      "imagemAjuste": "natural",
-      "imagemLegenda": "Nossa Casinha",
-      "imagemAlt": "Registro do projeto Nossa Casinha",
-      "siteUrl": "",
-      "instagramUrl": "https://www.instagram.com/cursonossacasa/",
-      "imagemDupla": false,
-      "imagemSecundariaId": null,
-      "imagemSecundariaAlt": ""
-    },
-    {
-      "id": "exp-01",
-      "titulo": "Juventudes em Diálogo",
-      "categoria": "PROJETO ESCOLAR · REDE SESI",
-      "periodo": "julho — dezembro de 2025",
-      "papel": "Integrante e facilitadora de dinâmicas",
-      "imageFile": "/juventudes.jpeg",
-      "descricao": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Facilitei atividades sobre meio ambiente, convivência e saúde mental em um projeto escolar da Rede SESI."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Desenvolvi habilidades de "
-              },
-              {
-                "type": "text",
-                "text": "liderança e oratória",
-                "marks": [
-                  {
-                    "type": "bold"
-                  }
-                ]
-              },
-              {
-                "type": "text",
-                "text": " ao preparar e apresentar palestras sobre diferentes temas."
-              }
-            ]
-          }
-        ]
-      },
-      "inicio": "2025-07",
-      "fim": "2025-12",
-      "resultados": [],
-      "imagemAjuste": "natural",
-      "imagemLegenda": "Juventudes em Diálogo",
-      "imagemAlt": "Registro do projeto Juventudes em Diálogo",
-      "siteUrl": "",
-      "instagramUrl": "",
-      "imagemDupla": true,
       "imagemSecundariaId": null,
       "imagemSecundariaAlt": ""
     }

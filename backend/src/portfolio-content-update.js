@@ -2,6 +2,9 @@ import content from "../seed/content.json" with { type: "json" };
 import projectsEn from "../seed/content-en.json" with { type: "json" };
 import experiencesEn from "../seed/experiencias-en.json" with { type: "json" };
 import { localizedDates } from "../../packages/i18n/index.js";
+import { schemas } from "./schema.js";
+import { translateSeed } from "./seed-translations.js";
+import { identifyBlocks } from "./translate.js";
 
 const previousPitch = {
   wisen: {
@@ -80,6 +83,48 @@ export function updatePortfolioContent(db) {
     const move = db.prepare("UPDATE entries SET position=? WHERE id=?");
     ["wisen", "lector-hub", "luminar", "snack-point"].forEach((id, index) => {
       move.run(order[index].position, id);
+    });
+  }
+}
+
+export function alignPublishedPortfolio(db) {
+  const row = db.prepare(`
+    SELECT e.draft, e.published, i.draft_en, i.published_en
+    FROM entries e JOIN entry_i18n i ON i.entry_id=e.id
+    WHERE e.id='wisen' AND e.kind='projetos' AND e.published IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM translation_reviews WHERE subject='projetos:wisen')
+  `).get();
+  if (row) {
+    const current = JSON.parse(row.published);
+    if (current.subtitulo === "Plataforma Adaptativa de Conhecimento Baseada em Eventos" &&
+        current.tagDireita === "EM DESENVOLVIMENTO" && !current.linkDeploy) {
+      const { id, imageFile, imagemBg, ...project } = content.projetos.find(({ id }) => id === "wisen");
+      const editorial = identifyBlocks("projetos", schemas.projetos.parse(project));
+      const publishedEn = translateSeed("projetos", id, editorial);
+      if (!publishedEn) throw new Error("Tradução do Wisen incompatível com o conteúdo do portfólio.");
+      const localizations = [
+        { localized: editorial, before: row.published },
+        { localized: JSON.parse(publishedEn), before: row.published_en || row.published },
+      ].map(({ localized, before }) => {
+        const { midias, capaId } = JSON.parse(before);
+        return JSON.stringify(schemas.projetos.parse({ ...localized, midias, capaId }));
+      });
+      const [portuguese, english] = localizations;
+      db.prepare("UPDATE entries SET draft=?, published=?, revision=revision+1 WHERE id=?")
+        .run(row.draft === row.published ? portuguese : row.draft, portuguese, id);
+      db.prepare("UPDATE entry_i18n SET draft_en=?, published_en=? WHERE entry_id=?")
+        .run(row.draft_en === row.published_en ? english : row.draft_en, english, id);
+    }
+  }
+
+  const experiences = db.prepare(`
+    SELECT id, position FROM entries WHERE kind='experiencias'
+      AND id IN ('exp-01','exp-02','exp-03','exp-04','exp-05') ORDER BY position, id
+  `).all();
+  if (experiences.map(({ id }) => id).join(",") === "exp-04,exp-05,exp-03,exp-02,exp-01") {
+    const move = db.prepare("UPDATE entries SET position=? WHERE id=?");
+    ["exp-01", "exp-02", "exp-04", "exp-05", "exp-03"].forEach((id, index) => {
+      move.run(experiences[index].position, id);
     });
   }
 }
