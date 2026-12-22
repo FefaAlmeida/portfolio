@@ -32,23 +32,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-typewriting] .letter,
-  :global([data-typewriting-scene]) .letter {
+  [data-typewriting] .letter {
     opacity: 0;
   }
 
-  .visual[data-typewriting] .emphasis::after,
-  :global([data-typewriting-scene]) .emphasis::after {
+  .visual[data-typewriting] .emphasis::after {
     transform: scaleX(0) rotate(-1deg);
   }
 
-  [data-typewriting="playing"] .letter,
-  :global(
-      [data-typewriting-scene][aria-hidden="false"]:has(
-        [data-formation-started]
-      )
-    )
-    .letter {
+  [data-typewriting="playing"] .letter {
     animation: write-letter 1ms
       var(
         --write-delay,
@@ -68,13 +60,7 @@
     animation: none;
   }
 
-  .visual[data-typewriting="playing"] .emphasis::after,
-  :global(
-      [data-typewriting-scene][aria-hidden="false"]:has(
-        [data-formation-started]
-      )
-    )
-    .emphasis::after {
+  .visual[data-typewriting="playing"] .emphasis::after {
     animation: draw-underline 500ms
       var(--underline-delay, calc(var(--end-index) * var(--letter-interval)))
       ease-out forwards;

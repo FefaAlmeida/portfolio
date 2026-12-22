@@ -182,6 +182,47 @@ test("touch navigation remains usable on small phones in both orientations", asy
   ).toBeInViewport({ ratio: 1 });
 });
 
+test("the About brain slide reveals its text while the image is downloading", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let releaseImage;
+  const imageGate = new Promise((resolve) => {
+    releaseImage = resolve;
+  });
+  await page.route("**/cerebro-particulas.webp", async (route) => {
+    await imageGate;
+    await route.continue();
+  });
+
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const about = page.locator("#sobre");
+    const next = about.getByRole("button", { name: /Avançar/ });
+    const imageRequest = page.waitForRequest("**/cerebro-particulas.webp");
+    await next.scrollIntoViewIfNeeded();
+    await imageRequest;
+    await next.click();
+
+    const slide = about.locator('article[aria-hidden="false"]');
+    const caption = slide.locator('[data-typewriting="playing"]');
+    const lastLetter = caption.locator("[style*='--char-index']").last();
+    await expect(caption).toContainText("Ao observar as partes");
+    expect(
+      await lastLetter.evaluate((letter) =>
+        Number.parseFloat(getComputedStyle(letter).animationDelay),
+      ),
+    ).toBeLessThanOrEqual(1);
+    await expect(lastLetter).toHaveCSS("opacity", "1");
+    const canvas = slide.locator("canvas");
+    await expect(canvas).not.toHaveAttribute("data-formation-started", "");
+    releaseImage();
+    await expect(canvas).toHaveAttribute("data-formation-started", "");
+  } finally {
+    releaseImage();
+  }
+});
+
 test("the About slides respond to horizontal swipes and allow vertical scrolling", async ({
   page,
 }, info) => {

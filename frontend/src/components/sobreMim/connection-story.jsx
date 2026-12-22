@@ -31,6 +31,7 @@ const animationLabels = {
 
 const wheelGesturePause = 180;
 const swipeThreshold = 36;
+const maxRevealDuration = 950;
 
 function blockText(block) {
   return block.text ?? block.content?.map(blockText).join("") ?? "";
@@ -155,6 +156,12 @@ export default function ConnectionStory({ english, blocks, images = {} }) {
             const id = block.attrs?.i18nId;
             const scene = storyScene(id, index);
             const image = Object.hasOwn(images, id) ? images[id] : null;
+            const playing = visible && active === index;
+            const letterGaps = Math.max(1, Array.from(text).length - 1);
+            const revealDuration = Math.min(
+              maxRevealDuration,
+              letterGaps * typewritingLetterInterval,
+            );
             const plain =
               block.type === "paragraph" &&
               !block.attrs?.textAlign &&
@@ -165,7 +172,6 @@ export default function ConnectionStory({ english, blocks, images = {} }) {
               <article
                 className={styles.slide}
                 key={block.attrs?.i18nId || index}
-                data-typewriting-scene=""
                 aria-hidden={active !== index}
                 inert={active !== index}
               >
@@ -179,10 +185,12 @@ export default function ConnectionStory({ english, blocks, images = {} }) {
                       image ? `/api/media/${image}` : storyImages[scene]
                     }
                     customImage={Boolean(image)}
-                    formationActive={visible && active === index}
-                    formationDuration={
-                      Math.max(1, text.length - 1) * typewritingLetterInterval
+                    formationActive={playing}
+                    prepareImage={
+                      playing ||
+                      (visible && !image && Math.abs(active - index) === 1)
                     }
+                    formationDuration={revealDuration}
                     label={
                       image
                         ? english
@@ -197,7 +205,8 @@ export default function ConnectionStory({ english, blocks, images = {} }) {
                     as="p"
                     className={styles.caption}
                     emphasis={emphasis[scene]}
-                    key={active === index ? "active" : "inactive"}
+                    playing={playing}
+                    letterInterval={revealDuration / letterGaps}
                     text={text}
                   />
                 ) : (

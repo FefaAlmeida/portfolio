@@ -125,16 +125,27 @@ export default function MagnifierParticles({
   customImage,
   label,
   formationActive,
+  prepareImage,
   formationDuration,
 }) {
   const canvasRef = useRef(null);
   const buttonRef = useRef(null);
+  const imageRef = useRef(null);
   const sampledImage = useRef(null);
 
   useEffect(() => {
-    if (formationActive === false) return;
+    if (!prepareImage || imageRef.current?.getAttribute("src") === imageSrc)
+      return;
+    const image = new Image();
+    image.src = imageSrc;
+    imageRef.current = image;
+  }, [imageSrc, prepareImage]);
+
+  useEffect(() => {
+    if (!formationActive) return;
     const canvas = canvasRef.current;
     const button = buttonRef.current;
+    const image = imageRef.current;
     delete canvas.dataset.formationStarted;
     const context = canvas.getContext("2d");
     if (!context) {
@@ -143,10 +154,9 @@ export default function MagnifierParticles({
     }
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let forming = formationActive === true && !motion.matches;
+    let forming = !motion.matches;
     let formationStartedAt;
     if (forming) context.clearRect(0, 0, width, height);
-    const image = new Image();
     let dots;
     let frame = 0;
     let inView = false;
@@ -241,19 +251,21 @@ export default function MagnifierParticles({
       reset();
     }
 
-    image.onload = () => {
+    function loadImage() {
       dots = sampleMagnifier(
         context,
         image,
         imageSrc === magnifierSource,
         customImage,
       );
-      sampledImage.current = { src: imageSrc, dots };
+      sampledImage.current = { image, customImage, dots };
       changeMotionPreference();
-    };
-    image.onerror = () => {
+    }
+
+    function failImage() {
       canvas.dataset.formationStarted = "";
-    };
+      button.disabled = true;
+    }
     const visibility = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       if (inView) schedule();
@@ -264,11 +276,18 @@ export default function MagnifierParticles({
       }
     });
     visibility.observe(canvas.closest("article") ?? canvas);
-    if (sampledImage.current?.src === imageSrc) {
+    if (
+      sampledImage.current?.image === image &&
+      sampledImage.current.customImage === customImage
+    ) {
       dots = sampledImage.current.dots;
       changeMotionPreference();
+    } else if (image.complete) {
+      if (image.naturalWidth > 0) loadImage();
+      else failImage();
     } else {
-      image.src = imageSrc;
+      image.addEventListener("load", loadImage);
+      image.addEventListener("error", failImage);
     }
     button.addEventListener("click", activate);
     button.addEventListener("pointermove", move);
@@ -276,8 +295,8 @@ export default function MagnifierParticles({
     button.addEventListener("pointercancel", reset);
     motion.addEventListener("change", changeMotionPreference);
     return () => {
-      image.onload = null;
-      image.onerror = null;
+      image.removeEventListener("load", loadImage);
+      image.removeEventListener("error", failImage);
       cancelAnimationFrame(frame);
       visibility.disconnect();
       button.removeEventListener("click", activate);

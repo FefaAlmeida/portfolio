@@ -1,4 +1,4 @@
-import { ArrowUpRight, Download, Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import defaults from "@/i18n/default-site.json";
@@ -275,14 +275,17 @@ export function Contact({
     whatsapp && /^[1-9]\d{7,14}$/.test(whatsapp)
       ? `https://wa.me/${whatsapp}`
       : null;
+  const phoneLabel = whatsappUrl
+    ? `+${whatsapp.replace(/^(55)(\d{2})(\d{4,5})(\d{4})$/, "$1 ($2) $3-$4")}`
+    : null;
   const linkedinUrl =
     linkedin &&
     /^https:\/\/(?:[a-z]+\.)?linkedin\.com\/in\/[^/\s?#]+\/?$/i.test(linkedin)
       ? linkedin
       : null;
   const links = [
-    { href: emailUrl, label: ui("E-mail"), icon: Mail },
-    { href: whatsappUrl, label: ui("WhatsApp"), icon: MessageCircle },
+    { href: emailUrl, label: email },
+    { href: whatsappUrl, label: phoneLabel },
     { href: linkedinUrl, label: ui("LinkedIn"), arrow: true },
     { href: content.githubUrl, label: ui("GitHub"), arrow: true },
     {
@@ -331,7 +334,7 @@ export function Contact({
                 key={label}
                 asChild
                 variant={href === primaryUrl ? "default" : "outline"}
-                className="h-auto min-h-11 min-w-0 max-w-full gap-2 rounded-full px-3 py-2 text-center whitespace-normal sm:px-4"
+                className="h-auto min-h-11 min-w-0 max-w-full gap-2 rounded-full px-3 py-2 text-center wrap-anywhere whitespace-normal sm:px-4"
               >
                 <a href={href} download={download}>
                   {Icon && <Icon aria-hidden="true" />}
