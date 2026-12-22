@@ -5,6 +5,7 @@ import Header from "@/components/header";
 import Hero from "@/components/hero";
 import { Contact, Education, Skills } from "@/components/portfolio/career";
 import RoomBackground from "@/components/portfolio/room-background";
+import Premios from "@/components/premios";
 import Projects from "@/components/projects";
 import About from "@/components/sobreMim";
 import defaults from "@/i18n/default-site.json";
@@ -24,7 +25,10 @@ export default async function Home({ locale = "pt-BR" }) {
     publicContent("experiencias", locale),
     locale === "en-US" ? englishReadiness() : null,
   ]);
-  const site = await publicContent("site", locale).catch(() => null);
+  const [site, awards] = await Promise.all([
+    publicContent("site", locale).catch(() => null),
+    publicContent("premios", locale).catch(() => []),
+  ]);
   const profile = {
     ...defaults[locale],
     ...site,
@@ -32,7 +36,11 @@ export default async function Home({ locale = "pt-BR" }) {
   return (
     <>
       {process.env.NODE_ENV === "development" && <DevContentRefresh />}
-      <Header locale={locale} name={profile.introName} />
+      <Header
+        locale={locale}
+        name={profile.introName}
+        showAwards={awards.length > 0}
+      />
       <a
         href="#conteudo"
         className="sr-only fixed top-3 left-3 z-[60] rounded-md bg-primary p-3 text-primary-foreground focus:not-sr-only"
@@ -43,8 +51,14 @@ export default async function Home({ locale = "pt-BR" }) {
         <Hero locale={locale} content={profile} />
         <About locale={locale} content={profile} />
         <Suspense fallback={null}>
-          <PortfolioLists lists={lists} locale={locale} profile={profile} siteUnavailable={!site} />
+          <PortfolioLists
+            lists={lists}
+            locale={locale}
+            profile={profile}
+            siteUnavailable={!site}
+          />
         </Suspense>
+        <Premios premiosData={awards} locale={locale} />
         <Skills locale={locale} content={profile} />
         <Education locale={locale} content={profile} />
         <Contact
@@ -59,8 +73,12 @@ export default async function Home({ locale = "pt-BR" }) {
 
 async function PortfolioLists({ lists, locale, profile, siteUnavailable }) {
   const [projects, experiences, readiness] = await lists;
-  const unavailable = siteUnavailable || projects.status === "rejected" || experiences.status === "rejected";
-  const translationsPending = readiness.status === "fulfilled" && readiness.value?.ready === false;
+  const unavailable =
+    siteUnavailable ||
+    projects.status === "rejected" ||
+    experiences.status === "rejected";
+  const translationsPending =
+    readiness.status === "fulfilled" && readiness.value?.ready === false;
   return (
     <>
       {(unavailable || translationsPending) && (
@@ -78,7 +96,9 @@ async function PortfolioLists({ lists, locale, profile, siteUnavailable }) {
           content={profile}
         />
         <Experiencias
-          experiencias={experiences.status === "fulfilled" ? experiences.value : []}
+          experiencias={
+            experiences.status === "fulfilled" ? experiences.value : []
+          }
           showBackground={false}
           intro={profile.experienceIntro}
         />

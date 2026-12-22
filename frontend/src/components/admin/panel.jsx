@@ -12,6 +12,7 @@ import {
   ImagePlus,
   LogOut,
   Mail,
+  Menu,
   Pencil,
   Plus,
   Redo2,
@@ -25,6 +26,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { storyImages, storyScene } from "@/components/sobreMim/story-images";
 import defaults from "@/i18n/default-site.json";
 import { useI18n } from "@/i18n/provider";
 import { projectCover } from "@/lib/project-media";
@@ -45,9 +47,9 @@ import useDraftHistory from "./use-draft-history";
 
 const sections = {
   ...Object.fromEntries(portfolioSections.map(({ id, label }) => [id, label])),
+  sobre: "Sobre mim",
   "projetos-secao": "Apresentação dos projetos",
   "experiencias-secao": "Apresentação da experiência",
-  premios: "Prêmios",
 };
 const listSections = {
   projetos: "projetos-secao",
@@ -63,18 +65,23 @@ const sectionIcons = {
   sobre: UserRound,
   projetos: FolderOpen,
   experiencias: BriefcaseBusiness,
+  premios: Award,
   competencias: Code2,
   educacao: GraduationCap,
   contato: Mail,
-  premios: Award,
 };
 const sectionDescriptions = {
   inicio: "Nome, apresentação e retrato exibidos no início do portfólio.",
-  sobre: "Cada parágrafo do texto aparece em uma etapa da história.",
   projetos: "Os projetos, as ideias e as soluções que contam sua história.",
-  experiencias: "As experiências que fazem parte da sua trajetória.",
+  experiencias: "Edite os textos e as imagens de cada item da linha do tempo.",
   premios: "Arquivo de reconhecimentos das versões anteriores do portfólio.",
 };
+const skillGroups = [
+  ["frontendSkills", "Front-end", "Título do grupo de front-end"],
+  ["backendSkills", "Back-end", "Título do grupo de back-end"],
+  ["databaseSkills", "Banco de dados", "Título do grupo de bancos de dados"],
+  ["otherSkills", "Ferramentas", "Título do grupo de ferramentas"],
+];
 const portraitSources = {
   heroPortraitId: "/foto_sobre_secundaria.jpeg",
   educationPortraitId: "/fernanda-formatura-rosa.webp",
@@ -205,6 +212,9 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
   const [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const navigationToggle = useRef(null);
+  const main = useRef(null);
   const filterDialog = useRef(null);
   const deleteReturnFocus = useRef(null);
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -300,19 +310,36 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
     discardResolver.current?.(confirmed);
     discardResolver.current = null;
   }
+  function scrollToAdminTop() {
+    main.current?.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
   async function backToList() {
-    if (!(await leave())) return;
+    if (!(await leave())) return false;
     setSelected(null);
     setDraft(null);
     setBaseline(null);
-    window.scrollTo({ top: 0, behavior: "instant" });
+    scrollToAdminTop();
+    return true;
+  }
+  function closeNavigation() {
+    if (!navigationOpen) return;
+    setNavigationOpen(false);
+    const toggle = navigationToggle.current;
+    if (!toggle?.getClientRects().length) return;
+    if (discardReturnFocus.current?.closest("#admin-sidebar-menu")) {
+      discardReturnFocus.current = toggle;
+    }
+    toggle.focus();
   }
   async function selectSection(next) {
     if (next === kind) {
-      if (draft && !isSite) await backToList();
+      if (draft && !isSite && !(await backToList())) return;
+      closeNavigation();
       return;
     }
     if (!(await leave())) return;
+    closeNavigation();
     setKind(next);
     setSelected(null);
     setDraft(null);
@@ -322,6 +349,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
     setStatusFilter("all");
     setError("");
     setNotice("");
+    scrollToAdminTop();
   }
   async function edit(row) {
     if (!(await leave())) return;
@@ -358,7 +386,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
     setBaseline(draftFingerprint(projectPayload(initial)));
     setError("");
     setNotice("");
-    window.scrollTo({ top: 0, behavior: "instant" });
+    scrollToAdminTop();
   }
   function update(key, value, group = null) {
     changeDraft((old) => {
@@ -457,6 +485,45 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
       </div>
     );
   }
+  function updateAboutCard(id, value, typing) {
+    const [first, ...rest] = value.content || [];
+    const blocks = [first || { type: "paragraph" }, ...rest].map(
+      (block, index) => ({
+        ...block,
+        attrs: {
+          ...block.attrs,
+          i18nId: index === 0 ? id : crypto.randomUUID(),
+        },
+      }),
+    );
+    changeDraft(
+      (old) => ({
+        ...old,
+        aboutParagraphs: {
+          type: "doc",
+          content: old.aboutParagraphs.content.flatMap((block) =>
+            block.attrs.i18nId === id ? blocks : [block],
+          ),
+        },
+      }),
+      typing && blocks.length === 1 ? id : null,
+    );
+  }
+  function addAboutCard() {
+    const block = { type: "paragraph", attrs: { i18nId: crypto.randomUUID() } };
+    update("aboutParagraphs", {
+      type: "doc",
+      content: [...(draft.aboutParagraphs.content || []), block],
+    });
+  }
+  function removeAboutCard(id) {
+    update("aboutParagraphs", {
+      type: "doc",
+      content: draft.aboutParagraphs.content.filter(
+        (block) => block.attrs.i18nId !== id,
+      ),
+    });
+  }
   async function save() {
     if (isSite) {
       const row = await mutation("/admin/i18n/site", "PUT", {
@@ -532,7 +599,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
     setDraft(normalized);
     setBaseline(draftFingerprint(projectPayload(normalized)));
   }
-  async function upload(file, key, accept) {
+  async function upload(file, accept, onUpload) {
     if (!file) return;
     await run(async () => {
       if (file.size > 10 * 1024 * 1024)
@@ -549,30 +616,30 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
         }));
       if (!accept.split(",").includes(result.mime))
         throw new Error(ui("Selecione um arquivo no formato indicado."));
-      if (key === "credencialId")
-        changeDraft((old) => ({
-          ...old,
-          credencialId: result.id,
-          credencialUrl: "",
-        }));
-      else update(key, result.id);
+      onUpload(result.id);
       setNotice(ui("Arquivo enviado. Salve o item para vinculá-lo."));
     });
   }
-  function fileField(key, label) {
-    const original = portraitSources[key];
-    const isPortrait = Boolean(original);
+  function fileField(
+    key,
+    label,
+    {
+      original = portraitSources[key],
+      assetId = draft[key],
+      onChange = (id) => update(key, id),
+    } = {},
+  ) {
     const isImage =
-      isPortrait || ["imagemId", "imagemSecundariaId"].includes(key);
+      Boolean(original) || ["imagemId", "imagemSecundariaId"].includes(key);
     const isResume = Object.hasOwn(resumeFiles, key);
     const accept = isImage
       ? imageTypes
       : isResume
         ? "application/pdf"
         : `${imageTypes},application/pdf`;
-    const source = draft[key] ? `/api/media/${draft[key]}` : original;
+    const source = assetId ? `/api/media/${assetId}` : original;
     return (
-      <div className="admin-field admin-upload">
+      <div className="admin-field admin-upload" key={key}>
         <label htmlFor={key}>{ui(label)}</label>
         <small>
           {isImage
@@ -589,7 +656,15 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
             type="file"
             accept={accept}
             onChange={(e) => {
-              upload(e.target.files?.[0], key, accept);
+              upload(e.target.files?.[0], accept, (id) => {
+                if (key === "credencialId") {
+                  changeDraft((old) => ({
+                    ...old,
+                    credencialId: id,
+                    credencialUrl: "",
+                  }));
+                } else onChange(id);
+              });
               e.target.value = "";
             }}
           />
@@ -606,10 +681,10 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
             )}
             <button
               type="button"
-              disabled={!draft[key]}
-              onClick={() => update(key, null)}
+              disabled={!assetId}
+              onClick={() => onChange(null)}
             >
-              {ui(isPortrait ? "Restaurar foto original" : "Remover arquivo")}
+              {ui(original ? "Restaurar imagem original" : "Remover arquivo")}
             </button>
           </div>
         )}
@@ -820,6 +895,16 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
         onBlurCapture={breakGroup}
         onKeyDownCapture={(event) => {
           if (
+            navigationOpen &&
+            event.key === "Escape" &&
+            !discardOpen &&
+            event.target.closest?.(".admin-sidebar")
+          ) {
+            event.preventDefault();
+            closeNavigation();
+            return;
+          }
+          if (
             !draft ||
             previewOpen ||
             discardOpen ||
@@ -844,76 +929,89 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
               {ui("Portfólio")}
               <span>.</span>
             </span>
-          </div>
-          <nav className="admin-tabs" aria-label={ui("Seções do portfólio")}>
-            {portfolioSections.map(({ id, label }) => {
-              const Icon = sectionIcons[id];
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-current={
-                    (parentSection || kind) === id ? "page" : undefined
-                  }
-                  disabled={busy}
-                  onClick={() => selectSection(id)}
-                >
-                  <span className="nav-icon">
-                    <Icon aria-hidden="true" />
-                  </span>
-                  {ui(label)}
-                </button>
-              );
-            })}
-          </nav>
-          <div className="admin-sidebar-bottom">
             <button
-              className="admin-archive"
+              ref={navigationToggle}
+              className="admin-menu-toggle"
               type="button"
-              aria-current={kind === "premios" ? "page" : undefined}
-              disabled={busy}
-              onClick={() => selectSection("premios")}
+              aria-label={ui(navigationOpen ? "Fechar menu" : "Abrir menu")}
+              aria-expanded={navigationOpen}
+              aria-controls="admin-sidebar-menu"
+              onClick={() => setNavigationOpen((open) => !open)}
             >
-              <Award aria-hidden="true" /> {ui("Prêmios")}
+              {navigationOpen ? (
+                <X aria-hidden="true" />
+              ) : (
+                <Menu aria-hidden="true" />
+              )}
             </button>
-            <LocalizationSettings request={request} mutation={mutation} />
-            <label className="admin-field">
-              {ui("Idioma da interface")}
-              <select
-                value={interfaceLocale}
-                onChange={(event) => setInterfaceLocale(event.target.value)}
-              >
-                <option value="pt-BR">Português</option>
-                <option value="en-US">English</option>
-              </select>
-            </label>
-            <div className="admin-actions">
-              <Link href={publicHref} target="_blank">
-                {ui("Ver site")}
-                <ArrowUpRight aria-hidden="true" />
-              </Link>
-              <button
-                className="logout-button"
-                type="button"
-                disabled={busy}
-                onClick={async () => {
-                  if (await leave())
-                    run(async () => {
-                      await mutation("/auth/logout", "POST", {});
-                      setSelected(null);
-                      setDraft(null);
-                      setBaseline(null);
-                      setSession(await request("/auth/session"));
-                    });
-                }}
-              >
-                <LogOut aria-hidden="true" />
-                {ui("Sair")}
-              </button>
+          </div>
+          <div
+            id="admin-sidebar-menu"
+            className="admin-sidebar-menu"
+            data-open={navigationOpen}
+          >
+            <nav className="admin-tabs" aria-label={ui("Seções do portfólio")}>
+              {portfolioSections.map(({ id }) => {
+                const Icon = sectionIcons[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-current={
+                      (parentSection || kind) === id ? "page" : undefined
+                    }
+                    disabled={busy}
+                    onClick={() => selectSection(id)}
+                  >
+                    <span className="nav-icon">
+                      <Icon aria-hidden="true" />
+                    </span>
+                    {ui(sections[id])}
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="admin-sidebar-bottom">
+              <LocalizationSettings request={request} mutation={mutation} />
+              <label className="admin-field">
+                {ui("Idioma da interface")}
+                <select
+                  value={interfaceLocale}
+                  onChange={(event) => setInterfaceLocale(event.target.value)}
+                >
+                  <option value="pt-BR">Português</option>
+                  <option value="en-US">English</option>
+                </select>
+              </label>
+              <div className="admin-actions">
+                <Link href={publicHref} target="_blank">
+                  {ui("Ver site")}
+                  <ArrowUpRight aria-hidden="true" />
+                </Link>
+                <button
+                  className="logout-button"
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    if (await leave())
+                      run(async () => {
+                        await mutation("/auth/logout", "POST", {});
+                        setNavigationOpen(false);
+                        setSelected(null);
+                        setDraft(null);
+                        setBaseline(null);
+                        setSession(await request("/auth/session"));
+                      });
+                  }}
+                >
+                  <LogOut aria-hidden="true" />
+                  {ui("Sair")}
+                </button>
+              </div>
             </div>
           </div>
         </aside>
-        <main className="admin-main">
+        <main ref={main} className="admin-main">
           <header
             className={`admin-header ${draft ? "admin-editor-header" : ""}`}
           >
@@ -1388,7 +1486,86 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                         {field("aboutTitle", "Título sobre mim", {
                           required: true,
                         })}
-                        {rich("aboutParagraphs", "Texto sobre mim")}
+                        <div className="admin-about-cards">
+                          {draft.aboutParagraphs.content?.map(
+                            (block, index) => {
+                              const id = block.attrs.i18nId;
+                              const number = index + 1;
+                              const label = ui("Frase do card {0}", {
+                                0: number,
+                              });
+                              return (
+                                <article
+                                  key={id}
+                                  className="admin-about-card"
+                                  aria-label={ui("Card {0}", { 0: number })}
+                                >
+                                  <div className="field-grid">
+                                    <div className="admin-field min-w-0">
+                                      <span>{label}</span>
+                                      <TextEditor
+                                        value={{
+                                          type: "doc",
+                                          content: [block],
+                                        }}
+                                        onChange={(value, typing) =>
+                                          updateAboutCard(id, value, typing)
+                                        }
+                                        label={label}
+                                        phrase
+                                        disabled={busy}
+                                        pendingIds={
+                                          selected.pendingUnits?.includes(
+                                            `aboutParagraphs.content.@${id}`,
+                                          )
+                                            ? [id]
+                                            : []
+                                        }
+                                      />
+                                    </div>
+                                    {fileField(
+                                      `about-image-${id}`,
+                                      ui("Imagem do card {0}", { 0: number }),
+                                      {
+                                        original:
+                                          storyImages[storyScene(id, index)],
+                                        assetId: Object.hasOwn(
+                                          draft.aboutImages || {},
+                                          id,
+                                        )
+                                          ? draft.aboutImages[id]
+                                          : null,
+                                        onChange: (assetId) =>
+                                          changeDraft((old) => {
+                                            const aboutImages = {
+                                              ...old.aboutImages,
+                                            };
+                                            if (assetId)
+                                              aboutImages[id] = assetId;
+                                            else delete aboutImages[id];
+                                            return { ...old, aboutImages };
+                                          }),
+                                      },
+                                    )}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    aria-label={ui("Remover card {0}", {
+                                      0: number,
+                                    })}
+                                    onClick={() => removeAboutCard(id)}
+                                  >
+                                    <Trash2 aria-hidden="true" />{" "}
+                                    {ui("Remover card")}
+                                  </button>
+                                </article>
+                              );
+                            },
+                          )}
+                          <button type="button" onClick={addAboutCard}>
+                            <Plus aria-hidden="true" /> {ui("Adicionar card")}
+                          </button>
+                        </div>
                       </>
                     )}
                     {kind === "projetos-secao" && (
@@ -1412,10 +1589,14 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                         {field("skillsTitle", "Título da seção", {
                           required: true,
                         })}
-                        {chips("frontendSkills", "Front-end")}
-                        {chips("backendSkills", "Back-end")}
-                        {chips("databaseSkills", "Banco de dados")}
-                        {chips("otherSkills", "Ferramentas")}
+                        {skillGroups.map(([key, label, titleLabel]) => (
+                          <div key={key} className="field-grid">
+                            {field(`${key}Title`, titleLabel, {
+                              required: true,
+                            })}
+                            {chips(key, label)}
+                          </div>
+                        ))}
                       </>
                     )}
                     {kind === "educacao" && (
@@ -1423,6 +1604,11 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                         {field("educationTitle", "Título da seção", {
                           required: true,
                         })}
+                        {field(
+                          "educationCoursesTitle",
+                          "Subtítulo de formação",
+                          { required: true },
+                        )}
                         {field("technicalCourse", "Curso técnico", {
                           required: true,
                         })}
@@ -1455,6 +1641,11 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                           "secondaryYear",
                           "Ano de conclusão do ensino médio",
                           { maxLength: 4, pattern: "[0-9]{4}", required: true },
+                        )}
+                        {field(
+                          "educationLanguagesTitle",
+                          "Subtítulo de idiomas",
+                          { required: true },
                         )}
                         {chips("languages", "Idiomas")}
                         {fileField("educationPortraitId", "Foto da formação")}

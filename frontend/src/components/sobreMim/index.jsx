@@ -17,7 +17,11 @@ export default function About({
     >
       <Container>
         {paragraphs.length > 0 && (
-          <ConnectionStory english={locale === "en-US"} blocks={paragraphs} />
+          <ConnectionStory
+            english={locale === "en-US"}
+            blocks={paragraphs}
+            images={content.aboutImages}
+          />
         )}
       </Container>
     </Section>

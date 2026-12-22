@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickAdminNavigation } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
 test("the timeline summarizes all extracurricular projects in both languages", async ({
@@ -291,7 +292,10 @@ test("editor bold persists as an inline pink highlight in previews and the publi
   await page.getByLabel("E-mail", { exact: true }).fill("editor@example.com");
   await page.getByLabel("Senha", { exact: true }).fill("browser-test-password");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
   await page
     .getByRole("button", { name: "Nova experiência", exact: true })
     .click();
@@ -326,7 +330,10 @@ test("editor bold persists as an inline pink highlight in previews and the publi
   await completeReview(page);
   await expect(page.locator(".admin-notice")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
   await page
     .locator(".admin-list .item-title")
     .getByText(title, { exact: true })

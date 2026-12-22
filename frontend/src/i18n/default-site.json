@@ -69,6 +69,10 @@
     "projectsIntro": "Levo essa curiosidade para os meus projetos. Antes de pensar no que construir, procuro entender quem vai usar e o que posso facilitar no dia a dia dessas pessoas.",
     "experienceIntro": "A mesma vontade de resolver problemas que me levou à tecnologia também me aproximou de projetos de educação, comunicação e voluntariado.",
     "skillsTitle": "Ferramentas e tecnologias",
+    "frontendSkillsTitle": "Front-end",
+    "backendSkillsTitle": "Back-end",
+    "databaseSkillsTitle": "Banco de dados",
+    "otherSkillsTitle": "Ferramentas",
     "frontendSkills": [
       "HTML",
       "CSS",
@@ -100,6 +104,8 @@
       "PowerPoint"
     ],
     "educationTitle": "Formação e idiomas",
+    "educationCoursesTitle": "Formação",
+    "educationLanguagesTitle": "Idiomas",
     "technicalCourse": "Técnico em Desenvolvimento de Sistemas",
     "technicalSchool": "SENAI São Caetano do Sul",
     "technicalStart": "2025-01",
@@ -187,6 +193,10 @@
     "projectsIntro": "I bring that same curiosity to my projects. Before deciding what to build, I try to understand who will use it and what could make their day a little easier.",
     "experienceIntro": "The same drive to solve problems that drew me to technology also led me to projects in education, communication, and volunteering.",
     "skillsTitle": "Tools and technologies",
+    "frontendSkillsTitle": "Front end",
+    "backendSkillsTitle": "Back end",
+    "databaseSkillsTitle": "Databases",
+    "otherSkillsTitle": "Tools",
     "frontendSkills": [
       "HTML",
       "CSS",
@@ -218,6 +228,8 @@
       "PowerPoint"
     ],
     "educationTitle": "Education and languages",
+    "educationCoursesTitle": "Education",
+    "educationLanguagesTitle": "Languages",
     "technicalCourse": "Technical Program in Systems Development",
     "technicalSchool": "SENAI São Caetano do Sul",
     "technicalStart": "2025-01",

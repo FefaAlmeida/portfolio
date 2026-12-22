@@ -11,7 +11,7 @@ const width = 360;
 const height = 360;
 const pivotY = height * 0.55;
 const focalLength = 700;
-const spacing = 1.95;
+const spacing = 1.45;
 const bustBottom = 295;
 const rippleDuration = 760;
 const toneCount = 24;
@@ -28,11 +28,13 @@ function portraitLuminance(data, index) {
 }
 
 function samplePortrait(image, depthMap) {
+  const sampleScale = 1.5;
   const source = document.createElement("canvas");
-  source.width = width;
-  source.height = height;
+  source.width = width * sampleScale;
+  source.height = height * sampleScale;
   const context = source.getContext("2d");
   if (!context) return [];
+  context.scale(sampleScale, sampleScale);
 
   // Trace the bust in the photo before sampling its luminance.
   const cropWidth = (160 / 300) * image.width;
@@ -58,16 +60,18 @@ function samplePortrait(image, depthMap) {
     width,
     sampleHeight,
   );
-  const { data } = context.getImageData(0, 0, width, height);
+  const { data } = context.getImageData(0, 0, source.width, source.height);
   context.restore();
   let depthPixels;
   if (depthMap) {
     const depthHeight = (depthMap.height * width) / depthMap.width;
     context.drawImage(depthMap, 0, 0, width, depthHeight);
-    depthPixels = context.getImageData(0, 0, width, height).data;
+    depthPixels = context.getImageData(0, 0, source.width, source.height).data;
   }
   const groups = tones.map(() => []);
   const detailOffset = 4;
+  const horizontalSampleOffset = detailOffset * sampleScale * 4;
+  const verticalSampleOffset = horizontalSampleOffset * source.width;
   for (
     let row = Math.ceil(detailOffset / spacing);
     row * spacing < bustBottom;
@@ -81,15 +85,18 @@ function samplePortrait(image, depthMap) {
     ) {
       const x = column + (Math.random() - 0.5) * spacing;
       const y = row * spacing + (Math.random() - 0.5) * spacing;
-      const index = (Math.floor(y) * width + Math.floor(x)) * 4;
+      const index =
+        (Math.floor(y * sampleScale) * source.width +
+          Math.floor(x * sampleScale)) *
+        4;
       const coverage = data[index + 3] / 255;
       if (!coverage) continue;
 
       const light = portraitLuminance(data, index);
-      const left = index - detailOffset * 4;
-      const right = index + detailOffset * 4;
-      const top = index - detailOffset * width * 4;
-      const bottom = index + detailOffset * width * 4;
+      const left = index - horizontalSampleOffset;
+      const right = index + horizontalSampleOffset;
+      const top = index - verticalSampleOffset;
+      const bottom = index + verticalSampleOffset;
       // Keep fine features from the photo without sharpening the silhouette mask.
       let detail = 0;
       if (
@@ -137,7 +144,7 @@ function samplePortrait(image, depthMap) {
         x: (x - width / 2) * portraitZoom * scale,
         y: ((y - pivotY) * portraitScaleY + 28) * scale,
         z,
-        radius: (0.34 + brightness * 0.56) * scale,
+        radius: (0.25 + brightness * 0.42) * scale,
         ...samplePortraitScatter(),
       });
     }

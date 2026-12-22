@@ -184,6 +184,12 @@ export function createApp({
     const schema = kind === "paginas" ? siteSchema : schemas[kind];
     for (const locale of LOCALES) { pair[locale] = schema.parse(pair[locale]); validateAssets(pair[locale]); }
     if (kind === "paginas") {
+      const aboutBlockIds = new Set(LOCALES.flatMap(locale =>
+        pair[locale].aboutParagraphs.content?.map(block => block.attrs?.i18nId) || []));
+      for (const locale of LOCALES) {
+        if (pair[locale].aboutImages) pair[locale].aboutImages = Object.fromEntries(
+          Object.entries(pair[locale].aboutImages).filter(([id]) => aboutBlockIds.has(id)));
+      }
       const current = getSite(db);
       saveSite(db, { ...current, revision: current.revision + 1, draftByLocale: pair,
         publishedByLocale: pair, pendingUnits: [], protectedUnits: [] });
@@ -253,7 +259,7 @@ export function createApp({
   app.get("/api/site", (req, res) => res.json(getSite(db).publishedByLocale[req.query.locale === "en-US" ? "en-US" : "pt-BR"]));
   function validateAssets(payload) {
     let videos = 0;
-    const images = [payload.imagemId, payload.imagemSecundariaId, ...portraitAssetFields.map((key) => payload[key])];
+    const images = [payload.imagemId, payload.imagemSecundariaId, ...portraitAssetFields.map((key) => payload[key]), ...Object.values(payload.aboutImages || {})];
     const resumes = resumeAssetFields.map((key) => payload[key]);
     for (const id of assetIds(payload)) {
       const asset = db

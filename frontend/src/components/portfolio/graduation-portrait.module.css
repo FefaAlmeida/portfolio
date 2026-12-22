@@ -15,6 +15,11 @@
   visibility: visible;
 }
 
+.portrait > .standalone {
+  position: static;
+  display: block;
+}
+
 .portrait:has(> canvas[data-ready]) > img {
   opacity: 0;
 }

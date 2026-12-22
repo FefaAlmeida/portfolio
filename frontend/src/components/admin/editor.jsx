@@ -46,6 +46,7 @@ export default function TextEditor({
   label,
   disabled = false,
   pendingIds = [],
+  phrase = false,
 }) {
   const { ui } = useI18n();
   const editor = useEditor({
@@ -73,6 +74,12 @@ export default function TextEditor({
     ],
     content: editorContent(value),
     editorProps: {
+      handleKeyDown: (_view, event) => {
+        if (!phrase || event.key !== "Enter" || event.isComposing) return false;
+        if (editor.isActive("bulletList") || editor.isActive("orderedList"))
+          return false;
+        return editor.commands.setHardBreak();
+      },
       attributes: {
         "aria-label": label,
         role: "textbox",

@@ -8,6 +8,17 @@ const tones = Array.from({ length: toneCount }, (_, index) => {
   const light = index / (toneCount - 1);
   return `rgb(${49 + 206 * light} ${33 + 188 * light} ${48 + 193 * light})`;
 });
+export function createParticleGroups() {
+  return tones.map(() => []);
+}
+
+export function addParticle(groups, point, light, muted = false) {
+  const tone = Math.round(clamp(light) * (toneCount - 1));
+  const group = tone + (muted ? toneCount : 0);
+  groups[group] ??= [];
+  groups[group].push(point);
+}
+
 export const clamp = (value) => Math.max(0, Math.min(1, value));
 
 export function smoothstep(value) {
@@ -41,7 +52,7 @@ export function samplePortrait(
   source.width = sampleSize;
   source.height = sampleSize;
   const context = source.getContext("2d");
-  const groups = tones.map(() => []);
+  const groups = createParticleGroups();
   if (!context) return groups;
 
   context.drawImage(image, 0, 0, sampleSize, sampleSize);
@@ -95,41 +106,45 @@ export function paintPortrait(
   context,
   groups,
   wave,
-  { angle = 0, view, scatter = 0 } = {},
+  { angle = 0, view, scatter = 0, height = portraitSize } = {},
 ) {
   const cosineOffset = Math.cos(angle) - 1;
   const sine = Math.sin(angle);
   const highlights = wave ? new Path2D() : null;
-  const center = portraitSize / 2;
+  const centerX = portraitSize / 2;
+  const centerY = height / 2;
   const focalLength = 640;
   const yawSin = Math.sin(view?.yaw ?? 0);
   const yawCos = Math.cos(view?.yaw ?? 0);
   const pitchSin = Math.sin(view?.pitch ?? 0);
   const pitchCos = Math.cos(view?.pitch ?? 0);
 
-  context.clearRect(0, 0, portraitSize, portraitSize);
+  context.clearRect(0, 0, portraitSize, height);
   groups.forEach((points, index) => {
-    context.fillStyle = tones[index];
+    const muted = index >= toneCount;
+    context.globalAlpha = muted ? 0.46 : 1;
+    context.fillStyle = tones[index % toneCount];
     context.beginPath();
     for (const point of points) {
-      const offsetX = point.x - neckX;
-      const offsetY = point.y - neckY;
-      const shiftX = offsetX * cosineOffset - offsetY * sine;
-      const shiftY = offsetX * sine + offsetY * cosineOffset;
-      let x = point.x + shiftX * point.head;
-      let y = point.y + shiftY * point.head;
+      let { x, y } = point;
+      if (angle && point.head) {
+        const offsetX = x - neckX;
+        const offsetY = y - neckY;
+        x += (offsetX * cosineOffset - offsetY * sine) * point.head;
+        y += (offsetX * sine + offsetY * cosineOffset) * point.head;
+      }
       let scale = 1;
       if (view) {
-        const localX = x - center;
-        const localY = y - center;
+        const localX = x - centerX;
+        const localY = y - centerY;
         const turnedX = localX * yawCos + point.depth * yawSin;
         const turnedDepth = point.depth * yawCos - localX * yawSin;
         const tiltedY = localY * pitchCos - turnedDepth * pitchSin;
         const tiltedDepth = localY * pitchSin + turnedDepth * pitchCos;
         // Normalize against the source view to preserve the portrait at rest.
         scale = (focalLength - point.depth) / (focalLength - tiltedDepth);
-        x = center + turnedX * scale;
-        y = center + tiltedY * scale;
+        x = centerX + turnedX * scale;
+        y = centerY + tiltedY * scale;
       }
       x += point.scatterX * scatter;
       y += point.scatterY * scatter;
@@ -145,12 +160,13 @@ export function paintPortrait(
         y += dy * displacement;
       }
       const radius = point.radius * scale * (1 + glow * 0.65);
-      const path = glow > 0.18 ? highlights : context;
+      const path = glow > 0.18 && !muted ? highlights : context;
       path.moveTo(x + radius, y);
       path.arc(x, y, radius, 0, Math.PI * 2);
     }
     context.fill();
   });
+  context.globalAlpha = 1;
   if (highlights) {
     context.fillStyle = "#ffe3f4";
     context.fill(highlights);

@@ -17,14 +17,19 @@ const signatureLabelClass =
   "font-[family-name:var(--font-signature)] text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.2] font-normal text-white";
 
 export function Skills({ locale, content = defaults[locale] }) {
-  const ui = (text) => formatMessage(locale, text);
   const heading = content.skillsTitle;
   const groups = [
-    { title: ui("Front-end"), skills: content.frontendSkills },
-    { title: ui("Back-end"), skills: content.backendSkills },
-    { title: ui("Banco de dados"), skills: content.databaseSkills },
-    { title: ui("Ferramentas"), skills: content.otherSkills },
-  ].filter(({ skills }) => skills.length > 0);
+    "frontendSkills",
+    "backendSkills",
+    "databaseSkills",
+    "otherSkills",
+  ]
+    .map((key) => ({
+      key,
+      title: content[`${key}Title`],
+      skills: content[key],
+    }))
+    .filter(({ skills }) => skills.length > 0);
   return (
     <Section
       id="competencias"
@@ -50,9 +55,9 @@ export function Skills({ locale, content = defaults[locale] }) {
             className="divide-y divide-border/70 max-sm:block"
             role="rowgroup"
           >
-            {groups.map(({ title, skills }, index) => (
+            {groups.map(({ key, title, skills }, index) => (
               <tr
-                key={title}
+                key={key}
                 className="max-sm:block"
                 role="row"
                 style={{ "--row-index": index }}
@@ -110,7 +115,6 @@ function EducationText({ text, offset = 0 }) {
 }
 
 export function Education({ locale, content = defaults[locale] }) {
-  const ui = (text) => formatMessage(locale, text);
   const technicalStart = formatMonth(locale, content.technicalStart);
   const technicalEnd = formatMonth(locale, content.technicalEnd);
   const endOffset = Array.from(technicalStart).length + 2;
@@ -147,7 +151,7 @@ export function Education({ locale, content = defaults[locale] }) {
               data-education-reveal
               className={`mb-5 ${signatureLabelClass} ${educationStyles.item}`}
             >
-              <EducationText text={ui("Formação")} />
+              <EducationText text={content.educationCoursesTitle} />
             </h3>
             <div className="grid gap-5 rounded-sm border bg-card p-4 md:rounded-none md:border-0 md:bg-transparent md:p-0">
               <article
@@ -216,7 +220,7 @@ export function Education({ locale, content = defaults[locale] }) {
             <h3
               className={`mb-5 ${signatureLabelClass} ${educationStyles.item}`}
             >
-              <EducationText text={ui("Idiomas")} />
+              <EducationText text={content.educationLanguagesTitle} />
             </h3>
             <ul className={`flex flex-wrap gap-2 ${educationStyles.badges}`}>
               {content.languages.map((language, index) => (

@@ -13,7 +13,11 @@ import { cn } from "@/lib/utils";
 const iconClass =
   "site-icon-button size-11 min-[1001px]:size-[38px] cursor-pointer rounded-full border-transparent bg-transparent p-0 text-muted-foreground shadow-none hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary";
 
-export default function Header({ locale = "pt-BR", name = "Fernanda" }) {
+export default function Header({
+  locale = "pt-BR",
+  name = "Fernanda",
+  showAwards,
+}) {
   const { ui, navigateLocale } = useI18n();
   const [activeSection, setActiveSection] = useState("inicio");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -196,33 +200,35 @@ export default function Header({ locale = "pt-BR", name = "Fernanda" }) {
   }, []);
 
   const navLinks = (mobile = false) =>
-    links.map(({ id, label }) => (
-      <a
-        key={id}
-        href={`#${id}`}
-        aria-current={activeSection === id ? "location" : undefined}
-        onClick={(event) => {
-          if (
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey ||
-            event.button !== 0
-          )
-            return;
-          event.preventDefault();
-          scrollToSection(id);
-        }}
-        className={cn(
-          "nav-link inline-flex min-h-[38px] items-center justify-center rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary motion-reduce:transition-none",
-          activeSection === id && "nav-link-active",
-          mobile &&
-            "nav-link-mobile min-h-11 w-full justify-center px-4 py-2 text-center font-serif text-[clamp(1.6rem,5.5vw,3.5rem)] leading-tight font-normal tracking-tight [@media(max-height:500px)]:text-[1.6rem]",
-        )}
-      >
-        {ui(label)}
-      </a>
-    ));
+    links
+      .filter(({ id }) => id !== "premios" || showAwards)
+      .map(({ id, label }) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          aria-current={activeSection === id ? "location" : undefined}
+          onClick={(event) => {
+            if (
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              event.button !== 0
+            )
+              return;
+            event.preventDefault();
+            scrollToSection(id);
+          }}
+          className={cn(
+            "nav-link inline-flex min-h-[38px] items-center justify-center rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary motion-reduce:transition-none",
+            activeSection === id && "nav-link-active",
+            mobile &&
+              "nav-link-mobile min-h-11 w-full justify-center px-4 py-2 text-center font-serif text-[clamp(1.6rem,5.5vw,3.5rem)] leading-tight font-normal tracking-tight [@media(max-height:500px)]:text-[1.6rem]",
+          )}
+        >
+          {ui(label)}
+        </a>
+      ));
 
   const languageControl = (
     <Button asChild variant="ghost" className={iconClass}>

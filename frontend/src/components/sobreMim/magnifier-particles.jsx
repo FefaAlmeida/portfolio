@@ -1,5 +1,6 @@
 // @refresh reset
 import { useEffect, useRef } from "react";
+import { storyImages } from "./story-images";
 
 const width = 648;
 const height = 432;
@@ -7,10 +8,20 @@ const spacing = 3.5;
 const tones = 16;
 const focalLength = 1150;
 const rippleDuration = 760;
-const magnifierSource = "/lupa-na-mao.webp";
+const [magnifierSource] = storyImages;
 
-function sampleMagnifier(context, image, emphasizeRim) {
-  context.drawImage(image, 0, 0, width, height);
+function sampleMagnifier(context, image, emphasizeRim, contain) {
+  const scale = Math.min(width / image.width, height / image.height);
+  const imageWidth = contain ? image.width * scale : width;
+  const imageHeight = contain ? image.height * scale : height;
+  context.clearRect(0, 0, width, height);
+  context.drawImage(
+    image,
+    (width - imageWidth) / 2,
+    (height - imageHeight) / 2,
+    imageWidth,
+    imageHeight,
+  );
   const { data } = context.getImageData(0, 0, width, height);
   context.clearRect(0, 0, width, height);
   const dots = Array.from({ length: tones }, () => []);
@@ -110,8 +121,8 @@ function drawMagnifier(context, dots, yaw, pitch, waves, formationProgress) {
 
 export default function MagnifierParticles({
   className,
-  english,
-  imageSrc = magnifierSource,
+  imageSrc,
+  customImage,
   label,
   formationActive,
   formationDuration,
@@ -231,7 +242,12 @@ export default function MagnifierParticles({
     }
 
     image.onload = () => {
-      dots = sampleMagnifier(context, image, imageSrc === magnifierSource);
+      dots = sampleMagnifier(
+        context,
+        image,
+        imageSrc === magnifierSource,
+        customImage,
+      );
       sampledImage.current = { src: imageSrc, dots };
       changeMotionPreference();
     };
@@ -270,19 +286,14 @@ export default function MagnifierParticles({
       button.removeEventListener("pointercancel", reset);
       motion.removeEventListener("change", changeMotionPreference);
     };
-  }, [formationActive, formationDuration, imageSrc]);
+  }, [formationActive, formationDuration, imageSrc, customImage]);
 
   return (
     <button
       ref={buttonRef}
       type="button"
       className={className}
-      aria-label={
-        label ??
-        (english
-          ? "Animate the particle magnifying glass"
-          : "Animar a lupa em partículas")
-      }
+      aria-label={label}
       disabled
     >
       <canvas ref={canvasRef} width={width} height={height} inert />

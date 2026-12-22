@@ -19,6 +19,21 @@ test("the portfolio stays black in both languages with a previously saved light 
       "background-color",
       "rgb(0, 0, 0)",
     );
+    const english = path === "/en";
+    const awards = page.getByRole("region", {
+      name: english ? "Recognition" : "Reconhecimentos",
+      exact: true,
+    });
+    await expect(awards).toHaveCSS("background-color", "rgb(0, 0, 0)");
+    const response = await page.request.get(
+      `/api/premios?locale=${english ? "en-US" : "pt-BR"}`,
+    );
+    expect(response.ok()).toBe(true);
+    const published = await response.json();
+    expect(published.length).toBeGreaterThan(0);
+    await expect(awards.getByRole("heading", { level: 3 })).toHaveText(
+      published.map(({ titulo }) => titulo),
+    );
     await expect(
       page.getByRole("button", {
         name: /Ativar modo (claro|escuro)|Switch to (light|dark) mode/i,
@@ -49,7 +64,7 @@ test("editorial landing retains published copy and responsive layout", async ({
       .getByRole("link", { name: "Conheça meus projetos" }),
   ).toHaveAttribute("href", "#projetos");
   const sections = page.locator("main section[id]");
-  await expect(sections).toHaveCount(7);
+  await expect(sections).toHaveCount(8);
   expect(
     await sections.evaluateAll((sections) => sections.map(({ id }) => id)),
   ).toEqual([
@@ -57,6 +72,7 @@ test("editorial landing retains published copy and responsive layout", async ({
     "sobre",
     "projetos",
     "experiencias",
+    "premios",
     "competencias",
     "educacao",
     "contato",
@@ -76,6 +92,9 @@ test("editorial landing retains published copy and responsive layout", async ({
   if (info.project.name === "desktop") {
     await page.locator('.site-nav-desktop a[href="#sobre"]').click();
     await expect(page).toHaveURL(/#sobre$/);
+    await page.locator('.site-nav-desktop a[href="#premios"]').click();
+    await expect(page).toHaveURL(/#premios$/);
+    await expect(page.locator("#awards-title")).toBeInViewport();
   }
   await expect(page.locator("#educacao")).toContainText(
     "SENAI São Caetano do Sul",
@@ -83,7 +102,7 @@ test("editorial landing retains published copy and responsive layout", async ({
   await expect(page.locator("#educacao")).toContainText(
     "Ensino médio concluído",
   );
-  await expect(page.locator("#sobre img, #premios")).toHaveCount(0);
+  await expect(page.locator("#sobre img")).toHaveCount(0);
   await expect(page.locator("#competencias h2")).toHaveText(
     "Ferramentas e tecnologias",
   );
@@ -98,6 +117,14 @@ test("editorial landing retains published copy and responsive layout", async ({
     await expect(page.locator("#mobile-navigation")).toHaveCount(0);
     await expect(page.locator("#sobre")).toBeFocused();
     await expect(page.locator("#sobre")).toBeInViewport();
+    await page.getByRole("button", { name: "Abrir menu", exact: true }).click();
+    await page
+      .locator("#mobile-navigation")
+      .getByRole("link", { name: "Prêmios", exact: true })
+      .click();
+    await expect(page).toHaveURL(/#premios$/);
+    await expect(page.locator("#premios")).toBeFocused();
+    await expect(page.locator("#awards-title")).toBeInViewport();
   }
   for (const width of info.project.name === "mobile"
     ? [320, 390]
@@ -117,20 +144,21 @@ test("touch navigation remains usable on small phones in both orientations", asy
 }, info) => {
   test.skip(info.project.name !== "mobile", "Requires a touch viewport");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize({ width: 320, height: 568 });
   for (const path of ["/", "/en"]) {
     await page.goto(path);
-    for (const action of await page.locator(".hero-actions a").all()) {
-      await expect(action).toBeInViewport({ ratio: 1 });
+    for (const viewport of [
+      { width: 320, height: 568 },
+      { width: 568, height: 320 },
+      { width: 740, height: 360 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const action of await page.locator(".hero-actions a").all()) {
+        await expect(action).toBeInViewport({ ratio: 1 });
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(viewport.width);
     }
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(320);
-  }
-
-  await page.setViewportSize({ width: 740, height: 360 });
-  for (const action of await page.locator(".hero-actions a").all()) {
-    await expect(action).toBeInViewport({ ratio: 1 });
   }
   const menu = page.locator(".site-menu-button");
   await menu.tap();

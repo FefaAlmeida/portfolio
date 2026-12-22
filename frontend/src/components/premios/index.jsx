@@ -6,6 +6,10 @@ import {
   Section,
   SectionHeading,
 } from "@/components/portfolio/section";
+import {
+  SectionRevealIntro,
+  useSectionReveal,
+} from "@/components/portfolio/section-reveal";
 import RichText from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +20,10 @@ import {
 } from "@/components/ui/card";
 import { t } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
+import ParticleTrophy from "./particle-trophy";
+
+const credentialClass =
+  "h-auto min-h-11 max-w-full gap-2 rounded-full border-primary/40 bg-transparent px-4 py-2 text-primary hover:border-primary hover:bg-primary/10 hover:text-primary dark:border-primary/40 dark:bg-transparent dark:hover:bg-primary/10";
 
 function awardLogo(item) {
   if (item.imagemUrl) return item.imagemUrl;
@@ -36,30 +44,40 @@ function awardLogo(item) {
 export default function Premios({ premiosData = [], locale = "pt-BR" }) {
   const { ui } = useI18n();
   const m = t(locale);
+  const title = ui("Reconhecimentos");
+  const intro = ui(
+    "Esses prêmios refletem minha dedicação aos estudos e me ensinaram que vale a pena se esforçar.",
+  );
+  const sectionRef = useSectionReveal(premiosData, title, intro);
+
   if (!premiosData.length) return null;
   return (
     <Section
+      ref={sectionRef}
       id="premios"
-      className="bg-recognition pt-[52px] pb-14 md:pt-19 md:pb-[86px]"
+      className="py-12 md:py-20"
       aria-labelledby="awards-title"
+      bubbles={false}
     >
       <Container>
-        <SectionHeading
-          id="awards-title"
-          className="mb-[25px] md:mb-[34px] max-md:[&_h2]:text-[clamp(2.75rem,12vw,3.5rem)] max-md:[&_h2]:leading-[1.15] max-md:[&_h2]:hyphens-auto [&_p]:mt-3.5 max-md:[&_p]:font-serif max-md:[&_p]:text-xl max-md:[&_p]:leading-snug max-md:[&_p]:font-light"
-          title={ui("Reconhecimentos")}
-          description={ui(
-            "Conquistas em leitura, escrita e formação acadêmica.",
-          )}
-        />
-        <ul className="grid grid-cols-1 gap-5 pt-1.5 pb-[18px] lg:grid-cols-3">
+        <div className="awards-header mb-9 grid items-center gap-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-6">
+          <SectionHeading
+            id="awards-title"
+            title={title}
+            description={<SectionRevealIntro text={intro} />}
+            animated
+            className="section-reveal-heading mb-0 lg:translate-y-1"
+          />
+          <ParticleTrophy locale={locale} />
+        </div>
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {premiosData.map((item) => {
             const logo = awardLogo(item);
             return (
-              <li key={item.id} className="min-w-0">
-                <Card className="h-full min-h-[275px] gap-0 rounded-md border border-recognition-border bg-recognition-card p-6 ring-0 has-data-[slot=card-footer]:pb-6 md:min-h-[285px] md:px-[25px] md:pt-[26px] transition-colors hover:border-primary motion-reduce:transition-none">
-                  <CardHeader className="mb-[25px] flex items-start justify-between gap-4 p-0">
-                    <div className="flex h-18 w-35 items-center">
+              <li key={item.id} className="section-reveal-card min-w-0">
+                <Card className="h-full gap-5 rounded-md border border-border bg-card p-5 text-foreground ring-0 transition-colors focus-within:border-primary/60 hover:border-primary/60 has-data-[slot=card-footer]:pb-5 motion-reduce:transition-none">
+                  <CardHeader className="flex items-start justify-between gap-4 p-0">
+                    <div className="flex h-14 w-28 min-w-0 items-center">
                       {logo ? (
                         // biome-ignore lint/performance/noImgElement: private draft images need the session request.
                         <img
@@ -69,14 +87,14 @@ export default function Premios({ premiosData = [], locale = "pt-BR" }) {
                               ? "SESI"
                               : item.instituicao || item.titulo
                           }
-                          width={140}
-                          height={72}
+                          width={112}
+                          height={56}
                           loading="lazy"
-                          className="size-full object-contain object-left dark:rounded dark:bg-[#fcfaf6] dark:p-2"
+                          className="size-full rounded-sm bg-[#fcfaf6] object-contain p-2"
                         />
                       ) : (
                         <Award
-                          className="size-10 text-primary"
+                          className="size-8 text-primary"
                           aria-hidden="true"
                         />
                       )}
@@ -84,28 +102,27 @@ export default function Premios({ premiosData = [], locale = "pt-BR" }) {
                     {item.ano && (
                       <time
                         dateTime={String(item.ano)}
-                        className="pt-2 text-[11px] font-medium tracking-wider text-muted-foreground tabular-nums"
+                        className="pt-1 text-xs tracking-wider text-primary tabular-nums"
                       >
                         {item.ano}
                       </time>
                     )}
                   </CardHeader>
                   <CardContent className="p-0">
-                    <h3 className="font-serif text-[26px] leading-tight tracking-[-.04em]">
+                    <h3 className="font-serif text-2xl leading-tight tracking-tight text-pretty">
                       {item.titulo}
                     </h3>
                     <RichText
                       value={item.descricao}
-                      className="mt-3.5 text-xs leading-[1.85] text-muted-foreground"
+                      className="mt-3 text-sm leading-relaxed text-muted-foreground"
                     />
                   </CardContent>
-                  <CardFooter className="mt-auto justify-end rounded-none border-0 bg-transparent p-0 pt-[26px]">
+                  <CardFooter className="mt-auto rounded-none border-0 bg-transparent p-0">
                     {item.credencialUrl ? (
                       <Button
                         asChild
-                        variant="brand"
-                        size="sm"
-                        className="landing-action credential-action h-[30px] min-h-[29px] gap-1.5 rounded px-2 text-[10px] [&_svg]:size-2.5"
+                        variant="outline"
+                        className={credentialClass}
                       >
                         <a
                           href={item.credencialUrl}
@@ -125,9 +142,8 @@ export default function Premios({ premiosData = [], locale = "pt-BR" }) {
                       </Button>
                     ) : (
                       <Button
-                        variant="brand"
-                        size="sm"
-                        className="landing-action credential-action h-[30px] min-h-[29px] gap-1.5 rounded px-2 text-[10px] [&_svg]:size-2.5"
+                        variant="outline"
+                        className={credentialClass}
                         disabled
                         title={ui("Credencial ainda não disponível")}
                       >

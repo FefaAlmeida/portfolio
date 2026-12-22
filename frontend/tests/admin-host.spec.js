@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openAdminNavigation } from "./admin-navigation";
 
 test("admin has its own root, login origin, language and link to the public landing", async ({
   page,
@@ -16,6 +17,7 @@ test("admin has its own root, login origin, language and link to the public land
   await expect(
     page.getByRole("heading", { name: "Projetos", exact: true }),
   ).toBeVisible();
+  await openAdminNavigation(page);
   await expect(
     page.getByRole("link", { name: "Ver site", exact: true }),
   ).toHaveAttribute("href", "http://localhost:3100/#projetos");

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickAdminNavigation, openAdminNavigation } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
 async function login(page) {
@@ -22,6 +23,7 @@ test("English public route and admin interface keep their language after reload"
     page.getByRole("region", { name: "About me", exact: true }),
   ).toBeVisible();
   await login(page);
+  await openAdminNavigation(page);
   await page.getByLabel("Idioma da interface").selectOption("en-US");
   await expect(
     page.getByRole("heading", { name: "Projects", exact: true }),
@@ -35,7 +37,7 @@ test("English public route and admin interface keep their language after reload"
     name: "Translations and budget",
     exact: true,
   });
-  await settings.click();
+  await clickAdminNavigation(page, settings);
   await expect(
     page.getByRole("heading", { name: "Translation settings" }),
   ).toBeVisible();
@@ -46,7 +48,7 @@ test("English public route and admin interface keep their language after reload"
     page.getByText("Glossary saved.", { exact: true }),
   ).toBeVisible();
   await page.reload();
-  await settings.click();
+  await clickAdminNavigation(page, settings);
   await expect(glossary).toHaveValue("Keep MatMov unchanged.");
 });
 
@@ -54,7 +56,10 @@ test("reopening an item created in English loads the Portuguese draft", async ({
   page,
 }, info) => {
   await login(page);
-  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
   await page.getByRole("button", { name: "Nova experiência" }).click();
   await page.getByRole("button", { name: "English", exact: true }).click();
   const title = page.getByRole("textbox", { name: "Título", exact: true });
@@ -69,7 +74,10 @@ test("reopening an item created in English loads the Portuguese draft", async ({
   await save.click();
   await completeReview(page);
   await page.reload();
-  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
   await page
     .getByRole("button", { name: `Editar ${portuguese}`, exact: true })
     .click();
@@ -88,7 +96,10 @@ test("manual English changes are preserved and stale translations keep the previ
   page,
 }, info) => {
   await login(page);
-  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
   await page
     .getByRole("button", { name: "Nova experiência", exact: true })
     .click();

@@ -39,12 +39,12 @@ export default function LocalizationSettings({ request, mutation }) {
       </button>
       <dialog
         ref={dialog}
-        className="i18n-settings m-auto max-h-[calc(100dvh-2rem)] w-[min(900px,calc(100vw-2rem))] overflow-y-auto rounded-2xl border bg-background p-6 text-foreground backdrop:bg-black/60"
+        className="i18n-settings m-auto max-h-[calc(100dvh-2rem)] w-[min(900px,calc(100%-2rem))] overflow-y-auto overscroll-contain rounded-2xl border bg-background p-4 text-foreground sm:p-6 backdrop:bg-black/60"
         onCancel={(event) => {
           if (busy) event.preventDefault();
         }}
       >
-        <header className="flex justify-between gap-4">
+        <header className="flex flex-wrap items-start justify-between gap-3">
           <h2>{ui("Configurações de tradução")}</h2>
           <button
             type="button"

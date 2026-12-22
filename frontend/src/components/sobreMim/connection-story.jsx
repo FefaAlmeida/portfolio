@@ -6,14 +6,28 @@ import TypewrittenText, {
   typewritingLetterInterval,
 } from "@/components/portfolio/typewritten-text";
 import RichText from "@/components/rich-text";
+import { cn } from "@/lib/utils";
 import styles from "./connection-story.module.css";
 import MagnifierParticles from "./magnifier-particles";
+import { storyImages, storyScene } from "./story-images";
 
 const emphasis = [
   /(mundo|porquês|questionar|world|whys|question)/i,
   /(conecta|conectam|consequências|connect|connections|consequences)/i,
   /(conexões|soluções|connections|solutions)/i,
 ];
+const animationLabels = {
+  "pt-BR": [
+    "Animar a lupa em partículas",
+    "Animar o cérebro em partículas",
+    "Animar a engrenagem em partículas",
+  ],
+  "en-US": [
+    "Animate the particle magnifying glass",
+    "Animate the particle brain",
+    "Animate the particle gear",
+  ],
+};
 
 const wheelGesturePause = 180;
 const swipeThreshold = 36;
@@ -22,7 +36,7 @@ function blockText(block) {
   return block.text ?? block.content?.map(blockText).join("") ?? "";
 }
 
-export default function ConnectionStory({ english, blocks }) {
+export default function ConnectionStory({ english, blocks, images = {} }) {
   const [active, setActive] = useState(0);
   const [visible, setVisible] = useState(false);
   const activeRef = useRef(0);
@@ -138,7 +152,9 @@ export default function ConnectionStory({ english, blocks }) {
         <div className={styles.track} style={{ "--active-step": active }}>
           {blocks.map((block, index) => {
             const text = blockText(block);
-            const scene = index % emphasis.length;
+            const id = block.attrs?.i18nId;
+            const scene = storyScene(id, index);
+            const image = Object.hasOwn(images, id) ? images[id] : null;
             const plain =
               block.type === "paragraph" &&
               !block.attrs?.textAlign &&
@@ -154,48 +170,27 @@ export default function ConnectionStory({ english, blocks }) {
                 inert={active !== index}
               >
                 <div className={`${styles.scene} ${styles[`scene${scene}`]}`}>
-                  {scene === 0 && (
-                    <MagnifierParticles
-                      className={styles.lens}
-                      english={english}
-                      formationActive={visible && active === index}
-                      formationDuration={
-                        (text.length - 1) * typewritingLetterInterval
-                      }
-                    />
-                  )}
-                  {scene === 1 && (
-                    <MagnifierParticles
-                      className={`${styles.lens} ${styles.brain}`}
-                      english={english}
-                      imageSrc="/cerebro-particulas.webp"
-                      formationActive={visible && active === index}
-                      formationDuration={
-                        (text.length - 1) * typewritingLetterInterval
-                      }
-                      label={
-                        english
-                          ? "Animate the particle brain"
-                          : "Animar o cérebro em partículas"
-                      }
-                    />
-                  )}
-                  {scene === 2 && (
-                    <MagnifierParticles
-                      className={`${styles.lens} ${styles.gear}`}
-                      english={english}
-                      imageSrc="/engrenagem-particulas.webp"
-                      formationActive={visible && active === index}
-                      formationDuration={
-                        (text.length - 1) * typewritingLetterInterval
-                      }
-                      label={
-                        english
-                          ? "Animate the particle gear"
-                          : "Animar a engrenagem em partículas"
-                      }
-                    />
-                  )}
+                  <MagnifierParticles
+                    className={cn(
+                      styles.lens,
+                      !image && [null, styles.brain, styles.gear][scene],
+                    )}
+                    imageSrc={
+                      image ? `/api/media/${image}` : storyImages[scene]
+                    }
+                    customImage={Boolean(image)}
+                    formationActive={visible && active === index}
+                    formationDuration={
+                      Math.max(1, text.length - 1) * typewritingLetterInterval
+                    }
+                    label={
+                      image
+                        ? english
+                          ? "Animate the image particles"
+                          : "Animar as partículas da imagem"
+                        : animationLabels[english ? "en-US" : "pt-BR"][scene]
+                    }
+                  />
                 </div>
                 {plain ? (
                   <TypewrittenText

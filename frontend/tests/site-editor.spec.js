@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickAdminNavigation, openAdminNavigation } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
 async function resetSite({ request }) {
@@ -17,7 +18,7 @@ test.beforeEach(resetSite);
 // Restore both languages and pending reviews even when the editor test fails.
 test.afterEach(resetSite);
 
-test("uploads a portfolio portrait and a downloadable résumé from the panel", async ({
+test("publishes images for the intro, About cards and education, and a downloadable résumé", async ({
   page,
   request,
 }) => {
@@ -29,7 +30,10 @@ test("uploads a portfolio portrait and a downloadable résumé from the panel", 
   const tabs = page.getByRole("navigation", { name: "Seções do portfólio" });
   const save = page.getByRole("button", { name: "Salvar", exact: true });
 
-  await tabs.getByRole("button", { name: "Início", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Início", exact: true }),
+  );
   await page
     .getByLabel("Retrato de apresentação")
     .setInputFiles("public/foto_perfil.jpeg");
@@ -45,7 +49,46 @@ test("uploads a portfolio portrait and a downloadable résumé from the panel", 
   await save.click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
 
-  await tabs.getByRole("button", { name: "Formação e idiomas" }).click();
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Sobre mim", exact: true }),
+  );
+  const thirdCard = page.getByRole("article", { name: "Card 3", exact: true });
+  await expect(
+    thirdCard.getByRole("textbox", { name: "Frase do card 3" }),
+  ).toContainText("É desse processo");
+  const thirdImage = thirdCard.getByLabel("Imagem do card 3", { exact: true });
+  const originalViewport = page.viewportSize();
+  for (const width of [568, 851, 1440]) {
+    await page.setViewportSize({ width, height: 768 });
+    const uploadLayout = await thirdCard.evaluate((card) => {
+      const [text, image] = card.querySelector(".field-grid").children;
+      return {
+        stacked: image.offsetTop > text.offsetTop,
+        uploadWidth: image.querySelector('input[type="file"]').clientWidth,
+      };
+    });
+    expect(uploadLayout.stacked).toBe(width !== 1440);
+    expect(uploadLayout.uploadWidth).toBeGreaterThanOrEqual(140);
+  }
+  await page.setViewportSize(originalViewport);
+  await thirdImage.setInputFiles("public/foto_perfil.jpeg");
+  const thirdPreview = thirdCard.locator(".file-preview img");
+  await expect(thirdPreview).toHaveAttribute("src", /^\/api\/media\//);
+  const cardImage = await thirdPreview.getAttribute("src");
+  expect((await request.get(cardImage)).status()).toBe(404);
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(thirdPreview).toHaveAttribute("src", cardImage);
+  await expect(
+    thirdCard.getByRole("textbox", { name: "Frase do card 3" }),
+  ).toContainText("This process");
+
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Formação e idiomas" }),
+  );
   await page
     .getByLabel("Foto da formação")
     .setInputFiles("public/foto_perfil.jpeg");
@@ -56,7 +99,10 @@ test("uploads a portfolio portrait and a downloadable résumé from the panel", 
   await save.click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
 
-  await tabs.getByRole("button", { name: "Contato", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Contato", exact: true }),
+  );
   await page
     .getByLabel("PDF do currículo em português")
     .setInputFiles("public/fernanda-gabriela-curriculo.pdf");
@@ -76,6 +122,22 @@ test("uploads a portfolio portrait and a downloadable résumé from the panel", 
     "src",
     /^\/api\/media\//,
   );
+  const about = page.locator("#sobre");
+  await about
+    .getByRole("button", { name: "Avançar para a próxima etapa" })
+    .click();
+  const loaded = page.waitForResponse((response) =>
+    response.url().endsWith(cardImage),
+  );
+  await about
+    .getByRole("button", { name: "Avançar para a próxima etapa" })
+    .click();
+  expect((await loaded).ok()).toBe(true);
+  await expect(
+    about
+      .getByRole("button", { name: "Animar as partículas da imagem" })
+      .locator("canvas"),
+  ).toHaveAttribute("data-formation-started", "");
   const resume = page.locator("#inicio a[download]");
   await expect(resume).toHaveAttribute("href", /^\/api\/media\//);
   await expect(page.locator("#contato a[download]")).toHaveAttribute(
@@ -96,19 +158,26 @@ test("site sections share navigation, publish rich text, and protect unsaved edi
   await page.getByLabel("E-mail", { exact: true }).fill("editor@example.com");
   await page.getByLabel("Senha", { exact: true }).fill("browser-test-password");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await openAdminNavigation(page);
   const tabs = page.locator(".admin-tabs");
   await expect(tabs.getByRole("button")).toHaveText([
     "Início",
-    "Sobre",
+    "Sobre mim",
     "Projetos",
     "Experiência",
     "Competências",
     "Formação e idiomas",
     "Contato",
   ]);
-  await tabs.getByRole("button", { name: "Início", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Início", exact: true }),
+  );
   await page.getByRole("textbox", { name: "Nome", exact: true }).fill(name);
-  await tabs.getByRole("button", { name: "Sobre", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Sobre mim", exact: true }),
+  );
   await expect(
     page.getByRole("alertdialog", { name: "Descartar as alterações?" }),
   ).toBeVisible();
@@ -118,9 +187,23 @@ test("site sections share navigation, publish rich text, and protect unsaved edi
   ).toHaveValue(name);
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
-  await tabs.getByRole("button", { name: "Sobre", exact: true }).click();
-  const editor = page.getByRole("textbox", {
-    name: "Texto sobre mim",
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Sobre mim", exact: true }),
+  );
+  await page
+    .getByRole("button", { name: "Adicionar card", exact: true })
+    .click();
+  const newCard = page.getByRole("article", { name: "Card 4", exact: true });
+  await expect(
+    newCard.getByRole("textbox", { name: "Frase do card 4" }),
+  ).toBeVisible();
+  await expect(newCard.getByLabel("Imagem do card 4")).toBeVisible();
+  await newCard.getByRole("button", { name: "Remover card 4" }).click();
+  await expect(newCard).toHaveCount(0);
+  const firstCard = page.getByRole("article", { name: "Card 1", exact: true });
+  const editor = firstCard.getByRole("textbox", {
+    name: "Frase do card 1",
     exact: true,
   });
   await editor.press("ControlOrMeta+a");
@@ -131,9 +214,9 @@ test("site sections share navigation, publish rich text, and protect unsaved edi
   ).toBeEnabled();
   await expect(editor).toHaveText(story);
   await editor.press("ControlOrMeta+a");
-  const bold = page.getByRole("button", { name: "Negrito", exact: true });
+  const bold = firstCard.getByRole("button", { name: "Negrito", exact: true });
   if ((await bold.getAttribute("aria-pressed")) !== "true") await bold.click();
-  await page
+  await firstCard
     .getByRole("button", { name: "Alinhamento do texto", exact: true })
     .click();
   await page
@@ -152,10 +235,29 @@ test("site sections share navigation, publish rich text, and protect unsaved edi
     .getByRole("button", { name: "Fechar prévia", exact: true })
     .click();
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  const review = page.getByRole("dialog", { name: "Revisar traduções" });
+  const originalViewport = page.viewportSize();
+  await expect(review).toBeVisible();
+  for (const width of [320, 768]) {
+    await page.setViewportSize({ width, height: 568 });
+    await expect
+      .poll(() =>
+        review.evaluate((dialog) => {
+          const bounds = dialog.getBoundingClientRect();
+          return (
+            bounds.left >= 15 &&
+            innerWidth - bounds.right >= 15 &&
+            dialog.scrollWidth === dialog.clientWidth
+          );
+        }),
+      )
+      .toBe(true);
+  }
+  await page.setViewportSize(originalViewport);
   await completeReview(page);
   // An alignment-only edit must enable Save and survive another publication.
   await editor.locator("p").filter({ hasText: story }).click();
-  await page
+  await firstCard
     .getByRole("button", { name: "Alinhamento do texto", exact: true })
     .click();
   await page
@@ -167,7 +269,10 @@ test("site sections share navigation, publish rich text, and protect unsaved edi
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
   await page.reload();
-  await tabs.getByRole("button", { name: "Sobre", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Sobre mim", exact: true }),
+  );
   await expect(editor.locator("p").filter({ hasText: story })).toHaveCSS(
     "text-align",
     "center",
@@ -199,6 +304,9 @@ test("current site sections preview and publish through the admin", async ({
   await page
     .getByRole("textbox", { name: "Título da seção" })
     .fill("Selected projects");
+  await page
+    .getByRole("textbox", { name: "Texto de apresentação" })
+    .fill("I build tools for real people.");
   await preview.click();
   await expect(
     page
@@ -212,7 +320,10 @@ test("current site sections preview and publish through the admin", async ({
   await save.click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
 
-  await tabs.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Experiência", exact: true }),
+  );
   await page.getByRole("button", { name: "Editar apresentação" }).click();
   const experienceIntro = "What I learned while volunteering.";
   await page
@@ -226,7 +337,11 @@ test("current site sections preview and publish through the admin", async ({
   await save.click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
 
-  await tabs.getByRole("button", { name: "Competências", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Competências", exact: true }),
+  );
+  await page.getByLabel("Título do grupo de front-end").fill("Web development");
   await page
     .getByRole("textbox", { name: "Front-end", exact: true })
     .fill("TypeScript");
@@ -236,14 +351,20 @@ test("current site sections preview and publish through the admin", async ({
   await save.click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
 
-  await tabs
-    .getByRole("button", { name: "Formação e idiomas", exact: true })
-    .click();
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Formação e idiomas", exact: true }),
+  );
   await page.getByLabel("Fim do curso técnico").fill("2027-03");
+  await page.getByLabel("Subtítulo de formação").fill("Studies");
+  await page.getByLabel("Subtítulo de idiomas").fill("Languages I speak");
   await save.click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
 
-  await tabs.getByRole("button", { name: "Contato", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Contato", exact: true }),
+  );
   await page
     .getByLabel("E-mail", { exact: true })
     .fill("portfolio@example.com");
@@ -266,6 +387,12 @@ test("current site sections preview and publish through the admin", async ({
     "Selected projects",
   );
   await expect(page.locator("#competencias")).toContainText("TypeScript");
+  await expect(page.locator("#competencias")).toContainText("Web development");
+  await expect(page.locator("#projetos")).toContainText(
+    "I build tools for real people.",
+  );
+  await expect(page.locator("#educacao")).toContainText("Studies");
+  await expect(page.locator("#educacao")).toContainText("Languages I speak");
   await expect(
     page.locator('#educacao time[datetime="2027-03"]'),
   ).toBeVisible();
@@ -279,5 +406,7 @@ test("current site sections preview and publish through the admin", async ({
   await expect(page.locator("#projetos h2")).toHaveAccessibleName(
     "Projetos de tecnologia",
   );
-  await expect(page.locator("#competencias")).toContainText("TypeScript");
+  await expect(page.locator("#competencias")).not.toContainText("TypeScript");
+  await expect(page.locator("#competencias")).toContainText("Front-end");
+  await expect(page.locator("#educacao")).toContainText("Formação");
 });

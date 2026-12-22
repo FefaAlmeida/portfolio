@@ -98,7 +98,17 @@ const labels = {
   projectsIntro: "Apresentação dos projetos",
   experienceIntro: "Apresentação da experiência",
   skillsTitle: "Título da seção",
+  frontendSkillsTitle: "Título do grupo de front-end",
+  backendSkillsTitle: "Título do grupo de back-end",
+  databaseSkillsTitle: "Título do grupo de bancos de dados",
+  otherSkillsTitle: "Título do grupo de ferramentas",
+  frontendSkills: "Front-end",
+  backendSkills: "Back-end",
+  databaseSkills: "Banco de dados",
+  otherSkills: "Ferramentas",
   educationTitle: "Título da seção",
+  educationCoursesTitle: "Subtítulo de formação",
+  educationLanguagesTitle: "Subtítulo de idiomas",
   technicalCourse: "Curso técnico",
   technicalSchool: "Instituição do curso técnico",
   secondaryCourse: "Ensino médio",
@@ -149,7 +159,7 @@ function Proposal({ unit, index, busy, decide, generate }) {
           )}
         </span>
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="min-w-0">
           <h4 className="mb-2 text-xs uppercase tracking-wide opacity-70">
             {ui("Alterações no original")}
@@ -174,7 +184,7 @@ function Proposal({ unit, index, busy, decide, generate }) {
             {ui("Proposta de tradução")}
           </h4>
           {editing ? (
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
               {unit.mode === "bold" && (
                 <p className="text-sm">
                   {ui(
@@ -189,7 +199,7 @@ function Proposal({ unit, index, busy, decide, generate }) {
                     0: index + 1,
                     1: i + 1,
                   })}
-                  className="min-h-24 w-full rounded-lg border border-[#a38f7e]/40 bg-transparent p-3"
+                  className="min-h-24 w-full min-w-0 rounded-lg border border-[#a38f7e]/40 bg-transparent p-3 text-base sm:text-sm"
                   value={value}
                   disabled={busy}
                   onChange={(event) =>
@@ -286,7 +296,7 @@ function Proposal({ unit, index, busy, decide, generate }) {
       {unit.source !== null && (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <input
-            className="min-w-0 flex-1 rounded-lg border border-[#a38f7e]/40 bg-transparent px-3 py-2 text-sm"
+            className="w-full min-w-0 flex-1 rounded-lg border border-[#a38f7e]/40 bg-transparent px-3 py-2 text-base sm:w-auto sm:text-sm"
             maxLength={1000}
             aria-label={ui("Orientação para outra tradução")}
             placeholder={ui(
@@ -370,9 +380,9 @@ export default function TranslationReview({
           if (busy) event.preventDefault();
         }}
         onPointerDownOutside={(event) => event.preventDefault()}
-        className="max-h-[92dvh] overflow-y-auto rounded-3xl bg-[#fcfaf6] p-5 text-[#302729] sm:max-w-[1180px] sm:p-8 dark:bg-[#231c20] dark:text-[#f5ede6]"
+        className="max-h-[92dvh] w-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto overscroll-contain rounded-3xl bg-[#fcfaf6] p-4 wrap-anywhere text-[#302729] [&_button:not([data-slot=dialog-close])]:h-auto [&_button:not([data-slot=dialog-close])]:min-h-11 [&_button:not([data-slot=dialog-close])]:max-w-full [&_button:not([data-slot=dialog-close])]:whitespace-normal sm:max-w-[1180px] sm:p-8 dark:bg-[#231c20] dark:text-[#f5ede6]"
       >
-        <DialogTitle className="pr-10 font-serif text-3xl font-normal">
+        <DialogTitle className="pr-10 font-serif text-2xl font-normal sm:text-3xl">
           {ui("Revisar traduções")}
         </DialogTitle>
         <DialogDescription>
@@ -409,7 +419,7 @@ export default function TranslationReview({
             {ui("Aprovar todas as propostas")}
           </Button>
         </div>
-        <div className="grid gap-5">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
           {state?.units.map((unit, index) => (
             <Proposal
               key={`${unit.key}:${JSON.stringify(unit.proposal)}`}
@@ -425,7 +435,7 @@ export default function TranslationReview({
             />
           ))}
         </div>
-        <footer className="sticky -bottom-5 flex flex-wrap justify-end gap-3 border-t border-[#a38f7e]/20 bg-[#fcfaf6] py-4 dark:bg-[#231c20]">
+        <footer className="flex flex-wrap justify-end gap-3 border-t border-[#a38f7e]/20 bg-[#fcfaf6] py-4 sm:sticky sm:-bottom-8 dark:bg-[#231c20]">
           <Button
             variant="outline"
             disabled={busy}
@@ -434,6 +444,7 @@ export default function TranslationReview({
             {ui("Revisar depois")}
           </Button>
           <Button
+            className="h-auto min-h-8 max-w-full whitespace-normal"
             disabled={
               busy ||
               !state ||

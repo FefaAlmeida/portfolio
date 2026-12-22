@@ -173,6 +173,7 @@ export function assetIds(payload) {
     payload?.imagemSecundariaId,
     payload?.credencialId,
     ...portraitAssetFields.map((key) => payload?.[key]),
+    ...Object.values(payload?.aboutImages || {}),
     ...resumeAssetFields.map((key) => payload?.[key]),
     ...(payload?.midias || []).map((media) => media.assetId),
   ].filter(Boolean);

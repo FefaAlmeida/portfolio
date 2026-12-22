@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickAdminNavigation } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
 async function projectStep(page, index) {
@@ -78,7 +79,10 @@ test("project editor accepts missing, null, plain and formatted descriptions", a
     await description.fill("Descrição editada");
     await page.getByRole("button", { name: /^Desfazer/ }).click();
     await expect(description).toHaveText(text);
-    await page.locator('.admin-tabs button[aria-current="page"]').click();
+    await clickAdminNavigation(
+      page,
+      page.locator('.admin-tabs button[aria-current="page"]'),
+    );
     await expect(page.locator(".admin-list")).toBeVisible();
   }
   expect(errors).toEqual([]);
@@ -95,7 +99,7 @@ test("public portfolio shows its current sections and protects preview", async (
     page.getByRole("heading", { name: "Luminar", exact: true }),
   ).toBeVisible();
   await expect(page.locator("#experiencias")).toBeVisible();
-  await expect(page.locator("#premios")).toHaveCount(0);
+  await expect(page.locator("#premios")).toBeVisible();
   await expect(page.locator('a[href="https://example.com"]')).toHaveCount(0);
   await page.goto("/admin/preview/projetos/luminar");
   await expect(
@@ -114,6 +118,77 @@ test("admin navigation, search and responsive layout", async ({
   ).toBeVisible();
   await page.screenshot({ path: info.outputPath("login.png"), fullPage: true });
   await login(page);
+  const openMenu = page.getByRole("button", {
+    name: "Abrir menu",
+    exact: true,
+  });
+  const closeMenu = page.getByRole("button", {
+    name: "Fechar menu",
+    exact: true,
+  });
+  const menu = page.locator("#admin-sidebar-menu");
+  if (info.project.name === "mobile") {
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 568 });
+      await expect(menu).toBeHidden();
+      await openMenu.click();
+      await expect(closeMenu).toHaveAttribute("aria-expanded", "true");
+      expect(await page.locator(".admin-sidebar").boundingBox()).toEqual({
+        x: 0,
+        y: 0,
+        width,
+        height: 568,
+      });
+      await expect(page.locator(".admin-main")).toBeHidden();
+      await expect(menu.getByRole("navigation").getByRole("button")).toHaveText(
+        [
+          "Início",
+          "Sobre mim",
+          "Projetos",
+          "Experiência",
+          "Prêmios",
+          "Competências",
+          "Formação e idiomas",
+          "Contato",
+        ],
+      );
+      await page.keyboard.press("Escape");
+      await expect(openMenu).toBeFocused();
+    }
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openMenu.click();
+    await menu
+      .getByRole("button", { name: "Experiência", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Experiência", exact: true }),
+    ).toBeVisible();
+    await expect(menu).toBeHidden();
+    await expect
+      .poll(() =>
+        page.locator(".admin-header").evaluate((header) => ({
+          fits: header.scrollWidth <= header.clientWidth,
+          actions: [...header.querySelectorAll("button")].length,
+        })),
+      )
+      .toEqual({ fits: true, actions: 2 });
+    await clickAdminNavigation(
+      page,
+      menu.getByRole("button", { name: "Projetos", exact: true }),
+    );
+    const editIntro = page.getByRole("button", { name: "Editar apresentação" });
+    const newProject = page.getByRole("button", { name: "Novo projeto" });
+    await expect(editIntro).toBeVisible();
+    await expect(newProject).toBeVisible();
+    const editBox = await editIntro.boundingBox();
+    const newBox = await newProject.boundingBox();
+    expect(newBox.y).toBeGreaterThanOrEqual(editBox.y + editBox.height);
+    expect(newBox.x).toBe(editBox.x);
+    expect(newBox.width).toBe(editBox.width);
+  } else {
+    await expect(openMenu).toBeHidden();
+    await expect(menu).toBeVisible();
+  }
   const initialCount = (
     await (await page.request.get("/api/admin/projetos")).json()
   ).length;
@@ -177,7 +252,10 @@ test("admin navigation, search and responsive layout", async ({
   await page
     .getByRole("textbox", { name: "Título", exact: true })
     .fill("Edição não salva");
-  await page.locator('.admin-tabs button[aria-current="page"]').click();
+  await clickAdminNavigation(
+    page,
+    page.locator('.admin-tabs button[aria-current="page"]'),
+  );
   const discard = page.getByRole("alertdialog", {
     name: "Descartar as alterações?",
   });
@@ -188,14 +266,38 @@ test("admin navigation, search and responsive layout", async ({
   await expect(
     page.locator('.admin-tabs button[aria-current="page"]'),
   ).toBeFocused();
+  if (info.project.name === "mobile") await closeMenu.click();
   await expect(
     page.getByRole("textbox", { name: "Título", exact: true }),
   ).toHaveValue("Edição não salva");
-  await page.locator('.admin-tabs button[aria-current="page"]').click();
+  await clickAdminNavigation(
+    page,
+    page.locator('.admin-tabs button[aria-current="page"]'),
+  );
   await discard.getByRole("button", { name: "Confirmar" }).click();
+  if (info.project.name === "mobile") {
+    await expect(menu).toBeHidden();
+    await expect(openMenu).toBeFocused();
+  }
   await expect(page.locator(".admin-list .item-title")).toHaveCount(
     initialCount,
   );
+});
+
+test("the admin list remains scrollable in a short desktop window", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 440 });
+  await login(page);
+  const firstItem = page.locator(".admin-list .item-title").first();
+  await firstItem.scrollIntoViewIfNeeded();
+  await expect(firstItem).toBeInViewport();
+  await firstItem.click();
+  await expect(page.getByRole("button", { name: "Voltar" })).toBeInViewport();
+  await page.getByRole("button", { name: "Voltar" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Projetos" }),
+  ).toBeInViewport();
 });
 test("visual editor, preview, unified saving, visibility and deletion", async ({
   page,
@@ -345,7 +447,10 @@ test("visual editor, preview, unified saving, visibility and deletion", async ({
   await expect(page.getByText("Item salvo.", { exact: true })).toBeVisible();
   rows = await (await page.request.get("/api/projetos")).json();
   expect(rows.some((row) => row.titulo === `${title} revisado`)).toBe(false);
-  await page.locator('.admin-tabs button[aria-current="page"]').click();
+  await clickAdminNavigation(
+    page,
+    page.locator('.admin-tabs button[aria-current="page"]'),
+  );
   await page
     .getByRole("button", { name: `Deletar ${title} revisado`, exact: true })
     .click();
@@ -378,7 +483,10 @@ test("experience formatting, ordering, awards PDF, and logout", async ({
   page,
 }, info) => {
   await login(page);
-  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
   await expect(page.locator(".admin-list .item-title")).toHaveCount(5);
   await page.locator(".admin-list .item-title").first().click();
   await expect(page.locator(".tiptap strong").first()).toBeVisible();
@@ -400,7 +508,10 @@ test("experience formatting, ordering, awards PDF, and logout", async ({
     await closePreview.click();
   }
   await framing.selectOption(originalFraming);
-  await page.locator('.admin-tabs button[aria-current="page"]').click();
+  await clickAdminNavigation(
+    page,
+    page.locator('.admin-tabs button[aria-current="page"]'),
+  );
   const firstTitle = await page
     .locator(".admin-list .item-title strong")
     .first()
@@ -415,7 +526,10 @@ test("experience formatting, ordering, awards PDF, and logout", async ({
     )
     .toBe(firstTitle);
   await expect(page.getByText("Ordem atualizada no site.")).toHaveCount(0);
-  await page.getByRole("button", { name: "Prêmios", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Prêmios", exact: true }),
+  );
   await page
     .getByRole("button", {
       name: /^(Novo projeto|Nova experiência|Novo prêmio)$/,
@@ -447,7 +561,10 @@ test("experience formatting, ordering, awards PDF, and logout", async ({
   );
   const file = await page.request.get(award.credencialUrl);
   expect(file.headers()["content-type"]).toContain("application/pdf");
-  await page.getByRole("button", { name: "Sair", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Sair", exact: true }),
+  );
   await expect(
     page.getByRole("heading", { name: "Bem-vinda de volta" }),
   ).toBeVisible();
@@ -455,7 +572,10 @@ test("experience formatting, ordering, awards PDF, and logout", async ({
 
 test("undo restores saved state and preview never saves", async ({ page }) => {
   await login(page);
-  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
   await page.locator(".admin-list .item-title").first().click();
   const originalRows = await (
     await page.request.get("/api/admin/experiencias")
@@ -574,7 +694,10 @@ test("handle-only sorting and list deletion in every section", async ({
     ["experiencias", "Experiência"],
     ["premios", "Prêmios"],
   ]) {
-    await page.getByRole("button", { name: label, exact: true }).click();
+    await clickAdminNavigation(
+      page,
+      page.getByRole("button", { name: label, exact: true }),
+    );
     const rows = page.locator(".admin-list li");
     await expect(rows.first()).toBeVisible();
     const original = await rows.locator(".item-copy strong").allTextContents();
@@ -866,7 +989,10 @@ test("item history follows fields, rich text and shortcuts globally", async ({
   await expect(
     page.getByRole("button", { name: "Salvar", exact: true }),
   ).toBeEnabled();
-  await page.locator('.admin-tabs button[aria-current="page"]').click();
+  await clickAdminNavigation(
+    page,
+    page.locator('.admin-tabs button[aria-current="page"]'),
+  );
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: "Confirmar", exact: true })
@@ -874,7 +1000,10 @@ test("item history follows fields, rich text and shortcuts globally", async ({
   await page.getByRole("button", { name: "Novo projeto", exact: true }).click();
   await expect(undo).toBeDisabled();
   await expect(redo).toBeDisabled();
-  await page.locator('.admin-tabs button[aria-current="page"]').click();
+  await clickAdminNavigation(
+    page,
+    page.locator('.admin-tabs button[aria-current="page"]'),
+  );
   await page
     .getByRole("button", { name: "Deletar Histórico", exact: true })
     .click();
@@ -928,7 +1057,10 @@ test("visibility is a saved field with history and the editor has four top actio
   await page.getByRole("button", { name: /^Refazer/ }).click();
   await expect(visibility).toHaveValue("publico");
   await expect(save).toBeEnabled();
-  await page.locator('.admin-tabs button[aria-current="page"]').click();
+  await clickAdminNavigation(
+    page,
+    page.locator('.admin-tabs button[aria-current="page"]'),
+  );
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: "Cancelar", exact: true })
@@ -989,7 +1121,10 @@ test("visibility is a saved field with history and the editor has four top actio
   await page
     .getByRole("button", { name: "Fechar prévia", exact: true })
     .click();
-  await page.locator('.admin-tabs button[aria-current="page"]').click();
+  await clickAdminNavigation(
+    page,
+    page.locator('.admin-tabs button[aria-current="page"]'),
+  );
   await page
     .getByRole("button", { name: `Deletar ${title}`, exact: true })
     .click();
@@ -1004,7 +1139,10 @@ test("experience month dates preserve legacy periods and persist edits", async (
   page,
 }) => {
   await login(page);
-  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
   const session = await (await page.request.get("/api/auth/session")).json();
   const headers = {
     origin: "http://localhost:3100",
@@ -1017,7 +1155,10 @@ test("experience month dates preserve legacy periods and persist edits", async (
   expect(created.status()).toBe(201);
   const legacy = await created.json();
   await page.reload();
-  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
   const title = legacy.draft.titulo;
   await page
     .locator(".admin-list .item-title")
@@ -1052,7 +1193,10 @@ test("experience month dates preserve legacy periods and persist edits", async (
   await completeReview(page);
   await expect(page.getByText("Item salvo.", { exact: true })).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Experiência", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
   await page
     .locator(".admin-list .item-title")
     .getByText(title, { exact: true })

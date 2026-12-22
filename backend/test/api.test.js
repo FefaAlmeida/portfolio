@@ -568,6 +568,35 @@ test("saving an earlier site title keeps the chosen text after publication", asy
   assert.equal((await agent.get("/api/site").expect(200)).body.heroTitle, title);
 });
 
+test("all skill group and education headings save and publish in both languages", async () => {
+  const path = "/api/admin/i18n/site";
+  const headings = {
+    frontendSkillsTitle: "Interfaces web",
+    backendSkillsTitle: "Serviços web",
+    databaseSkillsTitle: "Dados e armazenamento",
+    otherSkillsTitle: "Outras ferramentas",
+    educationCoursesTitle: "Cursos e certificações",
+    educationLanguagesTitle: "Idiomas que falo",
+  };
+  const { body: current } = await agent.get(path).expect(200);
+  const { body: staged } = await mutate("put", path, {
+    locale: "pt-BR",
+    revision: current.revision,
+    draft: { ...current.draftByLocale["pt-BR"], ...headings },
+  }).expect(200);
+  for (const [field, title] of Object.entries(headings)) {
+    assert.equal(staged.draftByLocale["pt-BR"][field], title);
+    assert.notEqual(staged.publishedByLocale["pt-BR"][field], title);
+  }
+  await review(staged, "paginas");
+  for (const locale of ["pt-BR", "en-US"]) {
+    const { body: published } = await agent.get(`/api/site?locale=${locale}`).expect(200);
+    for (const [field, title] of Object.entries(headings)) {
+      assert.equal(published[field], title, `${locale}: ${field}`);
+    }
+  }
+});
+
 for (const legacy of [true, false]) {
   for (const visibility of ["publico", "privado"]) {
     test(`award PDF persists without translation (legacy=${legacy}, ${visibility})`, async () => {
