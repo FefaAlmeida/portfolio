@@ -1,218 +1,10 @@
 {
   "projetos": [
     {
-      "id": "luminar",
-      "titulo": "Luminar",
-      "subtitulo": "Plataforma de Gestão e Acessibilidade a Energia Solar",
-      "pitch": "Plataforma centralizada que viabiliza a transição energética ao baratear o acesso a painéis solares e simplificar o monitoramento em tempo real do parque solar.",
-      "imagemBg": "#FEFEFE",
-      "tagDireita": "FINALIZADO",
-      "tecnologias": [
-        "Next.js",
-        "Node.js",
-        "SQL"
-      ],
-      "problema": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "O altíssimo custo de aquisição inicial das placas solares impede o acesso à energia limpa, além da falta de visibilidade sobre a saúde dos equipamentos e a economia real."
-              }
-            ]
-          }
-        ]
-      },
-      "solucao": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Modelo de adesão acessível (pagamento inicial focado na instalação + parcelas contínuas para aquisição das placas) integrado a um painel inteligente de monitoramento."
-              }
-            ]
-          }
-        ]
-      },
-      "linkGithub": "https://github.com/FefaAlmeida/projetoIntegrador",
-      "detalhes": {
-        "periodo": "1º Semestre de 2025",
-        "tipo": "Projeto Integrador SENAI",
-        "modeloNegocio": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Acessibilidade Financeira: O cliente paga apenas a taxa de instalação inicial, enquanto o custo das placas é dividido em parcelas acessíveis ao longo do tempo."
-                }
-              ]
-            }
-          ]
-        },
-        "diferencial": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        },
-        "perfis": [
-          {
-            "categoria": "admin",
-            "funcionalidades": [
-              "Acompanhar o parque solar por painéis e tabelas.",
-              "Consultar alertas de manutenção e diagnósticos das placas.",
-              "Gerenciar clientes, usuários e permissões.",
-              "Distribuir tarefas e acompanhar chamados.",
-              "Atender clientes e trocar mensagens pela central de atendimento.",
-              "Gerenciar pedidos de placas e controlar o estoque."
-            ],
-            "nome": "A equipe de gestão pode:"
-          },
-          {
-            "categoria": "usuario",
-            "funcionalidades": [
-              "Acompanhar a geração de energia.",
-              "Analisar a economia na conta de luz.",
-              "Consultar indicadores de desempenho e eficiência.",
-              "Receber notificações sobre manutenção e outros alertas.",
-              "Abrir e acompanhar chamados de suporte."
-            ],
-            "nome": "Os clientes podem:"
-          }
-        ]
-      },
-      "imageFile": "/luminar_logo.jpeg",
-      "descricao": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Como Desenvolvedora Fullstack, atuei na construção de uma plataforma centralizada criada para impulsionar a transição energética. O sistema democratiza o acesso à energia solar por meio de um modelo financeiro acessível (focado no custo de instalação com parcelamento das placas) e integra um painel inteligente para monitoramento de todo o parque solar em tempo real."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "lector-hub",
-      "titulo": "Lector Hub",
-      "subtitulo": "Sistema Inteligente de Gestão de Bibliotecas",
-      "pitch": "Plataforma para gestão de acervos bibliográficos, conectando leitores e bibliotecários com controle de empréstimos e comunidade interativa.",
-      "imagemBg": "#460D14",
-      "tagDireita": "FINALIZADO",
-      "tecnologias": [
-        "Next.js",
-        "Node.js",
-        "SQL",
-        "Chakra UI"
-      ],
-      "problema": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Controle manual e burocrático de acervos, dificuldades na aprovação de empréstimos e falta de engajamento dos leitores com a biblioteca."
-              }
-            ]
-          }
-        ]
-      },
-      "solucao": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Ecossistema digital com painel administrativo para controle do acervo e portal interativo para leitores reservarem e avaliarem obras."
-              }
-            ]
-          }
-        ]
-      },
-      "linkGithub": "https://github.com/FefaAlmeida/lectorHub",
-      "detalhes": {
-        "periodo": "2º Semestre de 2024",
-        "tipo": "Projeto Acadêmico SENAI",
-        "modeloNegocio": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        },
-        "diferencial": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        },
-        "perfis": [
-          {
-            "categoria": "admin",
-            "funcionalidades": [
-              "Cadastrar e organizar livros e categorias.",
-              "Aprovar ou recusar solicitações de empréstimo.",
-              "Controlar devoluções, prazos e bloqueios.",
-              "Gerenciar usuários e consultar o histórico da biblioteca."
-            ],
-            "nome": "Os bibliotecários podem:"
-          },
-          {
-            "categoria": "usuario",
-            "funcionalidades": [
-              "Explorar o catálogo digital de livros.",
-              "Solicitar empréstimos e reservar livros.",
-              "Avaliar, dar notas e comentar sobre as obras.",
-              "Consultar o histórico de leitura e receber recomendações personalizadas."
-            ],
-            "nome": "Os leitores podem:"
-          }
-        ]
-      },
-      "imageFile": "/lector_hub_logo.jpeg",
-      "descricao": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "No Lector Hub, coordenei o projeto e trabalhei como desenvolvedora full-stack, com foco no back-end. O diferencial da plataforma é incentivar a leitura, facilitando o acesso ao acervo e ajudando os leitores a descobrir novas obras com recomendações personalizadas. O sistema também simplifica a rotina da bibliotecária e ajuda a evitar a perda de livros."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
       "id": "wisen",
       "titulo": "Wisen",
       "subtitulo": "Plataforma de aprendizagem a partir de notícias",
-      "pitch": "Use notícias reais para entender conceitos, conectar acontecimentos e revisar o que aprendeu.",
+      "pitch": "Pesquisei e desenvolvi uma plataforma de aprendizagem com notícias.",
       "imagemBg": "#DAD6CF",
       "tagDireita": "FINALIZADO",
       "tecnologias": [
@@ -317,6 +109,214 @@
               {
                 "type": "text",
                 "text": "Criei o Wisen como meu TCC no SENAI e conduzi a pesquisa e o desenvolvimento da plataforma. O Wisen transforma a leitura de notícias em uma oportunidade de aprender. A partir de uma notícia real, o leitor pode entender o contexto do acontecimento, explorar os conceitos relacionados e revisar o que aprendeu."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lector-hub",
+      "titulo": "Lector Hub",
+      "subtitulo": "Sistema Inteligente de Gestão de Bibliotecas",
+      "pitch": "Coordenei o projeto e atuei no back-end do sistema de empréstimos.",
+      "imagemBg": "#460D14",
+      "tagDireita": "FINALIZADO",
+      "tecnologias": [
+        "Next.js",
+        "Node.js",
+        "SQL",
+        "Chakra UI"
+      ],
+      "problema": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Controle manual e burocrático de acervos, dificuldades na aprovação de empréstimos e falta de engajamento dos leitores com a biblioteca."
+              }
+            ]
+          }
+        ]
+      },
+      "solucao": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Ecossistema digital com painel administrativo para controle do acervo e portal interativo para leitores reservarem e avaliarem obras."
+              }
+            ]
+          }
+        ]
+      },
+      "linkGithub": "https://github.com/FefaAlmeida/lectorHub",
+      "detalhes": {
+        "periodo": "2º Semestre de 2024",
+        "tipo": "Projeto Acadêmico SENAI",
+        "modeloNegocio": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "diferencial": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "perfis": [
+          {
+            "categoria": "admin",
+            "funcionalidades": [
+              "Cadastrar e organizar livros e categorias.",
+              "Aprovar ou recusar solicitações de empréstimo.",
+              "Controlar devoluções, prazos e bloqueios.",
+              "Gerenciar usuários e consultar o histórico da biblioteca."
+            ],
+            "nome": "Os bibliotecários podem:"
+          },
+          {
+            "categoria": "usuario",
+            "funcionalidades": [
+              "Explorar o catálogo digital de livros.",
+              "Solicitar empréstimos e reservar livros.",
+              "Avaliar, dar notas e comentar sobre as obras.",
+              "Consultar o histórico de leitura e receber recomendações personalizadas."
+            ],
+            "nome": "Os leitores podem:"
+          }
+        ]
+      },
+      "imageFile": "/lector_hub_logo.jpeg",
+      "descricao": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "No Lector Hub, coordenei o projeto e trabalhei como desenvolvedora full-stack, com foco no back-end. O diferencial da plataforma é incentivar a leitura, facilitando o acesso ao acervo e ajudando os leitores a descobrir novas obras com recomendações personalizadas. O sistema também simplifica a rotina da bibliotecária e ajuda a evitar a perda de livros."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "luminar",
+      "titulo": "Luminar",
+      "subtitulo": "Plataforma de Gestão e Acessibilidade a Energia Solar",
+      "pitch": "Plataforma centralizada que viabiliza a transição energética ao baratear o acesso a painéis solares e simplificar o monitoramento em tempo real do parque solar.",
+      "imagemBg": "#FEFEFE",
+      "tagDireita": "FINALIZADO",
+      "tecnologias": [
+        "Next.js",
+        "Node.js",
+        "SQL"
+      ],
+      "problema": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "O altíssimo custo de aquisição inicial das placas solares impede o acesso à energia limpa, além da falta de visibilidade sobre a saúde dos equipamentos e a economia real."
+              }
+            ]
+          }
+        ]
+      },
+      "solucao": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Modelo de adesão acessível (pagamento inicial focado na instalação + parcelas contínuas para aquisição das placas) integrado a um painel inteligente de monitoramento."
+              }
+            ]
+          }
+        ]
+      },
+      "linkGithub": "https://github.com/FefaAlmeida/projetoIntegrador",
+      "detalhes": {
+        "periodo": "1º Semestre de 2025",
+        "tipo": "Projeto Integrador SENAI",
+        "modeloNegocio": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Acessibilidade Financeira: O cliente paga apenas a taxa de instalação inicial, enquanto o custo das placas é dividido em parcelas acessíveis ao longo do tempo."
+                }
+              ]
+            }
+          ]
+        },
+        "diferencial": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "perfis": [
+          {
+            "categoria": "admin",
+            "funcionalidades": [
+              "Acompanhar o parque solar por painéis e tabelas.",
+              "Consultar alertas de manutenção e diagnósticos das placas.",
+              "Gerenciar clientes, usuários e permissões.",
+              "Distribuir tarefas e acompanhar chamados.",
+              "Atender clientes e trocar mensagens pela central de atendimento.",
+              "Gerenciar pedidos de placas e controlar o estoque."
+            ],
+            "nome": "A equipe de gestão pode:"
+          },
+          {
+            "categoria": "usuario",
+            "funcionalidades": [
+              "Acompanhar a geração de energia.",
+              "Analisar a economia na conta de luz.",
+              "Consultar indicadores de desempenho e eficiência.",
+              "Receber notificações sobre manutenção e outros alertas.",
+              "Abrir e acompanhar chamados de suporte."
+            ],
+            "nome": "Os clientes podem:"
+          }
+        ]
+      },
+      "imageFile": "/luminar_logo.jpeg",
+      "descricao": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Como Desenvolvedora Fullstack, atuei na construção de uma plataforma centralizada criada para impulsionar a transição energética. O sistema democratiza o acesso à energia solar por meio de um modelo financeiro acessível (focado no custo de instalação com parcelamento das placas) e integra um painel inteligente para monitoramento de todo o parque solar em tempo real."
               }
             ]
           }
@@ -557,7 +557,7 @@
       "id": "exp-03",
       "titulo": "MatMov",
       "categoria": "DOCÊNCIA VOLUNTÁRIA · ONG",
-      "periodo": "janeiro de 2026 — presente",
+      "periodo": "janeiro a novembro de 2026",
       "papel": "Professora voluntária de ensino sociocultural",
       "imageFile": "/mat_mov.jpeg",
       "descricao": {
@@ -568,7 +568,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Dou aulas de ensino sociocultural a estudantes de escolas públicas e corrijo atividades de casa."
+                "text": "Dei aulas de ensino sociocultural a estudantes de escolas públicas e corrigi atividades de casa."
               }
             ]
           },
@@ -610,7 +610,7 @@
         ]
       },
       "inicio": "2026-01",
-      "fim": "present",
+      "fim": "2026-11",
       "resultados": [],
       "imagemAjuste": "natural",
       "imagemLegenda": "MatMov",
@@ -625,7 +625,7 @@
       "id": "exp-02",
       "titulo": "Nossa Casinha",
       "categoria": "VOLUNTARIADO · UFABC",
-      "periodo": "07/2025 — 12/2025",
+      "periodo": "julho a dezembro de 2024",
       "papel": "Voluntária no berçário e apoio à organização",
       "imageFile": "/nossa_casinha.jpeg",
       "descricao": {
@@ -677,8 +677,8 @@
           }
         ]
       },
-      "inicio": "",
-      "fim": "",
+      "inicio": "2024-07",
+      "fim": "2024-12",
       "resultados": [],
       "imagemAjuste": "natural",
       "imagemLegenda": "Nossa Casinha",

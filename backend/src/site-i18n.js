@@ -4,6 +4,11 @@ import { validDocument } from "./schema.js";
 import { identifyBlocks } from "./translate.js";
 import previousCopy from "./previous-site-copy.json" with { type: "json" };
 
+const previousOpening = {
+  "pt-BR": "Busco minha primeira oportunidade profissional, com interesse em vagas de jovem aprendiz. Quero contribuir com projetos em equipe e seguir aprendendo na prática.",
+  "en-US": "I’m looking for my first professional opportunity, including apprenticeships. I want to contribute to team projects and keep learning through hands-on work.",
+};
+
 const withoutBlockIds = (value) => JSON.stringify(value, (key, item) => {
   if (key === "i18nId") return undefined;
   if (key === "attrs" && item && Object.keys(item).every((name) => name === "i18nId")) return undefined;
@@ -83,6 +88,14 @@ export function getSite(db) {
       site[key] = Object.fromEntries(Object.entries(defaults).map(([locale, value]) => {
         const existing = site[key]?.[locale];
         const updated = { ...value, ...existing };
+        const previousIntro = {
+          type: "doc",
+          content: [{ type: "paragraph", content: [{ type: "text", text: previousOpening[locale] }] }],
+        };
+        if (!site.openingUpdated &&
+            withoutBlockIds(existing?.introDescription) === withoutBlockIds(previousIntro)) {
+          updated.introDescription = value.introDescription;
+        }
         const { aboutParagraphs: earlierAbout, ...earlierFields } = previousCopy[locale];
         if (!site.storyMigrated) {
           for (const [field, previous] of Object.entries(earlierFields)) {
@@ -110,5 +123,7 @@ export function getSite(db) {
   return { revision: 1, storyMigrated: true, sourceLocale: "pt-BR", draftByLocale: pair, publishedByLocale: pair, protectedUnits: [], pendingUnits: [] };
 }
 export function saveSite(db, value) {
-  db.prepare("INSERT OR REPLACE INTO i18n_settings(key,value) VALUES('site',?)").run(JSON.stringify({ ...value, storyMigrated: true }));
+  db.prepare("INSERT OR REPLACE INTO i18n_settings(key,value) VALUES('site',?)").run(JSON.stringify({
+    ...value, storyMigrated: true, openingUpdated: true,
+  }));
 }

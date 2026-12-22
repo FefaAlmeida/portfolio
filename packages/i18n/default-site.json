@@ -54,7 +54,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Busco minha primeira oportunidade profissional, com interesse em vagas de jovem aprendiz. Quero contribuir com projetos em equipe e seguir aprendendo na prática."
+              "text": "Busco minha primeira oportunidade como jovem aprendiz em produtos digitais, inovação ou gestão de projetos de tecnologia."
             }
           ]
         }
@@ -121,7 +121,9 @@
     "contactTitle": "Vamos construir algo juntos?",
     "contactDescription": "Estou aberta a oportunidades de jovem aprendiz e a conversar sobre projetos e experiências.",
     "resumePtUrl": "/fernanda-gabriela-curriculo.pdf",
-    "resumeEnUrl": "/fernanda-gabriela-resume.pdf"
+    "resumeEnUrl": "/fernanda-gabriela-resume.pdf",
+    "contactEmail": "almeidag.fer@gmail.com",
+    "contactWhatsapp": "5511950761211"
   },
   "en-US": {
     "heroTitle": "Technical training in Systems Development | Technology, communications and project management",
@@ -178,7 +180,7 @@
           "content": [
             {
               "type": "text",
-              "text": "I’m looking for my first professional opportunity, including apprenticeships. I want to contribute to team projects and keep learning through hands-on work."
+              "text": "I’m looking for my first apprenticeship in digital products, innovation, or technology project management."
             }
           ]
         }
@@ -245,6 +247,8 @@
     "contactTitle": "Let’s build something together?",
     "contactDescription": "I’m open to apprenticeships and conversations about my projects and experience.",
     "resumePtUrl": "/fernanda-gabriela-curriculo.pdf",
-    "resumeEnUrl": "/fernanda-gabriela-resume.pdf"
+    "resumeEnUrl": "/fernanda-gabriela-resume.pdf",
+    "contactEmail": "almeidag.fer@gmail.com",
+    "contactWhatsapp": "5511950761211"
   }
 }

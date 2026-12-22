@@ -3,7 +3,7 @@
     "id": "exp-03",
     "titulo": "MatMov",
     "categoria": "VOLUNTEER TEACHING · NGO",
-    "periodo": "January 2026 — present",
+    "periodo": "January to November 2026",
     "papel": "Volunteer Sociocultural Studies Teacher",
     "imageFile": "/mat_mov.jpeg",
     "descricao": {
@@ -14,7 +14,7 @@
           "content": [
             {
               "type": "text",
-              "text": "I teach sociocultural studies to public school students and grade homework."
+              "text": "I taught sociocultural studies to public school students and graded homework."
             }
           ]
         },
@@ -56,7 +56,7 @@
       ]
     },
     "inicio": "2026-01",
-    "fim": "present",
+    "fim": "2026-11",
     "resultados": [],
     "imagemAjuste": "natural",
     "imagemLegenda": "MatMov",
@@ -194,7 +194,7 @@
     "id": "exp-02",
     "titulo": "Nossa Casinha",
     "categoria": "VOLUNTEERING · UFABC",
-    "periodo": "07/2025 — 12/2025",
+    "periodo": "July to December 2024",
     "papel": "Nursery Volunteer and Organizational Support",
     "imageFile": "/nossa_casinha.jpeg",
     "descricao": {
@@ -246,8 +246,8 @@
         }
       ]
     },
-    "inicio": "",
-    "fim": "",
+    "inicio": "2024-07",
+    "fim": "2024-12",
     "resultados": [],
     "imagemAjuste": "natural",
     "imagemLegenda": "Nossa Casinha",
