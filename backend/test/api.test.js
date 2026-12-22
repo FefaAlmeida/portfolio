@@ -17,6 +17,7 @@ import {
 } from "../src/backup.js";
 import { validDocument, schemas } from "../src/schema.js";
 import { seed } from "../src/seed.js";
+import previousSiteCopy from "../src/previous-site-copy.json" with { type: "json" };
 let db, directory, storage, app, agent, csrf, translationFailure;
 const origin = "http://localhost:3000";
 const doc = (text) => ({
@@ -566,6 +567,29 @@ test("saving an earlier site title keeps the chosen text after publication", asy
   await review(staged, "paginas");
   assert.equal((await agent.get(path).expect(200)).body.draftByLocale["pt-BR"].heroTitle, title);
   assert.equal((await agent.get("/api/site").expect(200)).body.heroTitle, title);
+});
+
+test("the About migration restores saved legacy typography and copy without replacing other edits", async () => {
+  const { body: current } = await agent.get("/api/admin/i18n/site").expect(200);
+  const saved = structuredClone(current);
+  saved.storyMigrated = true;
+  const published = saved.publishedByLocale["pt-BR"];
+  const legacy = structuredClone(previousSiteCopy["pt-BR"].aboutParagraphs);
+  for (const block of legacy.content) block.attrs.textAlign = "justify";
+  published.aboutParagraphs = legacy;
+  published.introGreeting = "Apresentação personalizada";
+  saved.draftByLocale["pt-BR"].aboutParagraphs = doc("Rascunho personalizado");
+  db.prepare("INSERT INTO i18n_settings(key,value) VALUES('site',?)").run(JSON.stringify(saved));
+  db.prepare("DELETE FROM migrations WHERE version=11").run();
+
+  const migrated = openDatabase(path.join(directory, "live.sqlite"));
+  migrated.close();
+  const { body: result } = await agent.get("/api/admin/i18n/site").expect(200);
+  assert.deepEqual(result.publishedByLocale["pt-BR"].aboutParagraphs, current.publishedByLocale["pt-BR"].aboutParagraphs);
+  assert.equal(result.publishedByLocale["pt-BR"].introGreeting, published.introGreeting);
+  assert.deepEqual(result.publishedByLocale["en-US"], current.publishedByLocale["en-US"]);
+  assert.equal(result.draftByLocale["pt-BR"].aboutParagraphs.content[0].content[0].text, "Rascunho personalizado");
+  assert.equal(result.revision, saved.revision + 1);
 });
 
 test("all skill group and education headings save and publish in both languages", async () => {

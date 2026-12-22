@@ -3,7 +3,8 @@ import { migrateProjectPayload, migrateProjectDescription, migrateProjectRole, m
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { updatePortfolioContent } from "./portfolio-content-update.js";
-export const databaseVersion = 10;
+import { restoreLegacyAboutCopy } from "./site-i18n.js";
+export const databaseVersion = 11;
 
 export function openDatabase(filename) {
   if (filename !== ":memory:")
@@ -157,6 +158,12 @@ export function openDatabase(filename) {
     db.transaction(() => {
       updatePortfolioContent(db);
       db.prepare("INSERT INTO migrations(version) VALUES(10)").run();
+    })();
+  }
+  if (!db.prepare("SELECT 1 FROM migrations WHERE version = 11").get()) {
+    db.transaction(() => {
+      restoreLegacyAboutCopy(db);
+      db.prepare("INSERT INTO migrations(version) VALUES(11)").run();
     })();
   }
   return db;

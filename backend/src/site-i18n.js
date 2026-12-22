@@ -127,3 +127,32 @@ export function saveSite(db, value) {
     ...value, storyMigrated: true, openingUpdated: true,
   }));
 }
+
+export function restoreLegacyAboutCopy(db) {
+  const saved = db.prepare("SELECT value FROM i18n_settings WHERE key='site'").get();
+  if (!saved) return;
+  const site = JSON.parse(saved.value);
+  const locale = "pt-BR";
+  const legacy = previousCopy[locale].aboutParagraphs.content;
+  let changed = false;
+
+  for (const field of ["draftByLocale", "publishedByLocale"]) {
+    const page = site[field]?.[locale];
+    const blocks = page?.aboutParagraphs?.content;
+    const matchesLegacy = blocks?.length === legacy.length && blocks.every((block, index) => {
+      const [node] = block.content || [];
+      return block.type === "paragraph" && block.attrs?.textAlign === "justify" &&
+        block.content?.length === 1 && node?.type === "text" && !node.marks?.length &&
+        node.text === legacy[index].content[0].text;
+    });
+    if (matchesLegacy) {
+      page.aboutParagraphs = defaults[locale].aboutParagraphs;
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    site.revision += 1;
+    db.prepare("UPDATE i18n_settings SET value=? WHERE key='site'").run(JSON.stringify(site));
+  }
+}
