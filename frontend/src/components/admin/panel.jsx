@@ -333,13 +333,12 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
     toggle.focus();
   }
   async function selectSection(next) {
+    closeNavigation();
     if (next === kind) {
       if (draft && !isSite && !(await backToList())) return;
-      closeNavigation();
       return;
     }
     if (!(await leave())) return;
-    closeNavigation();
     setKind(next);
     setSelected(null);
     setDraft(null);
@@ -977,7 +976,10 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                 {ui("Idioma da interface")}
                 <select
                   value={interfaceLocale}
-                  onChange={(event) => setInterfaceLocale(event.target.value)}
+                  onChange={(event) => {
+                    setInterfaceLocale(event.target.value);
+                    closeNavigation();
+                  }}
                 >
                   <option value="pt-BR">Português</option>
                   <option value="en-US">English</option>

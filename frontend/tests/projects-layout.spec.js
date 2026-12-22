@@ -92,7 +92,7 @@ test("project cards stay visible when scrolling reverses or skips the heading", 
   const section = page.locator("#projetos");
   const title = section.getByRole("heading", { level: 2 });
   const titleLetter = title.locator(".hero-name-letter").first();
-  const intro = section.locator(".projects-intro");
+  const intro = section.locator(".section-reveal-intro");
   const letter = intro.locator("span").first();
   const card = section.locator(".work-card").first();
   const reveal = (element) =>
@@ -107,7 +107,7 @@ test("project cards stay visible when scrolling reverses or skips the heading", 
 
   const lastCard = section.locator(".work-card").last();
   await reveal(lastCard);
-  await expect(lastCard).toHaveCSS("animation-name", "projects-card-enter");
+  await expect(lastCard).toHaveCSS("animation-name", "section-card-enter");
   await expect(lastCard).toHaveCSS("opacity", "1");
   await expect(title).toHaveAttribute("data-reveal", "pending");
 
@@ -123,7 +123,7 @@ test("project cards stay visible when scrolling reverses or skips the heading", 
     await started;
     const entrance = element
       .getAnimations()
-      .find((animation) => animation.animationName === "projects-card-enter");
+      .find((animation) => animation.animationName === "section-card-enter");
     entrance.currentTime = 0;
     const start = getComputedStyle(element);
     const initial = {
@@ -149,17 +149,17 @@ test("project cards stay visible when scrolling reverses or skips the heading", 
   }
   await expect(card).toHaveCSS("opacity", "1");
   await reveal(title);
-  await expect(titleLetter).toHaveCSS("animation-name", "projects-fade-in");
-  await expect(letter).toHaveCSS("animation-name", "projects-fade-in");
+  await expect(titleLetter).toHaveCSS("animation-name", "section-letter-enter");
+  await expect(letter).toHaveCSS("animation-name", "section-letter-enter");
 
   await page.evaluate(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   });
   await expect(card).toHaveAttribute("data-reveal", "pending");
   await reveal(title);
-  await expect(titleLetter).toHaveCSS("animation-name", "projects-fade-in");
-  await expect(letter).toHaveCSS("animation-name", "projects-fade-in");
+  await expect(titleLetter).toHaveCSS("animation-name", "section-letter-enter");
+  await expect(letter).toHaveCSS("animation-name", "section-letter-enter");
   await reveal(card);
-  await expect(card).toHaveCSS("animation-name", "projects-card-enter");
+  await expect(card).toHaveCSS("animation-name", "section-card-enter");
   await expect(card).toHaveCSS("opacity", "1");
 });

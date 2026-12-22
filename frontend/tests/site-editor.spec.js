@@ -165,6 +165,7 @@ test("site sections share navigation, publish rich text, and protect unsaved edi
     "Sobre mim",
     "Projetos",
     "Experiência",
+    "Prêmios",
     "Competências",
     "Formação e idiomas",
     "Contato",
