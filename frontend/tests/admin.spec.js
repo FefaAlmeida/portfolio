@@ -263,10 +263,14 @@ test("admin navigation, search and responsive layout", async ({
   await page.screenshot({ path: info.outputPath("discard-dialog.png") });
   await page.keyboard.press("Escape");
   await expect(discard).not.toBeVisible();
-  await expect(
-    page.locator('.admin-tabs button[aria-current="page"]'),
-  ).toBeFocused();
-  if (info.project.name === "mobile") await closeMenu.click();
+  if (info.project.name === "mobile") {
+    await expect(menu).toBeHidden();
+    await expect(openMenu).toBeFocused();
+  } else {
+    await expect(
+      page.locator('.admin-tabs button[aria-current="page"]'),
+    ).toBeFocused();
+  }
   await expect(
     page.getByRole("textbox", { name: "Título", exact: true }),
   ).toHaveValue("Edição não salva");
