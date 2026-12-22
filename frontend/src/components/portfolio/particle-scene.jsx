@@ -25,6 +25,7 @@ export default function ParticleScene({
   label,
   className,
   height = portraitSize,
+  tiltStrength = 1,
   children,
 }) {
   const canvasRef = useRef(null);
@@ -127,8 +128,10 @@ export default function ParticleScene({
       const { x, y } = pointerPosition(event, button);
       const horizontal = x - 0.5;
       const vertical = 0.5 - y;
-      targetYaw = Math.abs(horizontal) > 0.004 ? horizontal * 0.52 : 0;
-      targetPitch = Math.abs(vertical) > 0.004 ? vertical * 0.38 : 0;
+      targetYaw =
+        Math.abs(horizontal) > 0.004 ? horizontal * 0.52 * tiltStrength : 0;
+      targetPitch =
+        Math.abs(vertical) > 0.004 ? vertical * 0.38 * tiltStrength : 0;
       requestDraw();
     }
 
@@ -195,7 +198,7 @@ export default function ParticleScene({
       button.removeEventListener("pointercancel", resetTilt);
       motion.removeEventListener("change", updateMotion);
     };
-  }, [height, loadPoints]);
+  }, [height, loadPoints, tiltStrength]);
 
   return (
     <div className={`${styles.portrait} ${className}`}>

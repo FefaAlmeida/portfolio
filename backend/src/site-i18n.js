@@ -9,6 +9,16 @@ const previousOpening = {
   "en-US": "I’m looking for my first professional opportunity, including apprenticeships. I want to contribute to team projects and keep learning through hands-on work.",
 };
 
+const previousProjectsIntro = {
+  "pt-BR": "Levo essa curiosidade para os meus projetos. Antes de pensar no que construir, procuro entender quem vai usar e o que posso facilitar no dia a dia dessas pessoas.",
+  "en-US": "I bring that same curiosity to my projects. Before deciding what to build, I try to understand who will use it and what could make their day a little easier.",
+};
+
+const previousExperienceIntro = {
+  "pt-BR": "A mesma vontade de resolver problemas que me levou à tecnologia também me aproximou de projetos de educação, comunicação e voluntariado.",
+  "en-US": "The same drive to solve problems that drew me to technology also led me to projects in education, communication, and volunteering.",
+};
+
 const withoutBlockIds = (value) => JSON.stringify(value, (key, item) => {
   if (key === "i18nId") return undefined;
   if (key === "attrs" && item && Object.keys(item).every((name) => name === "i18nId")) return undefined;
@@ -88,6 +98,12 @@ export function getSite(db) {
       site[key] = Object.fromEntries(Object.entries(defaults).map(([locale, value]) => {
         const existing = site[key]?.[locale];
         const updated = { ...value, ...existing };
+        if (existing?.projectsIntro === previousProjectsIntro[locale]) {
+          updated.projectsIntro = value.projectsIntro;
+        }
+        if (existing?.experienceIntro === previousExperienceIntro[locale]) {
+          updated.experienceIntro = value.experienceIntro;
+        }
         const previousIntro = {
           type: "doc",
           content: [{ type: "paragraph", content: [{ type: "text", text: previousOpening[locale] }] }],

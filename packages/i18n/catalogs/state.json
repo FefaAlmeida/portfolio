@@ -2255,10 +2255,10 @@
     "targetHash": "556cf2b155df3b669d2c3702888add97540d48fa8aa5659ab445a7095d1b2882",
     "manual": true
   },
-  "Esses prêmios refletem minha dedicação aos estudos e me ensinaram que vale a pena se esforçar.": {
+  "A forma como investigo, escrevo e desenvolvo projetos começou a tomar forma na escola. Os reconhecimentos que recebi nesse período fazem parte dessa trajetória.": {
     "sourceLocale": "pt-BR",
-    "sourceHash": "c142c67e28ad134214103167f4cb048627c9b2245ad233aa08a1cbf4057f6b09",
-    "targetHash": "d757029eb220ff78589558a49484cd1a8a19adaadcd31ba1855996f9ca3bd788",
+    "sourceHash": "ebecf9687480d14121f2a3679e5aca42eece6501ce1c7ae23d5a6a0e689028b7",
+    "targetHash": "6adace0e3b7fb083d43965face2c1898b3033f94ecbeca0427fe9e68cc0e45ba",
     "manual": true
   },
   "Credencial ainda não disponível": {
@@ -2746,5 +2746,11 @@
     "sourceHash": "e1fca76ae017d9c32673264e49b3cabf4cd53d43f5a7ab490aa143e643fba0ca",
     "targetHash": "92fefde57d1bd739555d265e14b954377687e4a92ef7d775a611a73454c8b14e",
     "manual": true
+  },
+  "Ver PDF atual ↗": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "349f0c5d573c7e5cb27803826c9e5d689da46b66adc61792c697dc301b616cd0",
+    "targetHash": "910060bfc7c80fb67b6cfc64e9f150cae6740a8e5c25109b4e8220d50fdea72e",
+    "manual": false
   }
 }

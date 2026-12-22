@@ -46,7 +46,7 @@ export default function Premios({ premiosData = [], locale = "pt-BR" }) {
   const m = t(locale);
   const title = ui("Reconhecimentos");
   const intro = ui(
-    "Esses prêmios refletem minha dedicação aos estudos e me ensinaram que vale a pena se esforçar.",
+    "A forma como investigo, escrevo e desenvolvo projetos começou a tomar forma na escola. Os reconhecimentos que recebi nesse período fazem parte dessa trajetória.",
   );
   const sectionRef = useSectionReveal(premiosData, title, intro);
 
@@ -60,7 +60,7 @@ export default function Premios({ premiosData = [], locale = "pt-BR" }) {
       bubbles={false}
     >
       <Container>
-        <div className="awards-header mb-9 grid items-center gap-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-6">
+        <div className="awards-header mb-5 grid items-center gap-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-6">
           <SectionHeading
             id="awards-title"
             title={title}

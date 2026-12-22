@@ -87,6 +87,33 @@ export function updatePortfolioContent(db) {
   }
 }
 
+export function addNossaCasinhaSite(db) {
+  const id = "exp-02";
+  const row = db.prepare(`
+    SELECT e.draft, e.published, i.draft_en, i.published_en
+    FROM entries e LEFT JOIN entry_i18n i ON i.entry_id=e.id
+    WHERE e.kind='experiencias' AND e.id=?
+  `).get(id);
+  if (!row) return;
+
+  const { siteUrl } = content.experiencias.find((item) => item.id === id);
+  const [draft, published, draftEn, publishedEn] = [
+    row.draft, row.published, row.draft_en, row.published_en,
+  ].map((serialized) => {
+    if (!serialized) return serialized;
+    const entry = JSON.parse(serialized);
+    return entry.siteUrl ? serialized : JSON.stringify({ ...entry, siteUrl });
+  });
+
+  if (draft !== row.draft || published !== row.published ||
+      draftEn !== row.draft_en || publishedEn !== row.published_en) {
+    db.prepare("UPDATE entries SET draft=?, published=?, revision=revision+1 WHERE id=?")
+      .run(draft, published, id);
+    db.prepare("UPDATE entry_i18n SET draft_en=?, published_en=? WHERE entry_id=?")
+      .run(draftEn, publishedEn, id);
+  }
+}
+
 export function alignPublishedPortfolio(db) {
   const row = db.prepare(`
     SELECT e.draft, e.published, i.draft_en, i.published_en

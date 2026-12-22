@@ -6,6 +6,7 @@ import {
   BriefcaseBusiness,
   Code2,
   Eye,
+  FileUp,
   FolderOpen,
   GraduationCap,
   House,
@@ -628,9 +629,10 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
       onChange = (id) => update(key, id),
     } = {},
   ) {
-    const isImage =
-      Boolean(original) || ["imagemId", "imagemSecundariaId"].includes(key);
     const isResume = Object.hasOwn(resumeFiles, key);
+    const isImage =
+      !isResume &&
+      (Boolean(original) || ["imagemId", "imagemSecundariaId"].includes(key));
     const accept = isImage
       ? imageTypes
       : isResume
@@ -649,7 +651,11 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
           {ui("· até 10 MB")}
         </small>
         <div className="upload-control">
-          <ImagePlus aria-hidden="true" />
+          {isResume ? (
+            <FileUp aria-hidden="true" />
+          ) : (
+            <ImagePlus aria-hidden="true" />
+          )}
           <input
             id={key}
             type="file"
@@ -675,19 +681,62 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
               <img src={source} alt={ui(label)} />
             ) : (
               <a href={source} target="_blank" rel="noreferrer">
-                {ui("Ver arquivo enviado ↗")}
+                {ui(
+                  isResume && !assetId
+                    ? "Ver PDF atual ↗"
+                    : "Ver arquivo enviado ↗",
+                )}
               </a>
             )}
-            <button
-              type="button"
-              disabled={!assetId}
-              onClick={() => onChange(null)}
-            >
-              {ui(original ? "Restaurar imagem original" : "Remover arquivo")}
-            </button>
+            {(!isResume || assetId) && (
+              <button
+                type="button"
+                disabled={!assetId}
+                onClick={() => onChange(null)}
+              >
+                {ui(
+                  isImage && original
+                    ? "Restaurar imagem original"
+                    : "Remover arquivo",
+                )}
+              </button>
+            )}
           </div>
         )}
       </div>
+    );
+  }
+  function resumeFields() {
+    return (
+      <fieldset className="admin-resumes">
+        <legend>{ui("Currículos em PDF")}</legend>
+        <p className="field-hint">
+          {ui(
+            "Estes arquivos aparecem no início e no contato. Você pode enviar um PDF ou informar um link.",
+          )}
+        </p>
+        <div className="field-grid">
+          {Object.entries(resumeFiles).map(([key, link]) => (
+            <div key={key}>
+              {fileField(
+                key,
+                key === "resumePtId"
+                  ? "PDF do currículo em português"
+                  : "PDF do currículo em inglês",
+                { original: draft[link] },
+              )}
+              {!draft[key] &&
+                field(
+                  link,
+                  key === "resumePtId"
+                    ? "Link do currículo em português"
+                    : "Link do currículo em inglês",
+                  { required: true, maxLength: 2048 },
+                )}
+            </div>
+          ))}
+        </div>
+      </fieldset>
     );
   }
   async function reorder(next) {
@@ -1468,7 +1517,6 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                     )}
                     {kind === "inicio" && (
                       <>
-                        {field("introGreeting", "Saudação", { required: true })}
                         {field("introName", "Nome", { required: true })}
                         {field("introSurname", "Sobrenome")}
                         {rich("introDescription", "Texto de apresentação")}
@@ -1481,6 +1529,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                             "heroPortraitAlt",
                             "Texto alternativo do retrato",
                           )}
+                        {resumeFields()}
                       </>
                     )}
                     {kind === "sobre" && (
@@ -1691,37 +1740,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                           required: true,
                           maxLength: 2048,
                         })}
-                        <fieldset className="admin-resumes">
-                          <legend>{ui("Currículos em PDF")}</legend>
-                          <p className="field-hint">
-                            {ui(
-                              "Estes arquivos aparecem no início e no contato. Você pode enviar um PDF ou informar um link.",
-                            )}
-                          </p>
-                          <div className="field-grid">
-                            {Object.entries(resumeFiles).map(([key, link]) => (
-                              <div key={key}>
-                                {fileField(
-                                  key,
-                                  key === "resumePtId"
-                                    ? "PDF do currículo em português"
-                                    : "PDF do currículo em inglês",
-                                )}
-                                {!draft[key] &&
-                                  field(
-                                    link,
-                                    key === "resumePtId"
-                                      ? "Link do currículo em português"
-                                      : "Link do currículo em inglês",
-                                    {
-                                      required: true,
-                                      maxLength: 2048,
-                                    },
-                                  )}
-                              </div>
-                            ))}
-                          </div>
-                        </fieldset>
+                        {resumeFields()}
                       </>
                     )}
                     {kind === "projetos" && (

@@ -107,7 +107,7 @@ test("project cards stay visible when scrolling reverses or skips the heading", 
 
   const lastCard = section.locator(".work-card").last();
   await reveal(lastCard);
-  await expect(lastCard).toHaveCSS("animation-name", "section-card-enter");
+  await expect(lastCard).toHaveCSS("animation-name", "project-card-enter");
   await expect(lastCard).toHaveCSS("opacity", "1");
   await expect(title).toHaveAttribute("data-reveal", "pending");
 
@@ -123,12 +123,12 @@ test("project cards stay visible when scrolling reverses or skips the heading", 
     await started;
     const entrance = element
       .getAnimations()
-      .find((animation) => animation.animationName === "section-card-enter");
+      .find((animation) => animation.animationName === "project-card-enter");
     entrance.currentTime = 0;
     const start = getComputedStyle(element);
     const initial = {
       opacity: Number(start.opacity),
-      transform: start.transform,
+      offset: new DOMMatrixReadOnly(start.transform).m42,
     };
     const samples = [];
     for (const top of [20, -20, 20, -20, 20]) {
@@ -141,11 +141,11 @@ test("project cards stay visible when scrolling reverses or skips the heading", 
     }
     return { initial, samples };
   });
-  expect(frames.initial.opacity).toBeCloseTo(0.78);
-  expect(frames.initial.transform).toMatch(/^matrix3d\(/);
+  expect(frames.initial.opacity).toBeCloseTo(0.88);
+  expect(frames.initial.offset).toBeCloseTo(8);
   for (const sample of frames.samples) {
     expect(sample.sameAnimation).toBe(true);
-    expect(sample.opacity).toBeGreaterThanOrEqual(0.78);
+    expect(sample.opacity).toBeGreaterThanOrEqual(0.88);
   }
   await expect(card).toHaveCSS("opacity", "1");
   await reveal(title);
@@ -160,6 +160,6 @@ test("project cards stay visible when scrolling reverses or skips the heading", 
   await expect(titleLetter).toHaveCSS("animation-name", "section-letter-enter");
   await expect(letter).toHaveCSS("animation-name", "section-letter-enter");
   await reveal(card);
-  await expect(card).toHaveCSS("animation-name", "section-card-enter");
+  await expect(card).toHaveCSS("animation-name", "project-card-enter");
   await expect(card).toHaveCSS("opacity", "1");
 });

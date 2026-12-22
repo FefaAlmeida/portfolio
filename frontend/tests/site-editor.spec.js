@@ -18,6 +18,69 @@ test.beforeEach(resetSite);
 // Restore both languages and pending reviews even when the editor test fails.
 test.afterEach(resetSite);
 
+test("replaces the résumé PDFs from Início and shares them with Contato", async ({
+  page,
+  request,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/admin");
+  await page.getByLabel("E-mail", { exact: true }).fill("editor@example.com");
+  await page.getByLabel("Senha", { exact: true }).fill("browser-test-password");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  const tabs = page.getByRole("navigation", { name: "Seções do portfólio" });
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Início", exact: true }),
+  );
+  await expect(page.locator("#introGreeting")).toHaveCount(0);
+  const resumes = page.getByRole("group", { name: "Currículos em PDF" });
+  const current = resumes.getByRole("link", { name: "Ver PDF atual ↗" });
+  await expect(current).toHaveCount(2);
+  const portuguese = resumes.getByLabel("PDF do currículo em português");
+  const english = resumes.getByLabel("PDF do currículo em inglês");
+  await expect(portuguese).toHaveAttribute("accept", "application/pdf");
+  const uploaded = resumes.getByRole("link", { name: "Ver arquivo enviado ↗" });
+  const save = page.getByRole("button", { name: "Salvar", exact: true });
+
+  await portuguese.setInputFiles("public/fernanda-gabriela-curriculo.pdf");
+  await expect(uploaded).toHaveAttribute("href", /^\/api\/media\//);
+  const originalUpload = await uploaded.getAttribute("href");
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Contato", exact: true }),
+  );
+  await expect(uploaded).toHaveAttribute("href", originalUpload);
+  await portuguese.setInputFiles("public/fernanda-gabriela-resume.pdf");
+  await expect(uploaded).not.toHaveAttribute("href", originalUpload);
+  const replacement = await uploaded.getAttribute("href");
+  await english.setInputFiles("public/fernanda-gabriela-curriculo.pdf");
+  await expect(uploaded).toHaveCount(2);
+  const englishUpload = await uploaded.nth(1).getAttribute("href");
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  for (const [path, href] of [
+    ["/", replacement],
+    ["/en", englishUpload],
+  ]) {
+    await page.goto(path);
+    await expect(page.locator("#inicio a[download]")).toHaveAttribute(
+      "href",
+      href,
+    );
+    await expect(page.locator("#contato a[download]")).toHaveAttribute(
+      "href",
+      href,
+    );
+    const response = await request.get(href);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain("application/pdf");
+  }
+});
+
 test("publishes images for the intro, About cards and education, and a downloadable résumé", async ({
   page,
   request,

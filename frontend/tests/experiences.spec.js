@@ -8,7 +8,7 @@ test("the timeline summarizes all extracurricular projects in both languages", a
   for (const [path, heading, skills] of [
     [
       "/",
-      "A mesma vontade de resolver problemas que me levou à tecnologia também me aproximou de projetos de educação, comunicação e voluntariado.",
+      "A mesma vontade de resolver problemas que me levou à tecnologia também aparece no modo como escrevo, ensino e organizo projetos com outras pessoas.",
       [
         "liderança e oratória",
         "em inglês com famílias imigrantes",
@@ -19,7 +19,7 @@ test("the timeline summarizes all extracurricular projects in both languages", a
     ],
     [
       "/en",
-      "The same drive to solve problems that drew me to technology also led me to projects in education, communication, and volunteering.",
+      "The same drive to solve problems that drew me to technology also shapes how I write, teach, and organize projects with others.",
       [
         "leadership and public speaking skills",
         "spoke English with immigrant families",

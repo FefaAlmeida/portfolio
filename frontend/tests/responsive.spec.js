@@ -7,6 +7,9 @@ test("the landing page fits narrow phones, tablets and desktop in both languages
   for (const path of ["/", "/en"]) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
+    await expect(
+      page.locator("#inicio").getByText(/olá, meu nome é|hello, my name is/i),
+    ).toHaveCount(0);
 
     for (const [width, height] of [
       [320, 568],
@@ -22,16 +25,11 @@ test("the landing page fits narrow phones, tablets and desktop in both languages
         return {
           documentWidth: document.documentElement.scrollWidth,
           viewportWidth: document.documentElement.clientWidth,
-          greetingBottom: bounds(".hero-greeting").bottom,
-          portraitTop: bounds(".hero-portrait-frame").top,
           portraitRight: bounds(".hero-portrait-frame").right,
           nameLeft: bounds(".hero-name").left,
         };
       });
       expect(layout.documentWidth).toBe(layout.viewportWidth);
-      if (width < 960) {
-        expect(layout.greetingBottom).toBeLessThanOrEqual(layout.portraitTop);
-      }
       if (width === 568) {
         expect(layout.portraitRight).toBeLessThan(layout.nameLeft);
       }

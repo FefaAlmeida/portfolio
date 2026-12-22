@@ -22,7 +22,6 @@ export default function Hero({ locale = "pt-BR", content }) {
       <canvas className="hero-room" inert />
       <Container className="hero-content">
         <div className="hero-stage">
-          <p className="hero-greeting">{value.introGreeting}</p>
           <HeroAvatar
             locale={locale}
             name={name}

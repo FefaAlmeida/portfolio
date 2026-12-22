@@ -39,7 +39,7 @@ export default function Projects({
           title={content.projectsTitle}
           description={<SectionRevealIntro text={content.projectsIntro} />}
           animated
-          className="section-reveal-heading mb-7 pb-6 md:mb-10 md:pb-8"
+          className="section-reveal-heading mb-7 pb-6 [&>p]:text-justify md:mb-10 md:pb-8 lg:pb-0 lg:[&>p]:max-w-none"
         />
         <div
           className={`grid gap-5 md:gap-7 ${projects.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
