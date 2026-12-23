@@ -2,9 +2,9 @@ import Database from "better-sqlite3";
 import { migrateProjectPayload, migrateProjectDescription, migrateProjectRole, migrateProjectProfiles } from "./project-payload.js";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { addNossaCasinhaSite, alignPublishedPortfolio, updatePortfolioContent } from "./portfolio-content-update.js";
+import { addNossaCasinhaSite, alignPublishedPortfolio, updatePortfolioContent, updatePublishedCopy } from "./portfolio-content-update.js";
 import { restoreLegacyAboutCopy } from "./site-i18n.js";
-export const databaseVersion = 13;
+export const databaseVersion = 14;
 
 export function openDatabase(filename) {
   if (filename !== ":memory:")
@@ -176,6 +176,12 @@ export function openDatabase(filename) {
     db.transaction(() => {
       addNossaCasinhaSite(db);
       db.prepare("INSERT INTO migrations(version) VALUES(13)").run();
+    })();
+  }
+  if (!db.prepare("SELECT 1 FROM migrations WHERE version = 14").get()) {
+    db.transaction(() => {
+      updatePublishedCopy(db);
+      db.prepare("INSERT INTO migrations(version) VALUES(14)").run();
     })();
   }
   return db;

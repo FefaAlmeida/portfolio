@@ -623,6 +623,43 @@ test("the portfolio migration aligns published Wisen and the experience order wh
     ["exp-01", "exp-02", "exp-04", "exp-05", "exp-03"]);
 });
 
+test("published copy migration replaces legacy values and preserves independent drafts and reviews", async () => {
+  await seed(db, storage);
+  const read = db.prepare(`
+    SELECT e.published, e.revision, i.draft_en, i.published_en
+    FROM entries e JOIN entry_i18n i ON i.entry_id=e.id WHERE e.id=?
+  `);
+  const matMov = read.get("exp-03");
+  const current = JSON.parse(matMov.published_en);
+  const old = JSON.stringify({
+    ...current,
+    siteUrl: "https://example.com/matmov",
+    instagramUrl: "https://example.com/edited",
+  });
+  const draft = JSON.stringify({ ...current, titulo: "Independent draft" });
+  const other = read.get("exp-04");
+  const inReview = JSON.stringify({ ...JSON.parse(other.published_en), siteUrl: "https://example.com/vozes-alem-das-fronteiras" });
+  const save = db.prepare("UPDATE entry_i18n SET draft_en=?, published_en=? WHERE entry_id=?");
+  save.run(draft, old, "exp-03");
+  save.run(inReview, inReview, "exp-04");
+  db.prepare("INSERT INTO translation_reviews(subject,state) VALUES(?,?)").run("experiencias:exp-04", "{}");
+  db.prepare("DELETE FROM migrations WHERE version=14").run();
+
+  openDatabase(path.join(directory, "live.sqlite")).close();
+  const migrated = read.get("exp-03");
+  const published = JSON.parse(migrated.published_en);
+  assert.equal(published.siteUrl, "https://matmov.org.br/");
+  assert.equal(published.instagramUrl, "https://example.com/edited");
+  assert.equal(published.imagemId, current.imagemId);
+  assert.equal(migrated.published, matMov.published);
+  assert.equal(migrated.draft_en, draft);
+  assert.equal(migrated.revision, matMov.revision + 1);
+  assert.equal(read.get("exp-04").published_en, inReview);
+
+  openDatabase(path.join(directory, "live.sqlite")).close();
+  assert.deepEqual(read.get("exp-03"), migrated);
+});
+
 test("all skill group and education headings save and publish in both languages", async () => {
   const path = "/api/admin/i18n/site";
   const headings = {

@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
 import content from "../seed/content.json" with { type: "json" };
 import projectsEn from "../seed/content-en.json" with { type: "json" };
 import experiencesEn from "../seed/experiencias-en.json" with { type: "json" };
+import publishedCopy from "../seed/published-copy-2026-12.json" with { type: "json" };
 import { localizedDates } from "../../packages/i18n/index.js";
 import { schemas } from "./schema.js";
 import { translateSeed } from "./seed-translations.js";
@@ -111,6 +113,57 @@ export function addNossaCasinhaSite(db) {
       .run(draft, published, id);
     db.prepare("UPDATE entry_i18n SET draft_en=?, published_en=? WHERE entry_id=?")
       .run(draftEn, publishedEn, id);
+  }
+}
+
+function editorialValue(value) {
+  if (Array.isArray(value)) return value.map(editorialValue);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.keys(value).sort()
+      .filter((key) => key !== "i18nId" &&
+        !(key === "attrs" && Object.keys(value.attrs).every((name) => name === "i18nId")))
+      .map((key) => [key, editorialValue(value[key])]),
+  );
+}
+
+function revisePublishedCopy(kind, serialized, fields, correspondingVersion) {
+  if (!serialized || !fields) return serialized;
+  const current = JSON.parse(serialized);
+  const changes = Object.entries(fields).filter(([field, { previous }]) => {
+    if (!Object.hasOwn(current, field)) return false;
+    const value = JSON.stringify(editorialValue(current[field]));
+    return createHash("sha256").update(value).digest("hex") === previous;
+  });
+  if (!changes.length) return serialized;
+
+  const next = {
+    ...current,
+    ...Object.fromEntries(changes.map(([field, { value }]) => [field, value])),
+  };
+  return JSON.stringify(schemas[kind].parse(identifyBlocks(kind, next, correspondingVersion || current)));
+}
+
+export function updatePublishedCopy(db) {
+  // Match the previous public text field by field, ignoring internal editor IDs.
+  const find = db.prepare(`
+    SELECT e.draft, e.published, i.draft_en, i.published_en
+    FROM entries e JOIN entry_i18n i ON i.entry_id=e.id
+    WHERE e.kind=? AND e.id=? AND e.published IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM translation_reviews WHERE subject=e.kind || ':' || e.id)
+  `);
+  const save = db.prepare("UPDATE entries SET draft=?, published=?, revision=revision+1 WHERE id=?");
+  const saveEnglish = db.prepare("UPDATE entry_i18n SET draft_en=?, published_en=? WHERE entry_id=?");
+  for (const [kind, entries] of Object.entries(publishedCopy)) {
+    for (const [id, fields] of Object.entries(entries)) {
+      const row = find.get(kind, id);
+      if (!row) continue;
+      const pt = revisePublishedCopy(kind, row.published, fields["pt-BR"]);
+      const en = revisePublishedCopy(kind, row.published_en, fields["en-US"], JSON.parse(pt));
+      if (pt === row.published && en === row.published_en) continue;
+      save.run(row.draft === row.published ? pt : row.draft, pt, id);
+      saveEnglish.run(row.draft_en === row.published_en ? en : row.draft_en, en, id);
+    }
   }
 }
 

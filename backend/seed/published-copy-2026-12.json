@@ -1,0 +1,1110 @@
+{
+  "projetos": {
+    "lector-hub": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "dfb7bc53b1880ad48ae80a27f8564292cc51b1543ef14fae6a4441ce2a806798",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "No Lector Hub, coordenei o projeto e trabalhei como desenvolvedora full-stack, com foco no back-end. O diferencial da plataforma é incentivar a leitura, facilitando o acesso ao acervo e ajudando os leitores a descobrir novas obras com recomendações personalizadas. O sistema também simplifica a rotina da bibliotecária e ajuda a evitar a perda de livros.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      },
+      "en-US": {
+        "subtitulo": {
+          "previous": "04f0675005d9f6cd519b35ad5a714a713c3e7752144f811ef4ca20c7d8a5011e",
+          "value": "Smart library management system"
+        },
+        "pitch": {
+          "previous": "9ce3babcb1e09b021774999300f38dd7e46c4e0c66a1cd4bd7a91b63ee1fe08c",
+          "value": "I coordinated the project and worked on the library system’s back end."
+        },
+        "descricao": {
+          "previous": "be36bfdf20bec58044b1977888025ff581d2c6500bc3e950025d655fae404fd2",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "I coordinated Lector Hub and worked as a full-stack developer, focusing on the back end. The platform encourages reading by making the collection easier to access and helping readers discover books through personalized recommendations. It also simplifies the librarian’s day-to-day work and helps prevent books from going missing.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "problema": {
+          "previous": "5154397ca0f533d81ffb7484fa7580b27e1458ef5b31ac7fdac2030abcdb7193",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Manual catalog management created paperwork, made it difficult to approve loans, and limited reader engagement with the library.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "solucao": {
+          "previous": "fd62908f717682bbec94f267b915608085c3f8571c2d14c34550289aed1d7dee",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "A digital platform with an administrative dashboard for managing collections and a reader portal for reserving and reviewing books.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "detalhes": {
+          "previous": "f9c4bc96a4a3057fb90bd9477911079af431b2c93272409b9f4d3ba8173cc5df",
+          "value": {
+            "aplicacoes": [],
+            "cicloAprendizado": "",
+            "diferencial": {
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ],
+              "type": "doc"
+            },
+            "fim": "",
+            "inicio": "",
+            "modeloNegocio": {
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ],
+              "type": "doc"
+            },
+            "perfis": [
+              {
+                "categoria": "admin",
+                "funcionalidades": [
+                  "Add and organize books and categories.",
+                  "Approve or decline loan requests.",
+                  "Manage returns, due dates, and borrowing restrictions.",
+                  "Manage users and review library activity."
+                ],
+                "nome": "Librarians can:"
+              },
+              {
+                "categoria": "usuario",
+                "funcionalidades": [
+                  "Explore the digital book catalog.",
+                  "Request loans and reserve books.",
+                  "Review, rate, and comment on books.",
+                  "See their reading history and receive personalized recommendations."
+                ],
+                "nome": "Readers can:"
+              }
+            ],
+            "periodo": "Second half of 2024",
+            "tipo": "SENAI academic project",
+            "tiposUsuarios": []
+          }
+        }
+      }
+    },
+    "luminar": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "ebc53db06eed862b6e5ae366cd0a53b8f966c0f4682018930a9951c66125e826",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Como Desenvolvedora Fullstack, atuei na construção de uma plataforma centralizada criada para impulsionar a transição energética. O sistema democratiza o acesso à energia solar por meio de um modelo financeiro acessível (focado no custo de instalação com parcelamento das placas) e integra um painel inteligente para monitoramento de todo o parque solar em tempo real.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      },
+      "en-US": {
+        "subtitulo": {
+          "previous": "7998e2c6ac23edeb74a995a36bdb1cf1b65783ddce2b049ff99e97a014ee0eb5",
+          "value": "Solar energy management and access platform"
+        },
+        "pitch": {
+          "previous": "6fb9952050b6dec61f4bed622940a095e05027a4062ec72ded020924d5e165e7",
+          "value": "A centralized platform that makes solar panels more affordable and simplifies real-time monitoring of solar installations."
+        },
+        "descricao": {
+          "previous": "233fefd885e0e34b3e28bea93cbfd08dd1a7ffc7f725995c175f0ec49492dc49",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "As a full-stack developer, I helped build a centralized platform to support the transition to clean energy. Customers pay the installation fee upfront and spread the cost of the panels over time. An integrated dashboard monitors the entire solar installation in real time.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "problema": {
+          "previous": "a563051b27fd52438d0323f153787add4e359d83fc45b8c92373ceea0645ecdb",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "The high upfront cost of solar panels puts clean energy out of reach. Customers also lack visibility into equipment health and their actual savings.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "solucao": {
+          "previous": "67a37617da8fe1882f5f46eb6fc7cc12f9aae0bcb1127b83259fb0d409fe16e0",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "An affordable payment plan combines an upfront installation fee with installments for the panels and a monitoring dashboard.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "detalhes": {
+          "previous": "72f8410221377b4b5b05121087a1a5b4afeea16df466fe8b35cd8ad13f31206b",
+          "value": {
+            "aplicacoes": [],
+            "cicloAprendizado": "",
+            "diferencial": {
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ],
+              "type": "doc"
+            },
+            "fim": "",
+            "inicio": "",
+            "modeloNegocio": {
+              "content": [
+                {
+                  "content": [
+                    {
+                      "text": "Financial accessibility: customers pay the installation fee upfront and cover the cost of the panels in affordable installments.",
+                      "type": "text"
+                    }
+                  ],
+                  "type": "paragraph"
+                }
+              ],
+              "type": "doc"
+            },
+            "perfis": [
+              {
+                "categoria": "admin",
+                "funcionalidades": [
+                  "Monitor the solar installation using dashboards and tables.",
+                  "Review maintenance alerts and panel diagnostics.",
+                  "Manage customers, users, and permissions.",
+                  "Assign tasks and track support tickets.",
+                  "Help customers and exchange messages through the support center.",
+                  "Manage panel orders and inventory."
+                ],
+                "nome": "The management team can:"
+              },
+              {
+                "categoria": "usuario",
+                "funcionalidades": [
+                  "Track energy generation.",
+                  "Analyze savings on their electricity bills.",
+                  "Review performance and efficiency metrics.",
+                  "Receive maintenance notifications and other alerts.",
+                  "Open and track support tickets."
+                ],
+                "nome": "Customers can:"
+              }
+            ],
+            "periodo": "First half of 2025",
+            "tipo": "SENAI integrative project",
+            "tiposUsuarios": []
+          }
+        }
+      }
+    },
+    "snack-point": {
+      "en-US": {
+        "subtitulo": {
+          "previous": "59294f1b816477265df1fb6a8ee714dc074f1e5c0d21af8dd0c6e17a336557bc",
+          "value": "Mobile ordering app for shorter cafeteria lines"
+        },
+        "pitch": {
+          "previous": "18a7152e975a40ba7d75a79bcbcac951a26efa25e7a47e9d8a61b77df3eeef39",
+          "value": "An easy-to-use Android app that helps reduce lines at the SENAI cafeteria by making it easier to choose, customize, and place orders."
+        },
+        "descricao": {
+          "previous": "4848b10d020d062b0855da2fbcd1cc56fdbe21e8b3948ae56277cccfd85a8d37",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "I worked as the front-end developer and handled back-end integrations for an Android app designed to reduce lines at the SENAI cafeteria. The app makes it easier to choose, customize, and place orders.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "The native app lets customers browse the menu, filter by category, customize items, and build a shopping cart that persists in SQLite.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "problema": {
+          "previous": "b0bd95614b3da1f55b7d04d0c1a647a94f02bc20045066d65d052dc31e956879",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Long lines and wait times during class breaks caused bottlenecks at the SENAI cafeteria.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "solucao": {
+          "previous": "d3f807d43845af6d830acff652b7b2ce28abed1e52811831b5924f00c42c73a3",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "A native mobile app for browsing the menu, filtering by category, customizing items, and building a cart saved in SQLite.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "detalhes": {
+          "previous": "8e2eeb3df928c4d63b072368b4efaf2b63256068e43f255a34cc254916f67d85",
+          "value": {
+            "aplicacoes": [],
+            "cicloAprendizado": "",
+            "diferencial": {
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ],
+              "type": "doc"
+            },
+            "fim": "",
+            "inicio": "",
+            "modeloNegocio": {
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ],
+              "type": "doc"
+            },
+            "perfis": [
+              {
+                "categoria": "usuario",
+                "funcionalidades": [
+                  "Browse the cafeteria’s full digital menu.",
+                  "Filter menu items by category: savory snacks, sweets, drinks, and meals.",
+                  "Customize ingredients and add notes to an order.",
+                  "Manage their cart and see the total update automatically.",
+                  "Submit orders to speed up service at the counter.",
+                  "Keep cart data and history saved locally."
+                ],
+                "nome": "Customers can:"
+              }
+            ],
+            "periodo": "August–September 2024",
+            "tipo": "SENAI mobile app project",
+            "tiposUsuarios": []
+          }
+        }
+      }
+    }
+  },
+  "experiencias": {
+    "exp-01": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "64cc2b16f059bb0cddce9ea0384f4268214ade336220a3b6b39756017282777b",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Facilitei atividades sobre meio ambiente, convivência e saúde mental em um projeto escolar da Rede SESI.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "Desenvolvi habilidades de ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "liderança e oratória",
+                    "type": "text"
+                  },
+                  {
+                    "text": " ao preparar e apresentar palestras sobre diferentes temas.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "e19753dd6ae3e49de45ef7dddff1239dfb3d2c354f1b045123948a94294e1b53",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "I facilitated activities on the environment, respectful relationships and mental health in a SESI school project.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "I developed ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "leadership and public speaking skills",
+                    "type": "text"
+                  },
+                  {
+                    "text": " by preparing and delivering talks on a range of topics.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "periodo": {
+          "previous": "22590be84003e36da75945b54d3176b60cc2c9692671b99510e212275a32d4e3",
+          "value": "07/2025 – 12/2025"
+        },
+        "resultados": {
+          "previous": "bf2003792da40bf6675ce8c9abe5ae768a6450ca296344bb1a557a24068d41b4",
+          "value": []
+        }
+      }
+    },
+    "exp-02": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "26c400656466fc9119a8210c14dd261977db0e1f1e1e89b493ad6ee615a78f83",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Fui voluntária no berçário da UFABC enquanto os responsáveis pelas crianças frequentavam aulas de português.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "Em algumas ocasiões, me comuniquei ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "em inglês com famílias imigrantes",
+                    "type": "text"
+                  },
+                  {
+                    "text": ". Usei ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "Excel",
+                    "type": "text"
+                  },
+                  {
+                    "text": " para organizar inscrições e desenvolvi habilidades socioemocionais para lidar com diferentes situações no berçário.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "periodo": {
+          "previous": "32d558bb5839ed778225e92ba0144d2b862eccfa0dbd42e56115e69a8bc1a246",
+          "value": "julho a dezembro de 2024"
+        },
+        "siteUrl": {
+          "previous": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+          "value": "https://www.ufabc.edu.br/comunicare/a-revista/edicao-n-2-2023/nossa-casa-ensina-portugues-a-refugiados-como-lingua-de-acolhimento"
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "ff5c4fc85e033dac5f05f1cea2ae94ddddafa5079ffbab91b639b6d6e05ef89e",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "I volunteered in the nursery at UFABC while the children’s caregivers attended Portuguese classes.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "I sometimes ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "spoke English with immigrant families",
+                    "type": "text"
+                  },
+                  {
+                    "text": ". I used ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "Excel",
+                    "type": "text"
+                  },
+                  {
+                    "text": " to organize registrations and developed social and emotional skills to handle different situations in the nursery.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "resultados": {
+          "previous": "1ffb67ed2c712ec8bbe876d3ba62ec97b6fc8db853c5b42de0e995734c61b13a",
+          "value": []
+        },
+        "siteUrl": {
+          "previous": "228d061a40987da99881ea606f0b8aa689f47e6a7220341413513d5937c73966",
+          "value": "https://www.ufabc.edu.br/comunicare/a-revista/edicao-n-2-2023/nossa-casa-ensina-portugues-a-refugiados-como-lingua-de-acolhimento"
+        },
+        "instagramUrl": {
+          "previous": "2b670032d4c4d4bc939c0beb66a0f058506c88fe49196527ecbbb69a9c1cf7a0",
+          "value": "https://www.instagram.com/cursonossacasa/"
+        }
+      }
+    },
+    "exp-04": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "488b6f47ed8a7bbcc88c4e399ef72b9264536222c29ad96464c1d50b72aa9dbf",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Atuo como redatora e diretora de Jornalismo Correspondente em um projeto de mídia jovem.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "Desenvolvi habilidades de ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "leitura, organização e escrita de artigos",
+                    "type": "text"
+                  },
+                  {
+                    "text": ", além de criar roteiros e gravar vídeos.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "054c4636c2783148959e8bae21d9a2ff57d3a3dd290ce7b8f91872eb10e5583c",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "I work as a writer and Correspondent Journalism Director for a youth media project.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "I developed skills in ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "reading, organization and article writing",
+                    "type": "text"
+                  },
+                  {
+                    "text": " and gained experience writing scripts and recording videos.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "periodo": {
+          "previous": "212f1d2cbc96765f3e736a707e59d9895787dd252b81def6206e6e2588960e54",
+          "value": "10/2025 – Present"
+        },
+        "resultados": {
+          "previous": "5efc3f147e5d06461ebfc581831b1e45f5572dfe9141ba6566be2a31d1dd194c",
+          "value": []
+        },
+        "siteUrl": {
+          "previous": "9fdb46d51468f5c2dc74ba402289bce691b214f02091fae95c91fdf8934e6591",
+          "value": "https://vozesalemdasfronteiras.netlify.app/"
+        },
+        "instagramUrl": {
+          "previous": "2b670032d4c4d4bc939c0beb66a0f058506c88fe49196527ecbbb69a9c1cf7a0",
+          "value": "https://www.instagram.com/vozesalemdasfronteiras/"
+        }
+      }
+    },
+    "exp-05": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "b4efe6ab3e7f32b2ce88319613611ec0445701e648ea098002c38c29a1895d35",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Fundei o jornal da escola e, posteriormente, passei a liderar a equipe.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "Desenvolvi habilidades de ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "escrita e design editorial",
+                    "type": "text"
+                  },
+                  {
+                    "text": " ao produzir matérias e diagramar o jornal no ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "Canva",
+                    "type": "text"
+                  },
+                  {
+                    "text": ", que usei com frequência.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "56ba504bc6deb8e0a7211c505f4eb7f30f896121101be98b7c47541ffe5ceb28",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "I founded the school newspaper and later took on the role of team lead.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "I developed ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "writing and editorial design skills",
+                    "type": "text"
+                  },
+                  {
+                    "text": " by producing stories and regularly using ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "Canva",
+                    "type": "text"
+                  },
+                  {
+                    "text": " to lay out the newspaper.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "periodo": {
+          "previous": "4b9248c63ae0f62f889d4a400343b6dadcf14ad70b720dab33286647d70676b5",
+          "value": "07/2025 – Present"
+        },
+        "resultados": {
+          "previous": "55935348bf9172e7d440c782d0832a89b755946e5d6a17db7ccdf3d285c5d4da",
+          "value": []
+        },
+        "siteUrl": {
+          "previous": "c45ba6df02614d6dba81b9edb9ccb764066356499b825d73844f8e48285241ea",
+          "value": ""
+        }
+      }
+    },
+    "exp-03": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "d450c50d2027fd3a68e7a735fbf8985dc84da5bb0428845282e518a520919a93",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Dei aulas de ensino sociocultural a estudantes de escolas públicas e corrigi atividades de casa.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "Desenvolvi minha ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "didática e capacidade de dialogar com os alunos",
+                    "type": "text"
+                  },
+                  {
+                    "text": ". Também preparei slides e roteiros de aula, trabalhei com planilhas de ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "Excel",
+                    "type": "text"
+                  },
+                  {
+                    "text": " e ajudei a elaborar planos para a organização interna da ONG.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "periodo": {
+          "previous": "b256cf89680118c24894b464940b3964280917a011e3b6e9cfb82efefd6d8df3",
+          "value": "janeiro a novembro de 2026"
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "b78066342bacac62077175ffed408ec0cacf745222f6bde96dd2393ce176f5c7",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "I taught sociocultural studies to public school students and graded homework.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              },
+              {
+                "content": [
+                  {
+                    "text": "I strengthened my ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "teaching and conversation skills",
+                    "type": "text"
+                  },
+                  {
+                    "text": " through my work with students. I also prepared slides and lesson scripts, worked with ",
+                    "type": "text"
+                  },
+                  {
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "Excel",
+                    "type": "text"
+                  },
+                  {
+                    "text": " spreadsheets and helped develop plans for the NGO’s internal operations.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "resultados": {
+          "previous": "80270c7a006a9cca99e82c259fa44245bc3dba77cd3cc95fd6bd957112a9d61d",
+          "value": []
+        },
+        "siteUrl": {
+          "previous": "a3c05f798821371dfb47ce53690eb763590109e08a82847128c44c55c10e0b46",
+          "value": "https://matmov.org.br/"
+        },
+        "instagramUrl": {
+          "previous": "2b670032d4c4d4bc939c0beb66a0f058506c88fe49196527ecbbb69a9c1cf7a0",
+          "value": "https://www.instagram.com/matematicaemmovimento"
+        }
+      }
+    }
+  },
+  "premios": {
+    "01": {
+      "en-US": {
+        "titulo": {
+          "previous": "a15fcbf8511e3d4654c7e192b654eb56412453b12034ac306bc19563dfb8d9bb",
+          "value": "Letrus Writing Achievement"
+        },
+        "categoria": {
+          "previous": "94bc9b6a87229216768f760c584ed0643cf8e8fc30f8074aa7533c7161e2c6cf",
+          "value": "WRITING"
+        },
+        "descricao": {
+          "previous": "efa647f8d5f60457ad96993f6a45f1b7d44130f0e6d98427229b162e3618ae89",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Excellence in written work.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      }
+    },
+    "04": {
+      "en-US": {
+        "titulo": {
+          "previous": "4e35efc7a839c7fd7c8d6359fe984714c5fb21ccf24a8db615eb02ca480e3b15",
+          "value": "Avalia SESI Outstanding Achievement"
+        },
+        "descricao": {
+          "previous": "16066e26f9f2424f0c9fc6e3f02d875eb2200efa920e8ff5501b9c8b425a4d5f",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Recognition for strong results on the school assessment.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      }
+    },
+    "05": {
+      "en-US": {
+        "descricao": {
+          "previous": "7c5679ad84f00bb2d8317b7cc2e8979d21939bb6be339bf0ca01850d60508245",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Awarded for demonstrating knowledge of financial literacy.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        },
+        "instituicao": {
+          "previous": "ab8f62bd8a744c8e9c35ffcf9041fdf237e735a92abd81662840759e50f69793",
+          "value": "Financial Literacy Olympiad"
+        }
+      }
+    },
+    "06": {
+      "en-US": {
+        "titulo": {
+          "previous": "4b57b0d54ecce1a2bc7f58c256fdff9adf6f15ccf9ef89f3956f4cc62c4b1078",
+          "value": "Outstanding Reader"
+        }
+      }
+    },
+    "02": {
+      "en-US": {
+        "titulo": {
+          "previous": "a15fcbf8511e3d4654c7e192b654eb56412453b12034ac306bc19563dfb8d9bb",
+          "value": "Letrus Writing Achievement"
+        },
+        "categoria": {
+          "previous": "94bc9b6a87229216768f760c584ed0643cf8e8fc30f8074aa7533c7161e2c6cf",
+          "value": "WRITING"
+        },
+        "descricao": {
+          "previous": "436c54742512c785dad229ac97f58fdd876b0c348e87426e5badc69c35695b18",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "High-quality written work.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      }
+    },
+    "03": {
+      "en-US": {
+        "titulo": {
+          "previous": "507781ad23bed160d9e4d30667b60f7ca34bf17092a87350c0de0a50dece4e8d",
+          "value": "Outstanding Writing"
+        },
+        "categoria": {
+          "previous": "94bc9b6a87229216768f760c584ed0643cf8e8fc30f8074aa7533c7161e2c6cf",
+          "value": "WRITING"
+        },
+        "descricao": {
+          "previous": "50ec107cdb30314513c088d040bf6a91c66180ffff50e254024d737c815bd2a3",
+          "value": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Active participation and progress in writing.",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      }
+    }
+  }
+}
