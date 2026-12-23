@@ -429,16 +429,15 @@ test("current site sections preview and publish through the admin", async ({
     page,
     tabs.getByRole("button", { name: "Contato", exact: true }),
   );
-  await page
-    .getByLabel("E-mail", { exact: true })
-    .fill("portfolio@example.com");
+  const email = "portfolio@example.com";
+  await page.getByLabel("E-mail", { exact: true }).fill(email);
   await page
     .getByLabel("Link do currículo em inglês")
     .fill("https://example.com/resume.pdf");
   await preview.click();
   await expect(
-    page.getByRole("dialog").getByRole("link", { name: "Email", exact: true }),
-  ).toHaveAttribute("href", "mailto:portfolio@example.com");
+    page.getByRole("dialog").getByRole("link", { name: email, exact: true }),
+  ).toHaveAttribute("href", `mailto:${email}`);
   await closePreview.click();
   await save.click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
@@ -463,9 +462,11 @@ test("current site sections preview and publish through the admin", async ({
   await expect(
     page.locator('#inicio a[href="https://example.com/resume.pdf"]'),
   ).toBeVisible();
-  await expect(
-    page.locator('#contato a[href="mailto:portfolio@example.com"]'),
-  ).toBeVisible();
+  const contactEmail = page
+    .locator("#contato")
+    .getByRole("link", { name: email, exact: true });
+  await expect(contactEmail).toBeVisible();
+  await expect(contactEmail).toHaveAttribute("href", `mailto:${email}`);
   await page.goto("/");
   await expect(page.locator("#projetos h2")).toHaveAccessibleName(
     "Projetos de tecnologia",
