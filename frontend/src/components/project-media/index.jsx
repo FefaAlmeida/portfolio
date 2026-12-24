@@ -14,47 +14,26 @@ import { useI18n } from "@/i18n/provider";
 import { projectCover } from "@/lib/project-media";
 import { cn } from "@/lib/utils";
 
-function ImageNavigation({ count }) {
+function MediaNavigation({ count, selected }) {
   const { ui } = useI18n();
-  const { api } = useCarousel();
-  const [selected, setSelected] = useState(0);
-
-  useEffect(() => {
-    if (!api) return;
-    const update = () => setSelected(api.selectedScrollSnap());
-    update();
-    api.on("select", update);
-    api.on("reInit", update);
-    return () => {
-      api.off("select", update);
-      api.off("reInit", update);
-    };
-  }, [api]);
-
   return (
-    <>
-      {count > 1 && (
-        <CarouselPrevious
-          variant="default"
-          className="work-gallery-previous top-[calc((100cqw*9/16-44px)/2)] bottom-auto left-2 my-0 size-11 sm:left-3.5"
-          aria-label={ui("Imagem anterior")}
-        />
-      )}
+    <div className="mt-2 flex items-center justify-center gap-3">
+      <CarouselPrevious
+        className="static m-0 size-11"
+        aria-label={ui("Mídia anterior")}
+      />
       <output
-        className="work-media-count pointer-events-none absolute top-[calc(100cqw*9/16-48px)] left-1/2 -translate-x-1/2 rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 text-[13px] text-white tabular-nums backdrop-blur-md"
+        className="work-media-count min-w-12 text-center text-sm text-muted-foreground tabular-nums"
         aria-live="polite"
         aria-label={ui("{0} de {1}", { 0: selected + 1, 1: count })}
       >
         {selected + 1}/{count}
       </output>
-      {count > 1 && (
-        <CarouselNext
-          variant="default"
-          className="work-gallery-next top-[calc((100cqw*9/16-44px)/2)] right-2 bottom-auto my-0 size-11 sm:right-3.5"
-          aria-label={ui("Próxima imagem")}
-        />
-      )}
-    </>
+      <CarouselNext
+        className="static m-0 size-11"
+        aria-label={ui("Próxima mídia")}
+      />
+    </div>
   );
 }
 
@@ -179,6 +158,72 @@ function ProjectVideo({ media, title }) {
   );
 }
 
+function MediaSlides({ media, project, cover }) {
+  const { api } = useCarousel();
+  const [selected, setSelected] = useState(0);
+  const { ui } = useI18n();
+
+  useEffect(() => {
+    if (!api) return;
+    const update = () => setSelected(api.selectedScrollSnap());
+    update();
+    api.on("select", update);
+    api.on("reInit", update);
+    return () => {
+      api.off("select", update);
+      api.off("reInit", update);
+    };
+  }, [api]);
+
+  return (
+    <>
+      <CarouselContent className="touch-pan-y">
+        {media.map((item, index) => (
+          <CarouselItem key={item.assetId} inert={index !== selected}>
+            {item.tipo === "video" && index === selected ? (
+              <ProjectVideo media={item} title={project.titulo} />
+            ) : (
+              <div
+                className="work-media-frame flex aspect-video w-full items-center justify-center overflow-hidden rounded-[14px]"
+                style={{
+                  backgroundColor:
+                    item.corFundo || item.corAutomatica || "#f4eee1",
+                }}
+              >
+                {/* biome-ignore lint/performance/noImgElement: authenticated previews share the same component. */}
+                <img
+                  src={item.tipo === "video" ? item.previewUrl : item.url}
+                  alt={
+                    item.alt ||
+                    (item.assetId === project.capaId
+                      ? ui("Capa de {0}", { 0: project.titulo })
+                      : ui("{0} — tela {1}", {
+                          0: project.titulo,
+                          1: index + 1,
+                        }))
+                  }
+                  className={cn(
+                    "h-full w-full",
+                    cover.fillsFrame && item.assetId === project.capaId
+                      ? "object-cover"
+                      : "object-contain",
+                  )}
+                />
+              </div>
+            )}
+            {item.tipo !== "video" && item.legenda && (
+              <p className="mt-2 text-center text-sm">{item.legenda}</p>
+            )}
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      {media.length > 1 && (
+        <MediaNavigation count={media.length} selected={selected} />
+      )}
+    </>
+  );
+}
+
 export default function ProjectMedia({ project }) {
   const { ui } = useI18n();
   const cover = projectCover(project);
@@ -194,10 +239,13 @@ export default function ProjectMedia({ project }) {
           },
         ]
       : [];
-  const video = media.find((item) => item.tipo === "video");
-  if (video)
+  if (media.length === 1 && media[0].tipo === "video")
     return (
-      <ProjectVideo key={video.assetId} media={video} title={project.titulo} />
+      <ProjectVideo
+        key={media[0].assetId}
+        media={media[0]}
+        title={project.titulo}
+      />
     );
   if (!media.length) return null;
   return (
@@ -206,45 +254,11 @@ export default function ProjectMedia({ project }) {
         loop: false,
         breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
       }}
-      className="work-media relative [container-type:inline-size]"
-      aria-label={ui("Imagens de {0}", { 0: project.titulo })}
+      className="work-media"
+      tabIndex={media.length > 1 ? 0 : undefined}
+      aria-label={ui("Mídias de {0}", { 0: project.titulo })}
     >
-      <CarouselContent>
-        {media.map((item, index) => (
-          <CarouselItem key={item.assetId}>
-            <div
-              className="work-media-frame flex aspect-video w-full items-center justify-center overflow-hidden rounded-[14px]"
-              style={{
-                backgroundColor:
-                  item.corFundo || item.corAutomatica || "#f4eee1",
-              }}
-            >
-              {/* biome-ignore lint/performance/noImgElement: authenticated previews share the same component. */}
-              <img
-                src={item.url}
-                alt={
-                  item.alt ||
-                  (item.assetId === project.capaId
-                    ? ui("Capa de {0}", { 0: project.titulo })
-                    : ui("{0} — tela {1}", { 0: project.titulo, 1: index + 1 }))
-                }
-                className={cn(
-                  "h-full w-full",
-                  cover.fillsFrame && item.assetId === project.capaId
-                    ? "object-cover"
-                    : "object-contain",
-                )}
-              />
-            </div>
-            {item.legenda && (
-              <p className="mt-2 text-sm text-center">{item.legenda}</p>
-            )}
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-      {(!cover.fillsFrame || media.length > 1) && (
-        <ImageNavigation count={media.length} />
-      )}
+      <MediaSlides media={media} project={project} cover={cover} />
     </Carousel>
   );
 }

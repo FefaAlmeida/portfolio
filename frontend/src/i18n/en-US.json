@@ -558,5 +558,8 @@
   "Título do grupo de bancos de dados": "Databases group title",
   "Título do grupo de ferramentas": "Tools group title",
   "Subtítulo de formação": "Education subtitle",
-  "Subtítulo de idiomas": "Languages subtitle"
+  "Subtítulo de idiomas": "Languages subtitle",
+  "Mídia anterior": "Previous media",
+  "Mídias de {0}": "Media for {0}",
+  "Próxima mídia": "Next media"
 }

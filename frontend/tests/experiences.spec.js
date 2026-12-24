@@ -2,6 +2,117 @@ import { expect, test } from "@playwright/test";
 import { clickAdminNavigation } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
+test("uploaded experience photos form a carousel for that activity", async ({
+  page,
+}, info) => {
+  const title = `Galeria extracurricular ${info.project.name}`;
+  const primary = "Foto principal do teste";
+  const secondary = "Segunda foto do teste";
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/admin");
+  await page.getByLabel("E-mail", { exact: true }).fill("editor@example.com");
+  await page.getByLabel("Senha", { exact: true }).fill("browser-test-password");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await clickAdminNavigation(
+    page,
+    page.getByRole("button", { name: "Experiência", exact: true }),
+  );
+  await page.getByRole("button", { name: "Nova experiência" }).click();
+  await page.getByRole("textbox", { name: "Título", exact: true }).fill(title);
+  await page
+    .getByRole("combobox", { name: "Visibilidade" })
+    .selectOption("publico");
+  await page
+    .getByLabel("Imagem da experiência", { exact: true })
+    .setInputFiles("../backend/seed/images/nossa_casinha.jpeg");
+  await expect(
+    page.getByRole("img", { name: "Imagem da experiência" }),
+  ).toBeVisible();
+  await page.getByLabel("Texto alternativo", { exact: true }).fill(primary);
+  await page
+    .getByRole("checkbox", { name: "Adicionar segunda imagem à galeria" })
+    .check();
+  await page
+    .getByLabel("Segunda imagem", { exact: true })
+    .setInputFiles("../backend/seed/images/mat_mov.jpeg");
+  await expect(
+    page.getByRole("img", { name: "Segunda imagem", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Texto alternativo da segunda imagem", { exact: true })
+    .fill(secondary);
+
+  const preview = page.getByRole("dialog", { name: "Preview do item" });
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  await expect(
+    preview
+      .getByRole("region", { name: `Imagens de ${title}` })
+      .getByRole("img"),
+  ).toHaveCount(2);
+  await page.getByRole("button", { name: "Fechar prévia" }).click();
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await completeReview(page);
+
+  const entries = await (await page.request.get("/api/experiencias")).json();
+  const activity = entries.find(({ titulo }) => titulo === title);
+  expect(activity).toBeDefined();
+  try {
+    for (const [path, region, play, pause] of [
+      [
+        "/",
+        "Imagens de",
+        "Iniciar troca automática",
+        "Pausar troca automática",
+      ],
+      [
+        "/en",
+        "Images of",
+        "Start automatic slideshow",
+        "Pause automatic slideshow",
+      ],
+    ]) {
+      await page.goto(`${path}#experiencias`);
+      const carousel = page
+        .locator(`#experiencia-${activity.id}`)
+        .getByRole("region", { name: `${region} ${title}` });
+      const first = carousel.getByRole("img", { name: primary });
+      const second = carousel.getByRole("img", { name: secondary });
+      await carousel.scrollIntoViewIfNeeded();
+      await expect(first).toHaveAttribute("src", activity.imagemUrl);
+      await expect(second).toHaveAttribute("src", activity.imagemSecundariaUrl);
+      await expect(first).toBeInViewport({ ratio: 0.5 });
+      await carousel.press("ArrowRight");
+      await expect(second).toBeInViewport({ ratio: 0.5 });
+      await expect
+        .poll(() => second.evaluate((image) => image.naturalWidth))
+        .toBeGreaterThan(0);
+      await carousel.getByRole("button", { name: play }).click();
+      await expect(first).toBeInViewport({ ratio: 0.5, timeout: 6500 });
+      await carousel.getByRole("button", { name: pause }).click();
+      await expect(
+        page
+          .locator("#experiencia-exp-03")
+          .locator(`img[src="${activity.imagemSecundariaUrl}"]`),
+      ).toHaveCount(0);
+    }
+  } finally {
+    const response = await page.request.get(
+      `/api/admin/experiencias/${activity.id}`,
+    );
+    const { revision } = await response.json();
+    const { csrf } = await (await page.request.get("/api/auth/session")).json();
+    const removed = await page.request.delete(
+      `/api/admin/experiencias/${activity.id}`,
+      {
+        headers: { origin: "http://localhost:3100", "x-csrf-token": csrf },
+        data: { revision },
+      },
+    );
+    expect(removed.ok()).toBe(true);
+  }
+});
+
 test("the timeline summarizes all extracurricular projects in both languages", async ({
   page,
 }, info) => {

@@ -83,7 +83,11 @@ test("photos: upload, independent cover, reorder, color, undo, persistence and s
   await createProject(page, title);
   const input = page.locator("#project-media-upload");
   const rows = page.locator(".media-row");
-  await input.setInputFiles(photos.slice(0, 3));
+  await input.setInputFiles(photos[0]);
+  await expect(rows).toHaveCount(1);
+  await expect(page.locator(".media-progress")).toHaveCount(0);
+  await save(page);
+  await input.setInputFiles(photos.slice(1, 3));
   await expect(rows).toHaveCount(3);
   await expect(page.locator(".media-progress")).toHaveCount(0);
   await expect(rows.first().locator(".media-cover-badge")).toHaveText("Capa");
@@ -150,8 +154,8 @@ test("photos: upload, independent cover, reorder, color, undo, persistence and s
     .click();
   const modal = page.getByRole("dialog");
   await expect(modal.locator('[data-slot="carousel-item"]')).toHaveCount(3);
-  const next = modal.getByRole("button", { name: "Próxima imagem" });
-  const previous = modal.getByRole("button", { name: "Imagem anterior" });
+  const next = modal.getByRole("button", { name: "Próxima mídia" });
+  const previous = modal.getByRole("button", { name: "Mídia anterior" });
   await expect(modal.getByRole("status")).toHaveText("1/3");
   await expect(previous).toBeDisabled();
   await expect(next).toBeInViewport();
@@ -175,17 +179,18 @@ test("photos: upload, independent cover, reorder, color, undo, persistence and s
   await page.screenshot({ path: info.outputPath("photo-slider.png") });
 });
 
-test("video: frame cover, muted loop, photo priority, no click pause and fullscreen", async ({
+test("mixed gallery: cover, muted video, photos, and fullscreen", async ({
   page,
 }, info) => {
   const title = `Vídeo ${info.project.name} ${info.repeatEachIndex}`;
   await createProject(page, title);
   const input = page.locator("#project-media-upload");
-  await input.setInputFiles([video, photos[0], photos[1]]);
+  await input.setInputFiles([photos[0], video, photos[1]]);
   await expect(page.locator(".media-row")).toHaveCount(3);
   await expect(page.locator(".media-progress")).toHaveCount(0);
+  await menu(page, "demo.mp4", "Tornar capa");
   await expect(
-    page.locator(".media-row").first().locator(".media-cover-badge"),
+    page.locator(".media-row").nth(1).locator(".media-cover-badge"),
   ).toHaveText("Capa");
   await input.setInputFiles(video);
   await expect(page.locator(".admin-error")).toContainText(
@@ -196,9 +201,9 @@ test("video: frame cover, muted loop, photo priority, no click pause and fullscr
   const project = (await (await page.request.get("/api/projetos")).json()).find(
     (item) => item.titulo === title,
   );
-  expect(project.imagemUrl).toBe(project.midias[0].previewUrl);
-  expect(project.imagemUrl).not.toBe(project.midias[0].url);
-  const range = await page.request.get(project.midias[0].url, {
+  expect(project.imagemUrl).toBe(project.midias[1].previewUrl);
+  expect(project.imagemUrl).not.toBe(project.midias[1].url);
+  const range = await page.request.get(project.midias[1].url, {
     headers: { Range: "bytes=0-15" },
   });
   expect(range.status()).toBe(206);
@@ -209,8 +214,25 @@ test("video: frame cover, muted loop, photo priority, no click pause and fullscr
     .click();
   const modal = page.getByRole("dialog");
   const player = modal.locator("video");
+  const gallery = modal.getByRole("region", { name: `Mídias de ${title}` });
+  await expect(gallery.locator('[data-slot="carousel-item"]')).toHaveCount(3);
+  await expect(player).toHaveCount(0);
+  await expect(gallery.getByRole("status")).toHaveText("1/3");
+  await expect(
+    gallery.getByRole("img", { name: `${title} — tela 1` }),
+  ).toBeInViewport();
+  await gallery.getByRole("button", { name: "Próxima mídia" }).click();
   await expect(player).toHaveCount(1);
-  await expect(modal.locator('[data-slot="carousel-item"]')).toHaveCount(0);
+  await expect(gallery.getByRole("status")).toHaveText("2/3");
+  await gallery.getByRole("button", { name: "Próxima mídia" }).click();
+  await expect(player).toHaveCount(0);
+  await expect(gallery.getByRole("status")).toHaveText("3/3");
+  await expect(
+    gallery.getByRole("img", { name: `${title} — tela 3` }),
+  ).toBeInViewport();
+  await gallery.press("ArrowLeft");
+  await expect(gallery.getByRole("status")).toHaveText("2/3");
+  await expect(player).toHaveCount(1);
   await expect
     .poll(() => player.evaluate((el) => el.readyState))
     .toBeGreaterThan(1);
@@ -237,6 +259,7 @@ test("video: frame cover, muted loop, photo priority, no click pause and fullscr
   await modal.getByRole("button", { name: "Tela cheia", exact: true }).click();
   await expect(modal).toHaveAttribute("data-video-expanded", "true");
   await expect(modal.locator(".project-video")).toHaveCSS("position", "fixed");
+  await expect(modal.locator(".project-video")).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: info.outputPath("video-fullscreen.png") });
   await page.keyboard.press("Escape");
   await expect(modal).not.toHaveAttribute("data-video-expanded", "true");

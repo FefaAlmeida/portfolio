@@ -559,6 +559,15 @@
   border-color: var(--primary);
 }
 
+.work-media:has(.project-video-expanded) [data-slot="carousel-content"] {
+  overflow: visible;
+}
+
+.work-media:has(.project-video-expanded) [data-slot="carousel-content"] > div {
+  /* Embla's inline transform would otherwise contain the fixed video. */
+  transform: none !important;
+}
+
 @media (max-height: 30rem) {
   .portfolio-project-modal {
     inset: 0;
@@ -572,7 +581,7 @@
   }
 
   .portfolio-project-modal:not([data-video-expanded="true"]) .work-media {
-    max-width: calc(max(8rem, 100dvh - 5rem) * 16 / 9);
+    max-width: calc(max(8rem, 100dvh - 7rem) * 16 / 9);
     margin-inline: auto;
   }
 

@@ -2752,5 +2752,23 @@
     "sourceHash": "349f0c5d573c7e5cb27803826c9e5d689da46b66adc61792c697dc301b616cd0",
     "targetHash": "910060bfc7c80fb67b6cfc64e9f150cae6740a8e5c25109b4e8220d50fdea72e",
     "manual": false
+  },
+  "Mídia anterior": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "07e0eaddbec5746e088cf14b7bfa0f5ed2cdbd1b57d7cca92290f6f5845b4154",
+    "targetHash": "b508f7ba97bf74cb06cd04f41497f0cebf9ce6b4e0c3524e9535e53de4036073",
+    "manual": false
+  },
+  "Mídias de {0}": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "1dac16e36b1203f62d02e87d8750796cf046a77ea9ac8442235f9b4d7732af66",
+    "targetHash": "e5dadf4159da76a97fa830b8217c4638211e6f5de2e0535d8238ff9b2e08fdcc",
+    "manual": false
+  },
+  "Próxima mídia": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "32cb71295cd2a84167477b78455b766eea421b200a3c257a9c6b3db3e548be1a",
+    "targetHash": "e57bf01183aada4fd0d25ad90cd47184e73ec535555279504a47947004ff30b7",
+    "manual": false
   }
 }
