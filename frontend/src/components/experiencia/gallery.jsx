@@ -67,6 +67,11 @@ export default function ExperienceGallery({ item }) {
   const uniform = item.imagensUniformes === true;
   const [api, setApi] = useState(null);
   const [selected, setSelected] = useState(0);
+  const [referenceImage, setReferenceImage] = useState(null);
+  const referenceRatio =
+    uniform && referenceImage?.url === slides[0]?.url
+      ? referenceImage?.aspectRatio
+      : undefined;
 
   useEffect(() => {
     if (!api) return;
@@ -83,13 +88,16 @@ export default function ExperienceGallery({ item }) {
   }, [api]);
 
   function frame(slide) {
+    const isReference = uniform && slide === slides[0];
     const { adjustment, focus } = slide.primary
       ? experienceImageSettings(item)
       : { adjustment: item.imagemAjuste || "natural", focus: 50 };
     const natural =
       slides.length > 1 && !uniform && !slide.logo && adjustment === "natural";
     const withMargin = !uniform && (slide.logo || adjustment === "contain");
-    const cover = uniform || (!withMargin && adjustment === "cover");
+    const cover = uniform
+      ? !isReference
+      : !withMargin && adjustment === "cover";
     return (
       <div
         className={cn(
@@ -99,6 +107,7 @@ export default function ExperienceGallery({ item }) {
           !isMatmov && withMargin && "border border-timeline",
         )}
         style={{
+          aspectRatio: referenceRatio,
           backgroundColor:
             !slide.logo && withMargin ? item.imagemBg : undefined,
         }}
@@ -109,6 +118,19 @@ export default function ExperienceGallery({ item }) {
           alt={slide.alt}
           loading="lazy"
           decoding="async"
+          onLoad={
+            isReference
+              ? (event) => {
+                  const { naturalWidth, naturalHeight } = event.currentTarget;
+                  if (naturalWidth && naturalHeight) {
+                    setReferenceImage({
+                      url: slide.url,
+                      aspectRatio: `${naturalWidth} / ${naturalHeight}`,
+                    });
+                  }
+                }
+              : undefined
+          }
           className={cn(
             "block w-full",
             natural ? "aspect-[auto_4/3] h-auto" : "absolute inset-0 h-full",

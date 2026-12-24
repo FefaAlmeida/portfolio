@@ -75,6 +75,9 @@ test("uploaded experience photos form a carousel for that activity", async ({
   await expect
     .poll(() => previewFirst.evaluate((image) => image.naturalWidth))
     .toBeGreaterThan(0);
+  const referenceRatio = await previewFirst.evaluate(
+    (image) => `${image.naturalWidth} / ${image.naturalHeight}`,
+  );
   const firstHeight = await viewport.evaluate(
     (element) => element.clientHeight,
   );
@@ -87,9 +90,12 @@ test("uploaded experience photos form a carousel for that activity", async ({
   await previewButton.click();
   const previewImages = previewCarousel.getByRole("img");
   await expect(previewImages).toHaveCount(3);
-  for (const image of await previewImages.all()) {
-    await expect(image).toHaveCSS("object-fit", "cover");
-    await expect(image.locator("..")).toHaveCSS("aspect-ratio", "4 / 3");
+  for (const [index, image] of (await previewImages.all()).entries()) {
+    await expect(image).toHaveCSS(
+      "object-fit",
+      index === 0 ? "contain" : "cover",
+    );
+    await expect(image.locator("..")).toHaveCSS("aspect-ratio", referenceRatio);
   }
   await closePreview.click();
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
@@ -135,6 +141,14 @@ test("uploaded experience photos form a carousel for that activity", async ({
         await carousel.scrollIntoViewIfNeeded();
         await expect(first).toBeInViewport({ ratio: 0.5, timeout: 1000 });
       }).toPass({ timeout: 6500 });
+      await expect(first.locator("..")).toHaveCSS(
+        "aspect-ratio",
+        referenceRatio,
+      );
+      await expect(second.locator("..")).toHaveCSS(
+        "aspect-ratio",
+        referenceRatio,
+      );
       await nextButton.click();
       await expect(second).toBeInViewport({ ratio: 0.5 });
       await expect

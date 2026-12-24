@@ -45,7 +45,7 @@ export default function ExperienceFields({
         </label>
       )}
       <label className="admin-field">
-        <span>{ui("Padronizar tamanho das imagens (4:3 com recorte)")}</span>
+        <span>{ui("Padronizar tamanho pela primeira imagem")}</span>
         <input
           type="checkbox"
           checked={draft.imagensUniformes === true}

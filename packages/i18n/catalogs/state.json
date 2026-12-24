@@ -2789,10 +2789,10 @@
     "targetHash": "afcb88ae96c3b490928fb515e3dc5e5ca6ae4bed7e8bfab07b8b5017666bb3f3",
     "manual": false
   },
-  "Padronizar tamanho das imagens (4:3 com recorte)": {
+  "Padronizar tamanho pela primeira imagem": {
     "sourceLocale": "pt-BR",
-    "sourceHash": "c7540852da24053e433f2b71b022b4ad54771889f994c2920219ad546732c2bd",
-    "targetHash": "9c8e17fb575464537d785a16e7b475ee55626171c753fe8d2ed7a0b5e0916164",
+    "sourceHash": "ccf5931de6b301095742fbf97a12dba2c62bd2850a0106a053c2ede725e527bf",
+    "targetHash": "6c799a242313c109d4c57fcd240bae95aab64038e2a5112707b2f69494daab22",
     "manual": false
   }
 }
