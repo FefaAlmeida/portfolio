@@ -723,6 +723,56 @@ test("Wisen payment integration is added to both published descriptions and pres
   }
 });
 
+test("Nossa Casinha keeps its months and moves to 2025 in both languages on deploy", async () => {
+  await seed(db, storage);
+  const id = "exp-02";
+  const find = db.prepare(`
+    SELECT e.draft, e.published, e.revision, i.draft_en, i.published_en
+    FROM entries e JOIN entry_i18n i ON i.entry_id=e.id WHERE e.id=?
+  `);
+  const seeded = find.get(id);
+  const pt = JSON.parse(seeded.published);
+  const en = JSON.parse(seeded.published_en);
+  const previous = { inicio: "2024-07", fim: "2024-12", periodo: "07/2024 – 12/2024" };
+  const corrected = { inicio: "2025-07", fim: "2025-12", periodo: "07/2025 – 12/2025" };
+  for (const entry of [pt, en]) {
+    assert.equal(entry.inicio, corrected.inicio);
+    assert.equal(entry.fim, corrected.fim);
+  }
+
+  const draft = { ...pt, ...previous, papel: "Papel em revisão" };
+  const customEnglishDraft = JSON.stringify({ ...en, inicio: "2024-08" });
+  db.prepare("UPDATE entries SET draft=?,published=? WHERE id=?")
+    .run(JSON.stringify(draft), JSON.stringify({ ...pt, ...previous }), id);
+  db.prepare("UPDATE entry_i18n SET draft_en=?,published_en=? WHERE entry_id=?")
+    .run(customEnglishDraft, JSON.stringify({ ...en, ...previous }), id);
+  const reviewKey = `experiencias:${id}`;
+  const review = { version: "previous", drafts: { "pt-BR": draft }, units: [] };
+  db.prepare("INSERT INTO translation_reviews(subject,state) VALUES(?,?)")
+    .run(reviewKey, JSON.stringify(review));
+  db.prepare("DELETE FROM migrations WHERE version=17").run();
+
+  openDatabase(path.join(directory, "live.sqlite")).close();
+  const migrated = find.get(id);
+  assert.deepEqual(JSON.parse(migrated.published), { ...pt, ...corrected });
+  assert.deepEqual(JSON.parse(migrated.published_en), { ...en, ...corrected });
+  assert.deepEqual(JSON.parse(migrated.draft), { ...draft, ...corrected });
+  assert.equal(migrated.draft_en, customEnglishDraft);
+  assert.equal(migrated.revision, seeded.revision + 1);
+  const migratedReview = JSON.parse(db.prepare("SELECT state FROM translation_reviews WHERE subject=?").get(reviewKey).state);
+  assert.notEqual(migratedReview.version, review.version);
+  assert.deepEqual(migratedReview.drafts["pt-BR"], { ...draft, ...corrected });
+  assert.deepEqual(migratedReview.units, review.units);
+  for (const locale of ["pt-BR", "en-US"]) {
+    const { body } = await request(app).get(`/api/experiencias?locale=${locale}`).expect(200);
+    const { inicio, fim, periodo } = body.find((entry) => entry.id === id);
+    assert.deepEqual({ inicio, fim, periodo }, corrected);
+  }
+
+  openDatabase(path.join(directory, "live.sqlite")).close();
+  assert.deepEqual(find.get(id), migrated);
+});
+
 test("all skill group and education headings save and publish in both languages", async () => {
   const path = "/api/admin/i18n/site";
   const headings = {

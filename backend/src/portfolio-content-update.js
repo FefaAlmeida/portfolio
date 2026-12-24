@@ -4,6 +4,7 @@ import projectsEn from "../seed/content-en.json" with { type: "json" };
 import experiencesEn from "../seed/experiencias-en.json" with { type: "json" };
 import publishedCopy from "../seed/published-copy-2026-12.json" with { type: "json" };
 import { localizedDates } from "../../packages/i18n/index.js";
+import { readReview, reviewKey, storeReview } from "./review.js";
 import { schemas } from "./schema.js";
 import { translateSeed } from "./seed-translations.js";
 import { identifyBlocks } from "./translate.js";
@@ -109,6 +110,52 @@ export function addNossaCasinhaSite(db) {
       .run(draft, published, id);
     db.prepare("UPDATE entry_i18n SET draft_en=?, published_en=? WHERE entry_id=?")
       .run(draftEn, publishedEn, id);
+  }
+}
+
+export function correctNossaCasinhaDates(db) {
+  const kind = "experiencias";
+  const id = "exp-02";
+  const row = db.prepare(`
+    SELECT e.draft, e.published, i.draft_en, i.published_en
+    FROM entries e LEFT JOIN entry_i18n i ON i.entry_id=e.id
+    WHERE e.kind=? AND e.id=?
+  `).get(kind, id);
+  if (!row) return;
+
+  function correct(entry, locale) {
+    if (entry?.inicio !== "2024-07" || entry.fim !== "2024-12") return entry;
+    return localizedDates(kind, { ...entry, inicio: "2025-07", fim: "2025-12" }, locale);
+  }
+
+  const versions = [
+    [row.draft, "pt-BR"],
+    [row.published, "pt-BR"],
+    [row.draft_en, "en-US"],
+    [row.published_en, "en-US"],
+  ];
+  const [draft, published, draftEn, publishedEn] = versions.map(([serialized, locale]) => {
+    if (!serialized) return serialized;
+    const entry = JSON.parse(serialized);
+    const corrected = correct(entry, locale);
+    return corrected === entry ? serialized : JSON.stringify(corrected);
+  });
+  if (draft !== row.draft || published !== row.published ||
+      draftEn !== row.draft_en || publishedEn !== row.published_en) {
+    db.prepare("UPDATE entries SET draft=?, published=?, revision=revision+1 WHERE id=?")
+      .run(draft, published, id);
+    db.prepare("UPDATE entry_i18n SET draft_en=?, published_en=? WHERE entry_id=?")
+      .run(draftEn, publishedEn, id);
+  }
+
+  const key = reviewKey(kind, id);
+  const review = readReview(db, key);
+  if (!review?.drafts) return;
+  const drafts = Object.fromEntries(
+    Object.entries(review.drafts).map(([locale, entry]) => [locale, correct(entry, locale)]),
+  );
+  if (Object.keys(drafts).some((locale) => drafts[locale] !== review.drafts[locale])) {
+    storeReview(db, key, { ...review, drafts });
   }
 }
 
