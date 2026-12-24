@@ -124,7 +124,6 @@ test("uploaded experience photos form a carousel for that activity", async ({
       ["/", "Imagens de", "Imagem anterior", "Próxima imagem"],
       ["/en", "Images of", "Previous image", "Next image"],
     ]) {
-      await page.goto(`${path}#experiencias`);
       const carousel = page
         .locator(`#experiencia-${activity.id}`)
         .getByRole("region", { name: `${region} ${title}` });
@@ -133,6 +132,23 @@ test("uploaded experience photos form a carousel for that activity", async ({
       const last = carousel.getByRole("img", { name: third });
       const previousButton = carousel.getByRole("button", { name: previous });
       const nextButton = carousel.getByRole("button", { name: next });
+      const scripts = "**/_next/static/chunks/*.js";
+      const { promise: imageReady, resolve: releaseScripts } =
+        Promise.withResolvers();
+      await page.route(scripts, async (route) => {
+        await imageReady;
+        await route.continue();
+      });
+      try {
+        await page.goto(`${path}#experiencias`, { waitUntil: "commit" });
+        await carousel.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => first.evaluate((image) => image.naturalWidth))
+          .toBeGreaterThan(0);
+      } finally {
+        releaseScripts();
+        await page.unrouteAll({ behavior: "wait" });
+      }
       await expect(carousel.getByRole("button")).toHaveCount(2);
       await expect(first).toHaveAttribute("src", activity.imagemUrl);
       await expect(second).toHaveAttribute("src", secondImage);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Carousel,
   CarouselContent,
@@ -68,10 +68,23 @@ export default function ExperienceGallery({ item }) {
   const [api, setApi] = useState(null);
   const [selected, setSelected] = useState(0);
   const [referenceImage, setReferenceImage] = useState(null);
+  const referenceUrl = uniform ? slides[0]?.url : undefined;
   const referenceRatio =
-    uniform && referenceImage?.url === slides[0]?.url
+    referenceImage?.url === referenceUrl
       ? referenceImage?.aspectRatio
       : undefined;
+  const measureReference = useCallback(
+    (image) => {
+      if (!image?.naturalWidth || !image.naturalHeight) return;
+      const aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
+      setReferenceImage((previous) =>
+        previous?.url === referenceUrl && previous?.aspectRatio === aspectRatio
+          ? previous
+          : { url: referenceUrl, aspectRatio },
+      );
+    },
+    [referenceUrl],
+  );
 
   useEffect(() => {
     if (!api) return;
@@ -118,17 +131,10 @@ export default function ExperienceGallery({ item }) {
           alt={slide.alt}
           loading="lazy"
           decoding="async"
+          ref={isReference ? measureReference : undefined}
           onLoad={
             isReference
-              ? (event) => {
-                  const { naturalWidth, naturalHeight } = event.currentTarget;
-                  if (naturalWidth && naturalHeight) {
-                    setReferenceImage({
-                      url: slide.url,
-                      aspectRatio: `${naturalWidth} / ${naturalHeight}`,
-                    });
-                  }
-                }
+              ? (event) => measureReference(event.currentTarget)
               : undefined
           }
           className={cn(
