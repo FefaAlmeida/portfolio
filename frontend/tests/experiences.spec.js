@@ -1,14 +1,21 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { clickAdminNavigation } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
 test("uploaded experience photos form a carousel for that activity", async ({
   page,
+  request,
 }, info) => {
   const title = `Galeria extracurricular ${info.project.name}`;
   const primary = "Foto principal do teste";
   const secondary = "Segunda foto do teste";
   const third = "Terceira foto do teste";
+  const primaryFile = "../backend/seed/images/nossa_casinha.jpeg";
+  const additionalFiles = [
+    "../backend/seed/images/mat_mov.jpeg",
+    "../backend/seed/images/juventudes.jpeg",
+  ];
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/admin");
@@ -26,7 +33,7 @@ test("uploaded experience photos form a carousel for that activity", async ({
     .selectOption("publico");
   await page
     .getByLabel("Foto principal", { exact: true })
-    .setInputFiles("../backend/seed/images/nossa_casinha.jpeg");
+    .setInputFiles(primaryFile);
   const primaryPhoto = page.getByRole("img", { name: "Foto principal" });
   await expect(primaryPhoto).toBeVisible();
   await page.getByLabel("Texto alternativo", { exact: true }).fill(primary);
@@ -38,10 +45,7 @@ test("uploaded experience photos form a carousel for that activity", async ({
     exact: true,
   });
   await expect(addPhoto).toBeVisible();
-  await addPhoto.setInputFiles([
-    "../backend/seed/images/mat_mov.jpeg",
-    "../backend/seed/images/juventudes.jpeg",
-  ]);
+  await addPhoto.setInputFiles(additionalFiles);
   await expect(
     page.getByRole("img", { name: "Imagem adicional 2", exact: true }),
   ).toBeVisible();
@@ -101,19 +105,18 @@ test("uploaded experience photos form a carousel for that activity", async ({
     const [secondImage, thirdImage] = activity.imagensAdicionais.map(
       ({ assetId }) => `/api/media/${assetId}`,
     );
-    for (const [path, region, play, pause] of [
-      [
-        "/",
-        "Imagens de",
-        "Iniciar troca automática",
-        "Pausar troca automática",
-      ],
-      [
-        "/en",
-        "Images of",
-        "Start automatic slideshow",
-        "Pause automatic slideshow",
-      ],
+    for (const [url, file] of [
+      [activity.imagemUrl, primaryFile],
+      [secondImage, additionalFiles[0]],
+      [thirdImage, additionalFiles[1]],
+    ]) {
+      const response = await request.get(url);
+      await expect(response).toBeOK();
+      expect((await response.body()).equals(await readFile(file))).toBe(true);
+    }
+    for (const [path, region, previous, next] of [
+      ["/", "Imagens de", "Imagem anterior", "Próxima imagem"],
+      ["/en", "Images of", "Previous image", "Next image"],
     ]) {
       await page.goto(`${path}#experiencias`);
       const carousel = page
@@ -122,6 +125,9 @@ test("uploaded experience photos form a carousel for that activity", async ({
       const first = carousel.getByRole("img", { name: primary });
       const second = carousel.getByRole("img", { name: secondary });
       const last = carousel.getByRole("img", { name: third });
+      const previousButton = carousel.getByRole("button", { name: previous });
+      const nextButton = carousel.getByRole("button", { name: next });
+      await expect(carousel.getByRole("button")).toHaveCount(2);
       await expect(first).toHaveAttribute("src", activity.imagemUrl);
       await expect(second).toHaveAttribute("src", secondImage);
       await expect(last).toHaveAttribute("src", thirdImage);
@@ -129,16 +135,17 @@ test("uploaded experience photos form a carousel for that activity", async ({
         await carousel.scrollIntoViewIfNeeded();
         await expect(first).toBeInViewport({ ratio: 0.5, timeout: 1000 });
       }).toPass({ timeout: 6500 });
-      await carousel.press("ArrowRight");
+      await nextButton.click();
       await expect(second).toBeInViewport({ ratio: 0.5 });
       await expect
         .poll(() => second.evaluate((image) => image.naturalWidth))
         .toBeGreaterThan(0);
       await carousel.press("ArrowRight");
       await expect(last).toBeInViewport({ ratio: 0.5 });
-      await carousel.getByRole("button", { name: play }).click();
-      await expect(first).toBeInViewport({ ratio: 0.5, timeout: 6500 });
-      await carousel.getByRole("button", { name: pause }).click();
+      await nextButton.click();
+      await expect(first).toBeInViewport({ ratio: 0.5 });
+      await previousButton.click();
+      await expect(last).toBeInViewport({ ratio: 0.5 });
       await expect(
         page
           .locator("#experiencia-exp-03")

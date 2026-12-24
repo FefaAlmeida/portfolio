@@ -1,8 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
 import {
   Carousel,
   CarouselContent,
@@ -17,6 +15,9 @@ import {
   hasSecondaryExperienceImage,
 } from "@/lib/experience-media";
 import { cn } from "@/lib/utils";
+
+const arrowClass =
+  "size-11 cursor-pointer rounded-full text-white hover:bg-transparent hover:text-white dark:hover:bg-transparent focus-visible:ring-white/80 before:absolute before:inset-1.5 before:rounded-full before:border before:border-white/20 before:bg-black/55 hover:before:bg-black/75 focus-visible:before:bg-black/75 [&>svg]:relative [&>svg]:size-4 [&>svg]:stroke-[1.5]";
 
 export default function ExperienceGallery({ item }) {
   const { ui } = useI18n();
@@ -66,25 +67,11 @@ export default function ExperienceGallery({ item }) {
   const uniform = item.imagensUniformes === true;
   const [api, setApi] = useState(null);
   const [selected, setSelected] = useState(0);
-  const [paused, setPaused] = useState(true);
-  const container = useRef(null);
-  const progress = useRef(null);
-  const elapsed = useRef(0);
-
-  useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setPaused(motion.matches);
-    update();
-    motion.addEventListener("change", update);
-    return () => motion.removeEventListener("change", update);
-  }, []);
 
   useEffect(() => {
     if (!api) return;
     function update() {
       setSelected(api.selectedScrollSnap());
-      elapsed.current = 0;
-      if (progress.current) progress.current.style.transform = "scaleX(0)";
     }
     update();
     api.on("select", update);
@@ -94,37 +81,6 @@ export default function ExperienceGallery({ item }) {
       api.off("reInit", update);
     };
   }, [api]);
-
-  useEffect(() => {
-    if (!api || paused || slides.length < 2) return;
-    let frame = 0;
-    let visible = false;
-    let started = null;
-    function tick(now) {
-      if (started !== null) elapsed.current += now - started;
-      started = now;
-      if (elapsed.current >= 3000) api.scrollNext();
-      if (progress.current)
-        progress.current.style.transform = `scaleX(${Math.min(elapsed.current / 3000, 1)})`;
-      frame = requestAnimationFrame(tick);
-    }
-    function schedule() {
-      cancelAnimationFrame(frame);
-      started = null;
-      if (visible && !document.hidden) frame = requestAnimationFrame(tick);
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      schedule();
-    });
-    observer.observe(container.current);
-    document.addEventListener("visibilitychange", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", schedule);
-    };
-  }, [api, paused, slides.length]);
 
   function frame(slide) {
     const { adjustment, focus } = slide.primary
@@ -166,7 +122,7 @@ export default function ExperienceGallery({ item }) {
   }
 
   return (
-    <div ref={container} className="experience-gallery">
+    <div className="experience-gallery">
       {slides.length === 1 ? (
         frame(slides[0])
       ) : (
@@ -181,52 +137,27 @@ export default function ExperienceGallery({ item }) {
           tabIndex={0}
           aria-label={ui("Imagens de {0}", { 0: item.titulo })}
         >
-          <div className="relative">
-            {/* Let the selected slide set the viewport height in the natural layout. */}
-            <CarouselContent>
-              {slides.map((slide, index) => (
-                <CarouselItem
-                  key={slide.key}
-                  className={cn(!uniform && index !== selected && "h-0")}
-                >
-                  {frame(slide)}
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious
-              variant="default"
-              className="left-2 size-11"
-              aria-label={ui("Imagem anterior")}
-            />
-            <CarouselNext
-              variant="default"
-              className="right-2 size-11"
-              aria-label={ui("Próxima imagem")}
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-[5px] bg-highlight/15"
-            >
-              <span
-                ref={progress}
-                className="block size-full origin-left scale-x-0 bg-highlight"
-              />
-            </div>
-            <Button
-              size="icon"
-              className="absolute right-3 bottom-[17px] size-11 rounded-md"
-              onClick={() => setPaused((value) => !value)}
-              aria-label={ui(
-                paused ? "Iniciar troca automática" : "Pausar troca automática",
-              )}
-            >
-              {paused ? (
-                <Play aria-hidden="true" className="size-4 fill-current" />
-              ) : (
-                <Pause aria-hidden="true" className="size-4 fill-current" />
-              )}
-            </Button>
-          </div>
+          {/* Let the selected slide set the viewport height in the natural layout. */}
+          <CarouselContent>
+            {slides.map((slide, index) => (
+              <CarouselItem
+                key={slide.key}
+                className={cn(!uniform && index !== selected && "h-0")}
+              >
+                {frame(slide)}
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious
+            variant="ghost"
+            className={cn(arrowClass, "left-1")}
+            aria-label={ui("Imagem anterior")}
+          />
+          <CarouselNext
+            variant="ghost"
+            className={cn(arrowClass, "right-1")}
+            aria-label={ui("Próxima imagem")}
+          />
         </Carousel>
       )}
     </div>
