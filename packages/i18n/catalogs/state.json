@@ -2770,5 +2770,29 @@
     "sourceHash": "32cb71295cd2a84167477b78455b766eea421b200a3c257a9c6b3db3e548be1a",
     "targetHash": "e57bf01183aada4fd0d25ad90cd47184e73ec535555279504a47947004ff30b7",
     "manual": false
+  },
+  "Adicionar imagens à galeria": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "1c4f6ca429acfe60e83f67b27fea00328bebae2b7202e7545ff1daa17756509f",
+    "targetHash": "da1af36ef8c647b2d85575ff5b1489bee5975121c849701e559ef760544306b0",
+    "manual": false
+  },
+  "Imagem adicional {0}": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "039378672e6510381af05d463caec332830a88eb852665f2e6999a376cd037b5",
+    "targetHash": "c5bafa3fddbea38c7554e98338ab5fab205731288313023575e76a947eaf949e",
+    "manual": false
+  },
+  "Texto alternativo da imagem adicional {0}": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "53bac734361d2107c810ff011e55b99cf77aa86d3d41ec97edb343cd8f538866",
+    "targetHash": "afcb88ae96c3b490928fb515e3dc5e5ca6ae4bed7e8bfab07b8b5017666bb3f3",
+    "manual": false
+  },
+  "Padronizar tamanho das imagens (4:3 com recorte)": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "c7540852da24053e433f2b71b022b4ad54771889f994c2920219ad546732c2bd",
+    "targetHash": "9c8e17fb575464537d785a16e7b475ee55626171c753fe8d2ed7a0b5e0916164",
+    "manual": false
   }
 }

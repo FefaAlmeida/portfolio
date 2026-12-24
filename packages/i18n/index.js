@@ -35,6 +35,9 @@ export function translatableFields(kind, payload) {
     }
     for (const media of payload?.midias || []) fields.push(`midias.@${media.assetId}.alt`, `midias.@${media.assetId}.legenda`);
   }
+  if (kind === "experiencias") {
+    for (const image of payload?.imagensAdicionais || []) fields.push(`imagensAdicionais.@${image.assetId}.alt`);
+  }
   return fields;
 }
 

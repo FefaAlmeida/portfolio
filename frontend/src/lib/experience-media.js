@@ -14,3 +14,10 @@ export function experienceImageSettings(item) {
 export function hasDefaultExperienceLogo(item) {
   return item.id === "exp-03" || /^matmov$/i.test(item.titulo);
 }
+
+export function hasSecondaryExperienceImage(item) {
+  return (
+    item.imagemDupla &&
+    Boolean(item.imagemSecundariaId || item.imagemSecundariaUrl)
+  );
+}

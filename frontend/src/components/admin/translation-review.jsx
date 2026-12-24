@@ -124,6 +124,7 @@ const labels = {
   imagemAlt: "Texto alternativo",
   imagemLegenda: "Legenda",
   imagemSecundariaAlt: "Texto alternativo",
+  imagensAdicionais: "Texto alternativo",
   midias: "Mídias",
   detalhes: "Detalhes",
 };

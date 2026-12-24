@@ -561,5 +561,9 @@
   "Subtítulo de idiomas": "Languages subtitle",
   "Mídia anterior": "Previous media",
   "Mídias de {0}": "Media for {0}",
-  "Próxima mídia": "Next media"
+  "Próxima mídia": "Next media",
+  "Adicionar imagens à galeria": "Add images to the gallery",
+  "Imagem adicional {0}": "Additional image {0}",
+  "Texto alternativo da imagem adicional {0}": "Alt text for additional image {0}",
+  "Padronizar tamanho das imagens (4:3 com recorte)": "Use the same image size (cropped to 4:3)"
 }

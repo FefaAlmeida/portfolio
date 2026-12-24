@@ -9,6 +9,7 @@ import RichText from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import defaults from "@/i18n/default-site.json";
 import { useI18n } from "@/i18n/provider";
+import { hasSecondaryExperienceImage } from "@/lib/experience-media";
 import { cn } from "@/lib/utils";
 import ExperienceGallery from "./gallery";
 import ExperienceIntro from "./intro";
@@ -149,6 +150,10 @@ export default function Experiencias({
             <ExperienceTimeline key={experiencias.map(anchor).join(",")} />
           )}
           {experiencias.map((item, index) => {
+            const hasImages =
+              item.imagemUrl ||
+              hasSecondaryExperienceImage(item) ||
+              item.imagensAdicionais?.length;
             const reversed = (startIndex + index) % 2 === 1;
             const [context, contribution] = paragraphs(item.descricao);
             const contextLength = textLength(context);
@@ -169,7 +174,7 @@ export default function Experiencias({
                 }}
                 className={cn(
                   "experience-story relative grid scroll-mt-28 grid-cols-1 gap-y-4 pt-6 pb-10 pl-6 outline-none last:pb-10 md:last:pb-20 focus-visible:ring-2 focus-visible:ring-primary md:grid-cols-2 md:grid-rows-[auto_auto_auto_1fr] md:gap-x-14 md:pt-8 md:pb-16 md:pl-0 lg:gap-x-22 [&>*]:min-w-0",
-                  !item.imagemUrl && "experience-story-no-image",
+                  !hasImages && "experience-story-no-image",
                 )}
                 tabIndex={-1}
                 aria-labelledby={`${anchor(item)}-title`}
@@ -222,7 +227,7 @@ export default function Experiencias({
                       reversed ? "md:col-start-1" : "md:col-start-2",
                     )}
                   />
-                  {item.imagemUrl && (
+                  {Boolean(hasImages) && (
                     <figure
                       className={cn(
                         "experience-figure self-center md:row-span-4 md:row-start-1",

@@ -14,6 +14,7 @@ import { useI18n } from "@/i18n/provider";
 import {
   experienceImageSettings,
   hasDefaultExperienceLogo,
+  hasSecondaryExperienceImage,
 } from "@/lib/experience-media";
 import { cn } from "@/lib/utils";
 
@@ -23,17 +24,30 @@ export default function ExperienceGallery({ item }) {
     hasDefaultExperienceLogo(item) && item.imagemLogoPadrao !== false;
   const slides = [
     ...(isMatmov
-      ? [{ url: "/matmov.png", alt: ui("Logo do MatMov"), logo: true }]
-      : []),
-    {
-      url: item.imagemUrl,
-      alt: item.imagemAlt || ui("Imagem do projeto {0}", { 0: item.titulo }),
-      primary: true,
-    },
-    ...(item.imagemDupla &&
-    (item.imagemSecundariaId || item.imagemSecundariaUrl)
       ? [
           {
+            key: "logo",
+            url: "/matmov.png",
+            alt: ui("Logo do MatMov"),
+            logo: true,
+          },
+        ]
+      : []),
+    ...(item.imagemUrl
+      ? [
+          {
+            key: "primary",
+            url: item.imagemUrl,
+            alt:
+              item.imagemAlt || ui("Imagem do projeto {0}", { 0: item.titulo }),
+            primary: true,
+          },
+        ]
+      : []),
+    ...(hasSecondaryExperienceImage(item)
+      ? [
+          {
+            key: "secondary",
             url:
               item.imagemSecundariaUrl ||
               `/api/media/${item.imagemSecundariaId}`,
@@ -43,8 +57,15 @@ export default function ExperienceGallery({ item }) {
           },
         ]
       : []),
+    ...(item.imagensAdicionais || []).map(({ assetId, alt }) => ({
+      key: assetId,
+      url: `/api/media/${assetId}`,
+      alt: alt || ui("Outra imagem de {0}", { 0: item.titulo }),
+    })),
   ];
+  const uniform = item.imagensUniformes === true;
   const [api, setApi] = useState(null);
+  const [selected, setSelected] = useState(0);
   const [paused, setPaused] = useState(true);
   const container = useRef(null);
   const progress = useRef(null);
@@ -61,6 +82,7 @@ export default function ExperienceGallery({ item }) {
   useEffect(() => {
     if (!api) return;
     function update() {
+      setSelected(api.selectedScrollSnap());
       elapsed.current = 0;
       if (progress.current) progress.current.style.transform = "scaleX(0)";
     }
@@ -107,18 +129,22 @@ export default function ExperienceGallery({ item }) {
   function frame(slide) {
     const { adjustment, focus } = slide.primary
       ? experienceImageSettings(item)
-      : { adjustment: item.imagemAjuste, focus: 50 };
-    const withMargin = slide.logo || adjustment === "contain";
+      : { adjustment: item.imagemAjuste || "natural", focus: 50 };
+    const natural =
+      slides.length > 1 && !uniform && !slide.logo && adjustment === "natural";
+    const withMargin = !uniform && (slide.logo || adjustment === "contain");
+    const cover = uniform || (!withMargin && adjustment === "cover");
     return (
       <div
         className={cn(
-          "experience-image-frame relative grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-sm",
+          "experience-image-frame relative grid w-full place-items-center overflow-hidden rounded-sm",
+          !natural && "aspect-[4/3]",
           slide.logo && "border border-timeline bg-[#f8f8f6]",
-          !isMatmov && adjustment === "contain" && "border border-timeline",
+          !isMatmov && withMargin && "border border-timeline",
         )}
         style={{
           backgroundColor:
-            !slide.logo && adjustment === "contain" ? item.imagemBg : undefined,
+            !slide.logo && withMargin ? item.imagemBg : undefined,
         }}
       >
         {/* biome-ignore lint/performance/noImgElement: authenticated previews need the media session. */}
@@ -128,17 +154,12 @@ export default function ExperienceGallery({ item }) {
           loading="lazy"
           decoding="async"
           className={cn(
-            "absolute inset-0 block h-full w-full",
+            "block w-full",
+            natural ? "aspect-[auto_4/3] h-auto" : "absolute inset-0 h-full",
             withMargin && "p-[15%]",
-            !withMargin && adjustment === "cover"
-              ? "object-cover"
-              : "object-contain",
+            cover ? "object-cover" : "object-contain",
           )}
-          style={
-            !withMargin && adjustment === "cover"
-              ? { objectPosition: `center ${focus}%` }
-              : undefined
-          }
+          style={cover ? { objectPosition: `center ${focus}%` } : undefined}
         />
       </div>
     );
@@ -161,19 +182,25 @@ export default function ExperienceGallery({ item }) {
           aria-label={ui("Imagens de {0}", { 0: item.titulo })}
         >
           <div className="relative">
+            {/* Let the selected slide set the viewport height in the natural layout. */}
             <CarouselContent>
-              {slides.map((slide) => (
-                <CarouselItem key={slide.url}>{frame(slide)}</CarouselItem>
+              {slides.map((slide, index) => (
+                <CarouselItem
+                  key={slide.key}
+                  className={cn(!uniform && index !== selected && "h-0")}
+                >
+                  {frame(slide)}
+                </CarouselItem>
               ))}
             </CarouselContent>
             <CarouselPrevious
               variant="default"
-              className="left-2 size-11 md:[@media(pointer:fine)]:hidden"
+              className="left-2 size-11"
               aria-label={ui("Imagem anterior")}
             />
             <CarouselNext
               variant="default"
-              className="right-2 size-11 md:[@media(pointer:fine)]:hidden"
+              className="right-2 size-11"
               aria-label={ui("Próxima imagem")}
             />
             <div

@@ -215,6 +215,7 @@ export function assetIds(payload) {
   return [
     payload?.imagemId,
     payload?.imagemSecundariaId,
+    ...(payload?.imagensAdicionais || []).map(({ assetId }) => assetId),
     payload?.credencialId,
     ...portraitAssetFields.map((key) => payload?.[key]),
     ...Object.values(payload?.aboutImages || {}),

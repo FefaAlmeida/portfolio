@@ -8,6 +8,7 @@ test("uploaded experience photos form a carousel for that activity", async ({
   const title = `Galeria extracurricular ${info.project.name}`;
   const primary = "Foto principal do teste";
   const secondary = "Segunda foto do teste";
+  const third = "Terceira foto do teste";
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/admin");
@@ -33,27 +34,60 @@ test("uploaded experience photos form a carousel for that activity", async ({
   await completeReview(page);
   const originalImage = await primaryPhoto.getAttribute("src");
   expect(originalImage).toMatch(/^\/api\/media\//);
-  const addPhoto = page.getByLabel("Adicionar segunda imagem à galeria", {
+  const addPhoto = page.getByLabel("Adicionar imagens à galeria", {
     exact: true,
   });
   await expect(addPhoto).toBeVisible();
-  await addPhoto.setInputFiles("../backend/seed/images/mat_mov.jpeg");
+  await addPhoto.setInputFiles([
+    "../backend/seed/images/mat_mov.jpeg",
+    "../backend/seed/images/juventudes.jpeg",
+  ]);
   await expect(
-    page.getByRole("img", { name: "Segunda imagem", exact: true }),
+    page.getByRole("img", { name: "Imagem adicional 2", exact: true }),
   ).toBeVisible();
   await expect(primaryPhoto).toHaveAttribute("src", originalImage);
   await page
-    .getByLabel("Texto alternativo da segunda imagem", { exact: true })
+    .getByLabel("Texto alternativo da imagem adicional 1", { exact: true })
     .fill(secondary);
+  await page
+    .getByLabel("Texto alternativo da imagem adicional 2", { exact: true })
+    .fill(third);
 
   const preview = page.getByRole("dialog", { name: "Preview do item" });
-  await page.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect(
-    preview
-      .getByRole("region", { name: `Imagens de ${title}` })
-      .getByRole("img"),
-  ).toHaveCount(2);
-  await page.getByRole("button", { name: "Fechar prévia" }).click();
+  const previewButton = page.getByRole("button", {
+    name: "Preview",
+    exact: true,
+  });
+  const closePreview = page.getByRole("button", { name: "Fechar prévia" });
+  const uniform = page.getByRole("checkbox", { name: /Padronizar tamanho/ });
+  await expect(uniform).not.toBeChecked();
+  await previewButton.click();
+  const previewCarousel = preview.getByRole("region", {
+    name: `Imagens de ${title}`,
+  });
+  const previewFirst = previewCarousel.getByRole("img", { name: primary });
+  await expect(previewFirst).toHaveCSS("object-fit", "contain");
+  const viewport = previewCarousel.locator('[data-slot="carousel-content"]');
+  await expect
+    .poll(() => previewFirst.evaluate((image) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  const firstHeight = await viewport.evaluate(
+    (element) => element.clientHeight,
+  );
+  await previewCarousel.press("ArrowRight");
+  await expect
+    .poll(() => viewport.evaluate((element) => element.clientHeight))
+    .toBeGreaterThan(firstHeight);
+  await closePreview.click();
+  await uniform.check();
+  await previewButton.click();
+  const previewImages = previewCarousel.getByRole("img");
+  await expect(previewImages).toHaveCount(3);
+  for (const image of await previewImages.all()) {
+    await expect(image).toHaveCSS("object-fit", "cover");
+    await expect(image.locator("..")).toHaveCSS("aspect-ratio", "4 / 3");
+  }
+  await closePreview.click();
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
   await completeReview(page);
 
@@ -62,6 +96,11 @@ test("uploaded experience photos form a carousel for that activity", async ({
   expect(activity).toBeDefined();
   try {
     expect(activity.imagemUrl).toBe(originalImage);
+    expect(activity.imagensUniformes).toBe(true);
+    expect(activity.imagensAdicionais).toHaveLength(2);
+    const [secondImage, thirdImage] = activity.imagensAdicionais.map(
+      ({ assetId }) => `/api/media/${assetId}`,
+    );
     for (const [path, region, play, pause] of [
       [
         "/",
@@ -82,22 +121,28 @@ test("uploaded experience photos form a carousel for that activity", async ({
         .getByRole("region", { name: `${region} ${title}` });
       const first = carousel.getByRole("img", { name: primary });
       const second = carousel.getByRole("img", { name: secondary });
-      await carousel.scrollIntoViewIfNeeded();
+      const last = carousel.getByRole("img", { name: third });
       await expect(first).toHaveAttribute("src", activity.imagemUrl);
-      await expect(second).toHaveAttribute("src", activity.imagemSecundariaUrl);
-      await expect(first).toBeInViewport({ ratio: 0.5 });
+      await expect(second).toHaveAttribute("src", secondImage);
+      await expect(last).toHaveAttribute("src", thirdImage);
+      await expect(async () => {
+        await carousel.scrollIntoViewIfNeeded();
+        await expect(first).toBeInViewport({ ratio: 0.5, timeout: 1000 });
+      }).toPass({ timeout: 6500 });
       await carousel.press("ArrowRight");
       await expect(second).toBeInViewport({ ratio: 0.5 });
       await expect
         .poll(() => second.evaluate((image) => image.naturalWidth))
         .toBeGreaterThan(0);
+      await carousel.press("ArrowRight");
+      await expect(last).toBeInViewport({ ratio: 0.5 });
       await carousel.getByRole("button", { name: play }).click();
       await expect(first).toBeInViewport({ ratio: 0.5, timeout: 6500 });
       await carousel.getByRole("button", { name: pause }).click();
       await expect(
         page
           .locator("#experiencia-exp-03")
-          .locator(`img[src="${activity.imagemSecundariaUrl}"]`),
+          .locator(`img[src="${secondImage}"]`),
       ).toHaveCount(0);
     }
   } finally {

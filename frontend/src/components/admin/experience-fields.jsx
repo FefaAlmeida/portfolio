@@ -45,37 +45,50 @@ export default function ExperienceFields({
         </label>
       )}
       <label className="admin-field">
-        {ui("Enquadramento da imagem")}
-        <select
-          value={adjustment}
+        <span>{ui("Padronizar tamanho das imagens (4:3 com recorte)")}</span>
+        <input
+          type="checkbox"
+          checked={draft.imagensUniformes === true}
           disabled={disabled}
-          onChange={(event) => {
-            const value = event.target.value;
-            changeDraft((old) => {
-              const next = { ...old, imagemAjuste: value };
-              if (id === "exp-01" && old.imagemFoco == null) {
-                if (value === "natural") next.imagemFoco = null;
-                if (
-                  initial?.imagemFoco === undefined &&
-                  value ===
-                    experienceImageSettings({ ...initial, id }).adjustment
-                ) {
-                  next.imagemAjuste = initial?.imagemAjuste;
-                  delete next.imagemFoco;
-                }
-              }
-              return next;
-            });
-          }}
-        >
-          <option value="natural">{ui("Preservar proporção original")}</option>
-          <option value="contain">
-            {ui("Imagem inteira com margem (logos)")}
-          </option>
-          <option value="cover">{ui("Preencher com recorte")}</option>
-        </select>
+          onChange={(event) => change("imagensUniformes", event.target.checked)}
+        />
       </label>
-      {adjustment === "cover" && (
+      {!draft.imagensUniformes && (
+        <label className="admin-field">
+          {ui("Enquadramento da imagem")}
+          <select
+            value={adjustment}
+            disabled={disabled}
+            onChange={(event) => {
+              const value = event.target.value;
+              changeDraft((old) => {
+                const next = { ...old, imagemAjuste: value };
+                if (id === "exp-01" && old.imagemFoco == null) {
+                  if (value === "natural") next.imagemFoco = null;
+                  if (
+                    initial?.imagemFoco === undefined &&
+                    value ===
+                      experienceImageSettings({ ...initial, id }).adjustment
+                  ) {
+                    next.imagemAjuste = initial?.imagemAjuste;
+                    delete next.imagemFoco;
+                  }
+                }
+                return next;
+              });
+            }}
+          >
+            <option value="natural">
+              {ui("Preservar proporção original")}
+            </option>
+            <option value="contain">
+              {ui("Imagem inteira com margem (logos)")}
+            </option>
+            <option value="cover">{ui("Preencher com recorte")}</option>
+          </select>
+        </label>
+      )}
+      {!draft.imagensUniformes && adjustment === "cover" && (
         <label className="admin-field">
           <span>
             {ui("Posição vertical do recorte")} · {focus}%

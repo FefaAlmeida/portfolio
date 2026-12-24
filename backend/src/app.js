@@ -259,7 +259,13 @@ export function createApp({
   app.get("/api/site", (req, res) => res.json(getSite(db).publishedByLocale[req.query.locale === "en-US" ? "en-US" : "pt-BR"]));
   function validateAssets(payload) {
     let videos = 0;
-    const images = [payload.imagemId, payload.imagemSecundariaId, ...portraitAssetFields.map((key) => payload[key]), ...Object.values(payload.aboutImages || {})];
+    const images = new Set([
+      payload.imagemId,
+      payload.imagemSecundariaId,
+      ...(payload.imagensAdicionais || []).map(({ assetId }) => assetId),
+      ...portraitAssetFields.map((key) => payload[key]),
+      ...Object.values(payload.aboutImages || {}),
+    ]);
     const resumes = resumeAssetFields.map((key) => payload[key]);
     for (const id of assetIds(payload)) {
       const asset = db
@@ -267,7 +273,7 @@ export function createApp({
         .get(id);
       if (
         !asset ||
-        (images.includes(id) && !asset.mime.startsWith("image/")) ||
+        (images.has(id) && !asset.mime.startsWith("image/")) ||
         (resumes.includes(id) && asset.mime !== "application/pdf")
       )
         throw Object.assign(new Error("Arquivo inválido ou não encontrado."), {

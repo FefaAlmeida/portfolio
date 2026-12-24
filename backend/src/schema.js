@@ -222,6 +222,10 @@ export const schemas = {
       imagemDupla: z.boolean().default(false),
       imagemSecundariaId: id,
       imagemSecundariaAlt: short.default(""),
+      imagensAdicionais: z.array(z.object({ assetId: z.string().uuid(), alt: short.optional() }))
+        .refine((images) => new Set(images.map(({ assetId }) => assetId)).size === images.length)
+        .optional(),
+      imagensUniformes: z.boolean().optional(),
       imagemAjuste: z.enum(["natural", "contain", "cover"]).default("natural"),
       imagemFoco: z.number().int().min(0).max(100).nullable().optional(),
       imagemLogoPadrao: z.boolean().optional(),

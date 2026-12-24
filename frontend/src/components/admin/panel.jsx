@@ -599,25 +599,29 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
     setDraft(normalized);
     setBaseline(draftFingerprint(projectPayload(normalized)));
   }
-  async function upload(file, accept, onUpload) {
-    if (!file) return;
+  async function upload(files, accept, onUpload) {
+    if (!files.length) return;
     await run(async () => {
-      if (file.size > 10 * 1024 * 1024)
-        throw new Error(ui("O arquivo deve ter no máximo 10 MB."));
-      if (file.type && !accept.split(",").includes(file.type))
-        throw new Error(ui("Selecione um arquivo no formato indicado."));
-      const form = new FormData();
-      form.append("file", file);
-      const result = await mutation("/admin/uploads", "POST", form);
-      if (result.imagemBg)
-        setImageColors((colors) => ({
-          ...colors,
-          [result.id]: result.imagemBg,
-        }));
-      if (!accept.split(",").includes(result.mime))
-        throw new Error(ui("Selecione um arquivo no formato indicado."));
-      onUpload(result.id);
-      setNotice(ui("Arquivo enviado. Salve o item para vinculá-lo."));
+      for (const file of files) {
+        if (file.size > 10 * 1024 * 1024)
+          throw new Error(ui("O arquivo deve ter no máximo 10 MB."));
+        if (file.type && !accept.split(",").includes(file.type))
+          throw new Error(ui("Selecione um arquivo no formato indicado."));
+      }
+      for (const file of files) {
+        const form = new FormData();
+        form.append("file", file);
+        const result = await mutation("/admin/uploads", "POST", form);
+        if (result.imagemBg)
+          setImageColors((colors) => ({
+            ...colors,
+            [result.id]: result.imagemBg,
+          }));
+        if (!accept.split(",").includes(result.mime))
+          throw new Error(ui("Selecione um arquivo no formato indicado."));
+        onUpload(result.id);
+        setNotice(ui("Arquivo enviado. Salve o item para vinculá-lo."));
+      }
     });
   }
   function fileField(
@@ -627,12 +631,13 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
       original = portraitSources[key],
       assetId = draft[key],
       onChange = (id) => update(key, id),
+      image = Boolean(original) ||
+        ["imagemId", "imagemSecundariaId"].includes(key),
+      multiple = false,
     } = {},
   ) {
     const isResume = Object.hasOwn(resumeFiles, key);
-    const isImage =
-      !isResume &&
-      (Boolean(original) || ["imagemId", "imagemSecundariaId"].includes(key));
+    const isImage = !isResume && image;
     const accept = isImage
       ? imageTypes
       : isResume
@@ -660,8 +665,10 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
             id={key}
             type="file"
             accept={accept}
+            multiple={multiple}
+            disabled={busy}
             onChange={(e) => {
-              upload(e.target.files?.[0], accept, (id) => {
+              upload(Array.from(e.target.files || []), accept, (id) => {
                 if (key === "credencialId") {
                   changeDraft((old) => ({
                     ...old,
@@ -691,7 +698,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
             {(!isResume || assetId) && (
               <button
                 type="button"
-                disabled={!assetId}
+                disabled={busy || !assetId}
                 onClick={() => onChange(null)}
               >
                 {ui(
@@ -1779,25 +1786,109 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                           field("periodo", ui("Período descritivo"))}
                         {fileField("imagemId", "Foto principal")}
                         {field("imagemAlt", ui("Texto alternativo"))}
-                        {fileField(
-                          "imagemSecundariaId",
-                          draft.imagemSecundariaId
-                            ? "Segunda imagem"
-                            : "Adicionar segunda imagem à galeria",
-                          {
+                        {draft.imagemSecundariaId &&
+                          fileField("imagemSecundariaId", "Segunda imagem", {
                             onChange: (assetId) =>
                               changeDraft((old) => ({
                                 ...old,
                                 imagemSecundariaId: assetId,
                                 imagemDupla: Boolean(assetId),
                               })),
-                          },
-                        )}
+                          })}
                         {draft.imagemSecundariaId &&
                           field(
                             "imagemSecundariaAlt",
                             ui("Texto alternativo da segunda imagem"),
                           )}
+                        {(draft.imagensAdicionais || []).map(
+                          ({ assetId, alt }, index) => (
+                            <div key={assetId}>
+                              {fileField(
+                                `experience-image-${assetId}`,
+                                ui("Imagem adicional {0}", { 0: index + 1 }),
+                                {
+                                  assetId,
+                                  image: true,
+                                  onChange: (nextId) =>
+                                    changeDraft((old) => {
+                                      const images =
+                                        old.imagensAdicionais || [];
+                                      if (
+                                        images.some(
+                                          (image) => image.assetId === nextId,
+                                        )
+                                      )
+                                        return old;
+                                      return {
+                                        ...old,
+                                        imagensAdicionais: nextId
+                                          ? images.map((image) =>
+                                              image.assetId === assetId
+                                                ? { ...image, assetId: nextId }
+                                                : image,
+                                            )
+                                          : images.filter(
+                                              (image) =>
+                                                image.assetId !== assetId,
+                                            ),
+                                      };
+                                    }),
+                                },
+                              )}
+                              <label className="admin-field">
+                                {ui(
+                                  "Texto alternativo da imagem adicional {0}",
+                                  { 0: index + 1 },
+                                )}
+                                <input
+                                  value={alt || ""}
+                                  maxLength={500}
+                                  disabled={busy}
+                                  onChange={(event) => {
+                                    const value = event.target.value;
+                                    changeDraft(
+                                      (old) => ({
+                                        ...old,
+                                        imagensAdicionais:
+                                          old.imagensAdicionais.map((image) =>
+                                            image.assetId === assetId
+                                              ? {
+                                                  ...image,
+                                                  alt: value || undefined,
+                                                }
+                                              : image,
+                                          ),
+                                      }),
+                                      `experience-alt-${assetId}`,
+                                    );
+                                  }}
+                                />
+                              </label>
+                            </div>
+                          ),
+                        )}
+                        {fileField(
+                          "experience-gallery-upload",
+                          ui("Adicionar imagens à galeria"),
+                          {
+                            image: true,
+                            multiple: true,
+                            onChange: (assetId) =>
+                              changeDraft((old) => {
+                                const images = old.imagensAdicionais || [];
+                                if (
+                                  images.some(
+                                    (image) => image.assetId === assetId,
+                                  )
+                                )
+                                  return old;
+                                return {
+                                  ...old,
+                                  imagensAdicionais: [...images, { assetId }],
+                                };
+                              }),
+                          },
+                        )}
                         {rich("descricao", ui("Descrição"))}
                         <ExperienceFields
                           id={selected?.id}

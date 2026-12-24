@@ -184,7 +184,7 @@ O conteúdo público usa `/` (`pt-BR`) e `/en` (`en-US`). O painel tem idioma de
 
 A seção usa a composição editorial da landing-v3, com linha do tempo na ordem definida no painel. Os indicadores fazem parte dos parágrafos de `descricao`: use o botão **Negrito** do editor para deixá-los em rosa e negrito no editor, na prévia e no site. Não há cards nem listas separadas de resultados; o campo legado `resultados` permanece no esquema apenas por compatibilidade.
 
-`siteUrl`, `instagramUrl`, `imagemLegenda` e `imagemAjuste` (`natural`, `contain` ou `cover`) continuam editáveis. `imagemDupla` habilita uma segunda foto na galeria quando `imagemSecundariaId` está preenchido, sem imagens provisórias. A galeria do MatMov combina seu logo com a foto cadastrada, com navegação, pausa e progresso; a troca automática respeita movimento reduzido e pausa fora da tela. Os links publicados das cinco experiências seguem os endereços da referência.
+`siteUrl`, `instagramUrl`, `imagemLegenda` e `imagemAjuste` (`natural`, `contain` ou `cover`) continuam editáveis. Use **Adicionar imagens à galeria** para enviar quantas fotos quiser e **Padronizar tamanho das imagens** para exibi-las com recorte em 4:3. Com a proporção original, a altura acompanha cada foto. A antiga segunda imagem continua vinculada e editável. A galeria do MatMov inclui seu logo quando essa opção está habilitada. A troca automática respeita movimento reduzido e pausa fora da tela.
 
 A página pública e seus modais usam Tailwind e os componentes em `frontend/src/components/ui`. `globals.css` contém apenas imports, tokens dos temas, regras base e keyframes das bolhas; os antigos `projects.css` e `experiences.css` foram removidos. O painel administrativo mantém sua folha de layout própria.
 
