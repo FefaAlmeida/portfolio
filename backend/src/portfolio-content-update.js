@@ -8,14 +8,14 @@ import { schemas } from "./schema.js";
 import { translateSeed } from "./seed-translations.js";
 import { identifyBlocks } from "./translate.js";
 
-const previousPitch = {
+const rolePitches = {
   wisen: {
-    "pt-BR": "Use notícias reais para entender conceitos, conectar acontecimentos e revisar o que aprendeu.",
-    "en-US": "Use real news stories to understand concepts, connect events, and review what you’ve learned.",
+    "pt-BR": "Pesquisei e desenvolvi uma plataforma de aprendizagem com notícias.",
+    "en-US": "I researched and built a platform for learning from the news.",
   },
   "lector-hub": {
-    "pt-BR": "Plataforma para gestão de acervos bibliográficos, conectando leitores e bibliotecários com controle de empréstimos e comunidade interativa.",
-    "en-US": "A platform for managing library collections that connects readers and librarians through loan management and an interactive community.",
+    "pt-BR": "Coordenei o projeto e atuei no back-end do sistema de empréstimos.",
+    "en-US": "I coordinated the project and worked on the library system’s back end.",
   },
 };
 
@@ -28,10 +28,6 @@ function updateEntry(serialized, id, locale) {
   if (!serialized) return serialized;
   const entry = JSON.parse(serialized);
   const original = JSON.stringify(entry);
-  if (previousPitch[id] && previousPitch[id][locale] === entry.pitch) {
-    const seed = locale === "pt-BR" ? content.projetos.find((item) => item.id === id) : projectsEn[id];
-    entry.pitch = seed.pitch;
-  }
   if (id === "exp-02" && (!entry.inicio || entry.inicio === "2025-07") &&
       (!entry.fim || entry.fim === "2025-12")) {
     const seed = content.experiencias.find((item) => item.id === id);
@@ -62,7 +58,7 @@ export function updatePortfolioContent(db) {
   `);
   const save = db.prepare("UPDATE entries SET draft=?, published=?, revision=revision+1 WHERE id=?");
   const saveEnglish = db.prepare("UPDATE entry_i18n SET draft_en=?, published_en=? WHERE entry_id=?");
-  for (const id of ["wisen", "lector-hub", "exp-02", "exp-03"]) {
+  for (const id of ["exp-02", "exp-03"]) {
     const row = find.get(id);
     if (!row) continue;
     const draft = updateEntry(row.draft, id, "pt-BR");
@@ -144,7 +140,7 @@ function revisePublishedCopy(kind, serialized, fields, correspondingVersion) {
   return JSON.stringify(schemas[kind].parse(identifyBlocks(kind, next, correspondingVersion || current)));
 }
 
-export function updatePublishedCopy(db) {
+export function updatePublishedCopy(db, copy = publishedCopy, revise = revisePublishedCopy) {
   // Match the previous public text field by field, ignoring internal editor IDs.
   const find = db.prepare(`
     SELECT e.draft, e.published, i.draft_en, i.published_en
@@ -154,17 +150,32 @@ export function updatePublishedCopy(db) {
   `);
   const save = db.prepare("UPDATE entries SET draft=?, published=?, revision=revision+1 WHERE id=?");
   const saveEnglish = db.prepare("UPDATE entry_i18n SET draft_en=?, published_en=? WHERE entry_id=?");
-  for (const [kind, entries] of Object.entries(publishedCopy)) {
+  for (const [kind, entries] of Object.entries(copy)) {
     for (const [id, fields] of Object.entries(entries)) {
       const row = find.get(kind, id);
       if (!row) continue;
-      const pt = revisePublishedCopy(kind, row.published, fields["pt-BR"]);
-      const en = revisePublishedCopy(kind, row.published_en, fields["en-US"], JSON.parse(pt));
+      const pt = revise(kind, row.published, fields["pt-BR"]);
+      const en = revise(kind, row.published_en, fields["en-US"], JSON.parse(pt));
       if (pt === row.published && en === row.published_en) continue;
       save.run(row.draft === row.published ? pt : row.draft, pt, id);
       saveEnglish.run(row.draft_en === row.published_en ? en : row.draft_en, en, id);
     }
   }
+}
+
+export function restoreProjectSummaries(db) {
+  const projetos = Object.fromEntries(Object.entries(rolePitches).map(([id, pitches]) => {
+    const project = content.projetos.find((item) => item.id === id);
+    return [id, {
+      "pt-BR": { previous: pitches["pt-BR"], summary: project.pitch },
+      "en-US": { previous: pitches["en-US"], summary: projectsEn[id].pitch },
+    }];
+  }));
+  updatePublishedCopy(db, { projetos }, (_kind, serialized, { previous, summary }) => {
+    if (!serialized) return serialized;
+    const entry = JSON.parse(serialized);
+    return entry.pitch === previous ? JSON.stringify({ ...entry, pitch: summary }) : serialized;
+  });
 }
 
 export function alignPublishedPortfolio(db) {

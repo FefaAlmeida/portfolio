@@ -4,7 +4,7 @@
       "id": "wisen",
       "titulo": "Wisen",
       "subtitulo": "Plataforma de aprendizagem a partir de notícias",
-      "pitch": "Pesquisei e desenvolvi uma plataforma de aprendizagem com notícias.",
+      "pitch": "Use notícias reais para entender conceitos, conectar acontecimentos e revisar o que aprendeu.",
       "imagemBg": "#DAD6CF",
       "tagDireita": "FINALIZADO",
       "tecnologias": [
@@ -119,7 +119,7 @@
       "id": "lector-hub",
       "titulo": "Lector Hub",
       "subtitulo": "Sistema Inteligente de Gestão de Bibliotecas",
-      "pitch": "Coordenei o projeto e atuei no back-end do sistema de empréstimos.",
+      "pitch": "Plataforma para gestão de acervos bibliográficos, conectando leitores e bibliotecários com controle de empréstimos e comunidade interativa.",
       "imagemBg": "#460D14",
       "tagDireita": "FINALIZADO",
       "tecnologias": [

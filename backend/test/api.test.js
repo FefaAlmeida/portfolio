@@ -617,7 +617,7 @@ test("the portfolio migration aligns published Wisen and the experience order wh
   assert.equal(pt.linkDeploy, published.linkDeploy);
   assert.equal(pt.capaId, published.capaId);
   assert.equal(en.capaId, published.capaId);
-  assert.equal(en.pitch, "I researched and built a platform for learning from the news.");
+  assert.equal(en.pitch, "Use real news stories to understand concepts, connect events, and review what you’ve learned.");
   assert.equal(db.prepare("SELECT draft FROM entries WHERE id='wisen'").get().draft, draft);
   assert.deepEqual((await agent.get("/api/experiencias").expect(200)).body.map(({ id }) => id),
     ["exp-01", "exp-02", "exp-04", "exp-05", "exp-03"]);
@@ -658,6 +658,39 @@ test("published copy migration replaces legacy values and preserves independent 
 
   openDatabase(path.join(directory, "live.sqlite")).close();
   assert.deepEqual(read.get("exp-03"), migrated);
+});
+
+test("project summary migration restores both public summaries and preserves the gallery and independent edits", async () => {
+  await seed(db, storage);
+  const read = db.prepare(`
+    SELECT e.draft, e.published, i.draft_en, i.published_en
+    FROM entries e JOIN entry_i18n i ON i.entry_id=e.id WHERE e.id=?
+  `);
+  const wisen = read.get("wisen");
+  const lector = read.get("lector-hub");
+  const withPitch = (serialized, pitch) => JSON.stringify({ ...JSON.parse(serialized), pitch });
+  const wisenPt = withPitch(wisen.published, "Pesquisei e desenvolvi uma plataforma de aprendizagem com notícias.");
+  const wisenEn = withPitch(wisen.published_en, "I researched and built a platform for learning from the news.");
+  const lectorPt = withPitch(lector.published, "Coordenei o projeto e atuei no back-end do sistema de empréstimos.");
+  const lectorEn = withPitch(lector.published_en, "I coordinated the project and worked on the library system’s back end.");
+  const customDraft = withPitch(lector.draft, "Resumo em revisão");
+  const save = db.prepare("UPDATE entries SET draft=?, published=? WHERE id=?");
+  const saveEnglish = db.prepare("UPDATE entry_i18n SET draft_en=?, published_en=? WHERE entry_id=?");
+  save.run(wisenPt, wisenPt, "wisen");
+  save.run(customDraft, lectorPt, "lector-hub");
+  saveEnglish.run(wisenEn, wisenEn, "wisen");
+  saveEnglish.run(lectorEn, lectorEn, "lector-hub");
+  db.prepare("DELETE FROM migrations WHERE version=15").run();
+
+  openDatabase(path.join(directory, "live.sqlite")).close();
+  for (const [id, original] of [["wisen", wisen], ["lector-hub", lector]]) {
+    const actual = read.get(id);
+    assert.deepEqual(JSON.parse(actual.published), JSON.parse(original.published));
+    assert.deepEqual(JSON.parse(actual.published_en), JSON.parse(original.published_en));
+    assert.deepEqual(JSON.parse(actual.draft_en), JSON.parse(original.draft_en));
+  }
+  assert.deepEqual(JSON.parse(read.get("wisen").draft), JSON.parse(wisen.draft));
+  assert.equal(read.get("lector-hub").draft, customDraft);
 });
 
 test("all skill group and education headings save and publish in both languages", async () => {
