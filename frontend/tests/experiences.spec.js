@@ -24,21 +24,24 @@ test("uploaded experience photos form a carousel for that activity", async ({
     .getByRole("combobox", { name: "Visibilidade" })
     .selectOption("publico");
   await page
-    .getByLabel("Imagem da experiência", { exact: true })
+    .getByLabel("Foto principal", { exact: true })
     .setInputFiles("../backend/seed/images/nossa_casinha.jpeg");
-  await expect(
-    page.getByRole("img", { name: "Imagem da experiência" }),
-  ).toBeVisible();
+  const primaryPhoto = page.getByRole("img", { name: "Foto principal" });
+  await expect(primaryPhoto).toBeVisible();
   await page.getByLabel("Texto alternativo", { exact: true }).fill(primary);
-  await page
-    .getByRole("checkbox", { name: "Adicionar segunda imagem à galeria" })
-    .check();
-  await page
-    .getByLabel("Segunda imagem", { exact: true })
-    .setInputFiles("../backend/seed/images/mat_mov.jpeg");
+  await page.getByRole("button", { name: "Salvar", exact: true }).click();
+  await completeReview(page);
+  const originalImage = await primaryPhoto.getAttribute("src");
+  expect(originalImage).toMatch(/^\/api\/media\//);
+  const addPhoto = page.getByLabel("Adicionar segunda imagem à galeria", {
+    exact: true,
+  });
+  await expect(addPhoto).toBeVisible();
+  await addPhoto.setInputFiles("../backend/seed/images/mat_mov.jpeg");
   await expect(
     page.getByRole("img", { name: "Segunda imagem", exact: true }),
   ).toBeVisible();
+  await expect(primaryPhoto).toHaveAttribute("src", originalImage);
   await page
     .getByLabel("Texto alternativo da segunda imagem", { exact: true })
     .fill(secondary);
@@ -58,6 +61,7 @@ test("uploaded experience photos form a carousel for that activity", async ({
   const activity = entries.find(({ titulo }) => titulo === title);
   expect(activity).toBeDefined();
   try {
+    expect(activity.imagemUrl).toBe(originalImage);
     for (const [path, region, play, pause] of [
       [
         "/",

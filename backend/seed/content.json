@@ -111,6 +111,15 @@
                 "text": "Criei o Wisen como meu TCC no SENAI e conduzi a pesquisa e o desenvolvimento da plataforma. O Wisen transforma a leitura de notícias em uma oportunidade de aprender. A partir de uma notícia real, o leitor pode entender o contexto do acontecimento, explorar os conceitos relacionados e revisar o que aprendeu."
               }
             ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A plataforma tem integração com o Mercado Pago para processar pagamentos."
+              }
+            ]
           }
         ]
       }

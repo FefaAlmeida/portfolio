@@ -178,6 +178,31 @@ export function restoreProjectSummaries(db) {
   });
 }
 
+export function addWisenPaymentIntegration(db) {
+  const projetos = {
+    wisen: {
+      "pt-BR": "A plataforma tem integração com o Mercado Pago para processar pagamentos.",
+      "en-US": "The platform integrates with Mercado Pago to process payments.",
+    },
+  };
+  updatePublishedCopy(db, { projetos }, (kind, serialized, text, correspondingVersion) => {
+    if (!serialized) return serialized;
+    const current = JSON.parse(serialized);
+    if (/Mercado Pago/i.test(JSON.stringify(current.descricao))) return serialized;
+    const next = {
+      ...current,
+      descricao: {
+        type: "doc",
+        content: [
+          ...(current.descricao?.content || []),
+          { type: "paragraph", content: [{ type: "text", text }] },
+        ],
+      },
+    };
+    return JSON.stringify(schemas[kind].parse(identifyBlocks(kind, next, correspondingVersion || current)));
+  });
+}
+
 export function alignPublishedPortfolio(db) {
   const row = db.prepare(`
     SELECT e.draft, e.published, i.draft_en, i.published_en

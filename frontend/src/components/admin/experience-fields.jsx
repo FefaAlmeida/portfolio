@@ -33,19 +33,16 @@ export default function ExperienceFields({
           />
         </label>
       )}
-      <label className="admin-field">
-        <span>{ui("Adicionar segunda imagem à galeria")}</span>
-        <input
-          type="checkbox"
-          checked={Boolean(draft.imagemDupla)}
-          disabled={disabled}
-          onChange={(event) => change("imagemDupla", event.target.checked)}
-        />
-      </label>
-      {draft.imagemDupla && !draft.imagemSecundariaId && (
-        <p className="field-hint">
-          {ui("Envie a segunda imagem para exibi-la na galeria.")}
-        </p>
+      {draft.imagemSecundariaId && (
+        <label className="admin-field">
+          <span>{ui("Adicionar segunda imagem à galeria")}</span>
+          <input
+            type="checkbox"
+            checked={Boolean(draft.imagemDupla)}
+            disabled={disabled}
+            onChange={(event) => change("imagemDupla", event.target.checked)}
+          />
+        </label>
       )}
       <label className="admin-field">
         {ui("Enquadramento da imagem")}

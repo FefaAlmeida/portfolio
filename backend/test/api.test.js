@@ -17,6 +17,7 @@ import {
 } from "../src/backup.js";
 import { validDocument, schemas } from "../src/schema.js";
 import { seed } from "../src/seed.js";
+import { identifyBlocks } from "../src/translate.js";
 import previousSiteCopy from "../src/previous-site-copy.json" with { type: "json" };
 let db, directory, storage, app, agent, csrf, translationFailure;
 const origin = "http://localhost:3000";
@@ -691,6 +692,35 @@ test("project summary migration restores both public summaries and preserves the
   }
   assert.deepEqual(JSON.parse(read.get("wisen").draft), JSON.parse(wisen.draft));
   assert.equal(read.get("lector-hub").draft, customDraft);
+});
+
+test("Wisen payment integration is added to both published descriptions and preserves an independent draft", async () => {
+  await seed(db, storage);
+  const read = db.prepare(`
+    SELECT e.draft, e.published, e.revision, i.published_en
+    FROM entries e JOIN entry_i18n i ON i.entry_id=e.id WHERE e.id='wisen'
+  `);
+  const seeded = read.get();
+  const oldEnglish = JSON.parse(seeded.published_en);
+  const oldPortuguese = identifyBlocks("projetos", JSON.parse(seeded.published), oldEnglish);
+  assert.match(oldPortuguese.descricao.content.pop().content[0].text, /Mercado Pago/);
+  assert.match(oldEnglish.descricao.content.pop().content[0].text, /Mercado Pago/);
+  const draft = JSON.stringify({ ...oldPortuguese, pitch: "Resumo em revisão" });
+  db.prepare("UPDATE entries SET draft=?, published=? WHERE id='wisen'")
+    .run(draft, JSON.stringify(oldPortuguese));
+  db.prepare("UPDATE entry_i18n SET published_en=? WHERE entry_id='wisen'")
+    .run(JSON.stringify(oldEnglish));
+  db.prepare("DELETE FROM migrations WHERE version=16").run();
+
+  openDatabase(path.join(directory, "live.sqlite")).close();
+  const migrated = read.get();
+  assert.equal(migrated.draft, draft);
+  assert.equal(migrated.revision, seeded.revision + 1);
+  for (const [localized, old] of [[migrated.published, oldPortuguese], [migrated.published_en, oldEnglish]]) {
+    const updated = JSON.parse(localized);
+    assert.match(updated.descricao.content.pop().content[0].text, /Mercado Pago/);
+    assert.deepEqual(updated, old);
+  }
 });
 
 test("all skill group and education headings save and publish in both languages", async () => {

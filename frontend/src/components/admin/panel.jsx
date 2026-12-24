@@ -1777,8 +1777,27 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                         {!draft.inicio &&
                           !draft.fim &&
                           field("periodo", ui("Período descritivo"))}
-                        {fileField("imagemId", ui("Imagem da experiência"))}
+                        {fileField("imagemId", "Foto principal")}
                         {field("imagemAlt", ui("Texto alternativo"))}
+                        {fileField(
+                          "imagemSecundariaId",
+                          draft.imagemSecundariaId
+                            ? "Segunda imagem"
+                            : "Adicionar segunda imagem à galeria",
+                          {
+                            onChange: (assetId) =>
+                              changeDraft((old) => ({
+                                ...old,
+                                imagemSecundariaId: assetId,
+                                imagemDupla: Boolean(assetId),
+                              })),
+                          },
+                        )}
+                        {draft.imagemSecundariaId &&
+                          field(
+                            "imagemSecundariaAlt",
+                            ui("Texto alternativo da segunda imagem"),
+                          )}
                         {rich("descricao", ui("Descrição"))}
                         <ExperienceFields
                           id={selected?.id}
@@ -1787,18 +1806,6 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                           changeDraft={changeDraft}
                           disabled={busy}
                         />
-                        {draft.imagemDupla && (
-                          <>
-                            {fileField(
-                              "imagemSecundariaId",
-                              ui("Segunda imagem"),
-                            )}
-                            {field(
-                              "imagemSecundariaAlt",
-                              ui("Texto alternativo da segunda imagem"),
-                            )}
-                          </>
-                        )}
                       </>
                     )}
                     {kind === "premios" && (

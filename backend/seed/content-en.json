@@ -54,7 +54,10 @@
     "pitch": "Use real news stories to understand concepts, connect events, and review what you’ve learned.",
     "problema": "News stories often mention terms and events that need more context to make sense.",
     "solucao": "Wisen connects news stories, events, and concepts to explain the context and bring together resources for further study and review.",
-    "descricao": "I created Wisen as my SENAI capstone and led its research and development. Wisen turns reading the news into an opportunity to learn. Starting with a real news story, readers can understand the event’s context, explore related concepts, and review what they’ve learned.",
+    "descricao": [
+      "I created Wisen as my SENAI capstone and led its research and development. Wisen turns reading the news into an opportunity to learn. Starting with a real news story, readers can understand the event’s context, explore related concepts, and review what they’ve learned.",
+      "The platform integrates with Mercado Pago to process payments."
+    ],
     "detalhes.periodo": "2025 — Capstone",
     "detalhes.tipo": "SENAI capstone project",
     "detalhes.cicloAprendizado": "Read a news story, explore its context, study the related concepts, and review what you’ve learned.",
