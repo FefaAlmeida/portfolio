@@ -10,7 +10,7 @@ import {
   portraitWave,
 } from "./portrait-particles";
 
-const formationThreshold = 0.01;
+const formationThreshold = 0.35;
 
 function pointerPosition(event, button) {
   const bounds = button.getBoundingClientRect();
@@ -43,7 +43,7 @@ export default function ParticleScene({
     let hasDepth = false;
     let frame = 0;
     let cancelled = false;
-    let readyToForm = false;
+    let readyToForm = typeof IntersectionObserver !== "function";
     let formationStart;
     let ripple;
     let previousTime;
@@ -87,7 +87,7 @@ export default function ParticleScene({
     }
 
     function initialScatter() {
-      return readyToForm && !motion.matches ? 1 : 0;
+      return motion.matches ? 0 : 1;
     }
 
     function startFormation() {
@@ -156,17 +156,20 @@ export default function ParticleScene({
       requestDraw();
     }
 
-    const observer =
-      typeof IntersectionObserver === "function"
-        ? new IntersectionObserver(
-            ([entry]) => {
-              readyToForm = entry.intersectionRatio >= formationThreshold;
-              if (readyToForm) startFormation();
-              else updateMotion();
-            },
-            { threshold: formationThreshold },
-          )
-        : null;
+    const observer = readyToForm
+      ? null
+      : new IntersectionObserver(
+          ([entry]) => {
+            if (entry.intersectionRatio >= formationThreshold) {
+              readyToForm = true;
+              startFormation();
+            } else if (!entry.isIntersecting) {
+              readyToForm = false;
+              updateMotion();
+            }
+          },
+          { threshold: [0, formationThreshold] },
+        );
     observer?.observe(canvas);
 
     Promise.resolve()

@@ -25,7 +25,11 @@ export default function Hero({ locale = "pt-BR", content }) {
           <HeroAvatar
             locale={locale}
             name={name}
-            portraitId={value.heroPortraitId}
+            portraitUrl={
+              value.heroPortraitId
+                ? `${value.mediaBase || "/api/media"}/${value.heroPortraitId}`
+                : undefined
+            }
             portraitAlt={value.heroPortraitAlt}
           />
         </div>

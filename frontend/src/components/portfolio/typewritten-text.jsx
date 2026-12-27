@@ -28,7 +28,9 @@ export default function TypewrittenText({
   as: Element,
   text,
   emphasis,
+  decorateEmphasis,
   revealOnScroll = false,
+  trackCompletion = false,
   playing,
   letterInterval = typewritingLetterInterval,
   letterDelays,
@@ -37,6 +39,16 @@ export default function TypewrittenText({
   ...props
 }) {
   const visualRef = useRef(null);
+  const lastLetterIndex = Array.from(text.trimEnd()).length - 1;
+
+  function finishTyping({ currentTarget, target, pseudoElement }) {
+    if (
+      !pseudoElement &&
+      target.style?.getPropertyValue("--char-index") === String(lastLetterIndex)
+    ) {
+      currentTarget.dataset.typewritingComplete = "";
+    }
+  }
 
   useEffect(() => {
     if (!revealOnScroll || typeof IntersectionObserver !== "function") return;
@@ -50,7 +62,16 @@ export default function TypewrittenText({
             (entry.rootBounds?.bottom ?? window.innerHeight)
         ) {
           visual.dataset.typewriting = "pending";
+          delete visual.dataset.typewritingComplete;
+          delete visual.dataset.typewritingSkipped;
         } else if (entry.intersectionRatio >= 0.35) {
+          visual.dataset.typewriting = "playing";
+        } else if (
+          trackCompletion &&
+          !visual.hasAttribute("data-typewriting-complete") &&
+          entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0)
+        ) {
+          visual.dataset.typewritingSkipped = "";
           visual.dataset.typewriting = "playing";
         }
       },
@@ -61,8 +82,10 @@ export default function TypewrittenText({
     return () => {
       observer.disconnect();
       delete visual.dataset.typewriting;
+      delete visual.dataset.typewritingComplete;
+      delete visual.dataset.typewritingSkipped;
     };
-  }, [revealOnScroll]);
+  }, [revealOnScroll, trackCompletion]);
 
   let characterIndex = 0;
   return (
@@ -75,6 +98,7 @@ export default function TypewrittenText({
         aria-hidden="true"
         className={styles.visual}
         ref={visualRef}
+        onAnimationEnd={trackCompletion ? finishTyping : undefined}
         data-typewriting={
           playing === undefined ? undefined : playing ? "playing" : "pending"
         }
@@ -105,6 +129,7 @@ export default function TypewrittenText({
               key={start}
             >
               {letters}
+              {decorateEmphasis?.(part)}
             </span>
           ) : (
             <span key={start}>{letters}</span>

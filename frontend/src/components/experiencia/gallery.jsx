@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 const arrowClass =
   "size-11 cursor-pointer rounded-full text-white hover:bg-transparent hover:text-white dark:hover:bg-transparent focus-visible:ring-white/80 before:absolute before:inset-1.5 before:rounded-full before:border before:border-white/20 before:bg-black/55 hover:before:bg-black/75 focus-visible:before:bg-black/75 [&>svg]:relative [&>svg]:size-4 [&>svg]:stroke-[1.5]";
 
-export default function ExperienceGallery({ item }) {
+export default function ExperienceGallery({ item, mediaBase = "/api/media" }) {
   const { ui } = useI18n();
   const isMatmov =
     hasDefaultExperienceLogo(item) && item.imagemLogoPadrao !== false;
@@ -51,7 +51,7 @@ export default function ExperienceGallery({ item }) {
             key: "secondary",
             url:
               item.imagemSecundariaUrl ||
-              `/api/media/${item.imagemSecundariaId}`,
+              `${mediaBase}/${item.imagemSecundariaId}`,
             alt:
               item.imagemSecundariaAlt ||
               ui("Outra imagem de {0}", { 0: item.titulo }),
@@ -60,7 +60,7 @@ export default function ExperienceGallery({ item }) {
       : []),
     ...(item.imagensAdicionais || []).map(({ assetId, alt }) => ({
       key: assetId,
-      url: `/api/media/${assetId}`,
+      url: `${mediaBase}/${assetId}`,
       alt: alt || ui("Outra imagem de {0}", { 0: item.titulo }),
     })),
   ];

@@ -2,44 +2,54 @@
 
 import { useId } from "react";
 import ArticlePreviewCard from "@/components/card";
-import {
-  Container,
-  Section,
-  SectionHeading,
-} from "@/components/portfolio/section";
-import {
-  SectionRevealIntro,
-  useSectionReveal,
-} from "@/components/portfolio/section-reveal";
+import { Container, Section } from "@/components/portfolio/section";
+import { useSectionReveal } from "@/components/portfolio/section-reveal";
+import TypewrittenText from "@/components/portfolio/typewritten-text";
 import defaults from "@/i18n/default-site.json";
+
+const invitation = /^(Confira|Explore)\b/i;
+
+function markInvitation(part) {
+  return invitation.test(part) ? <span data-projects-invitation="" /> : null;
+}
 
 export default function Projects({
   projects = [],
   locale = "pt-BR",
   content = defaults[locale],
 }) {
-  const id = useId();
+  const titleId = useId();
+  const intro = content.projectsIntro ?? defaults[locale].projectsIntro;
   const sectionRef = useSectionReveal(
     projects,
-    content.projectsTitle,
-    content.projectsIntro,
+    undefined,
+    intro,
+    '[data-projects-intro] [aria-hidden="true"]',
   );
 
   return (
     <Section
       ref={sectionRef}
       id="projetos"
-      className="projects-section pt-14 pb-6 md:pt-24"
+      className="projects-section pt-4 pb-6 md:pt-6"
       bubbles={false}
-      aria-labelledby={`projects-title-${id}`}
+      aria-labelledby={titleId}
     >
       <Container>
-        <SectionHeading
-          id={`projects-title-${id}`}
-          title={content.projectsTitle}
-          description={<SectionRevealIntro text={content.projectsIntro} />}
-          animated
-          className="section-reveal-heading mb-7 pb-6 [&>p]:text-justify md:mb-10 md:pb-8 lg:pb-0 lg:[&>p]:max-w-none"
+        <h2 id={titleId} className="sr-only">
+          {content.projectsTitle ?? defaults[locale].projectsTitle}
+        </h2>
+        <TypewrittenText
+          key={intro}
+          as="p"
+          data-projects-intro=""
+          emphasis={
+            /((?<=\n)(?:Confira|Explore)\b[^\n]*|tecnologia|ideias|porquê|technology|ideas|why)/i
+          }
+          decorateEmphasis={markInvitation}
+          revealOnScroll
+          trackCompletion
+          text={intro}
         />
         <div
           className={`grid gap-5 md:gap-7 ${projects.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}

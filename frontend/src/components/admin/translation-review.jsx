@@ -97,6 +97,7 @@ const labels = {
   projectsTitle: "Título da seção",
   projectsIntro: "Apresentação dos projetos",
   experienceIntro: "Apresentação da experiência",
+  awardsIntro: "Apresentação dos reconhecimentos",
   skillsTitle: "Título da seção",
   frontendSkillsTitle: "Título do grupo de front-end",
   backendSkillsTitle: "Título do grupo de back-end",

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 const cardRevealThreshold = 0.15;
 
-export function useSectionReveal(items, titleText, introText) {
+export function useSectionReveal(items, titleText, introText, typingSelector) {
   const sectionRef = useRef(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Content updates can replace observed elements.
@@ -14,14 +14,26 @@ export function useSectionReveal(items, titleText, introText) {
 
     const title = section.querySelector(".section-reveal-heading > h2");
     const intro = section.querySelector(".section-reveal-intro");
+    const typedIntro = typingSelector && section.querySelector(typingSelector);
     const cards = section.querySelectorAll(".section-reveal-card");
-    const targets = [title, intro, ...cards];
-    const lastTitleLetter = title.lastElementChild?.lastElementChild;
+    const targets = [title, intro, ...cards].filter(Boolean);
+    const lastTitleLetter = title?.lastElementChild?.lastElementChild;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function waitingForTyping() {
+      return (
+        typedIntro &&
+        !motion.matches &&
+        typedIntro.hasAttribute("data-typewriting") &&
+        !typedIntro.hasAttribute("data-typewriting-complete")
+      );
+    }
 
     function finishTitle({ animationName }) {
       if (
+        intro &&
         animationName === "section-letter-enter" &&
-        title.dataset.reveal === "playing"
+        title?.dataset.reveal === "playing"
       ) {
         intro.dataset.reveal = "playing";
       }
@@ -51,10 +63,15 @@ export function useSectionReveal(items, titleText, introText) {
           if (!isIntersecting) continue;
 
           if (target === title || target === intro) {
-            title.dataset.reveal = "playing";
-            if (!lastTitleLetter) intro.dataset.reveal = "playing";
+            if (title) title.dataset.reveal = "playing";
+            if (intro && !lastTitleLetter) intro.dataset.reveal = "playing";
           } else {
-            if (entry.intersectionRatio < cardRevealThreshold) continue;
+            if (
+              waitingForTyping() ||
+              entry.intersectionRatio < cardRevealThreshold
+            ) {
+              continue;
+            }
             target.dataset.reveal = "playing";
           }
           observer.unobserve(target);
@@ -63,6 +80,25 @@ export function useSectionReveal(items, titleText, introText) {
       { threshold: [0, cardRevealThreshold] },
     );
 
+    function observePendingCards() {
+      if (waitingForTyping()) return;
+      for (const card of cards) {
+        if (card.dataset.reveal !== "pending") continue;
+        // Cards already on screen need a new intersection entry after typing.
+        observer.unobserve(card);
+        observer.observe(card);
+      }
+    }
+
+    const typingObserver =
+      typedIntro && new MutationObserver(observePendingCards);
+    if (typingObserver) {
+      typingObserver.observe(typedIntro, {
+        attributeFilter: ["data-typewriting-complete"],
+      });
+      motion.addEventListener("change", observePendingCards);
+    }
+
     for (const element of targets) {
       element.dataset.reveal ??= "pending";
       if (element.dataset.reveal === "pending") observer.observe(element);
@@ -70,9 +106,13 @@ export function useSectionReveal(items, titleText, introText) {
     observer.observe(section);
     return () => {
       lastTitleLetter?.removeEventListener("animationend", finishTitle);
+      if (typingObserver) {
+        typingObserver.disconnect();
+        motion.removeEventListener("change", observePendingCards);
+      }
       observer.disconnect();
     };
-  }, [items, titleText, introText]);
+  }, [items, titleText, introText, typingSelector]);
 
   return sectionRef;
 }

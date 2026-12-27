@@ -18,6 +18,7 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import defaults from "@/i18n/default-site.json";
 import { t } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
 import ParticleTrophy from "./particle-trophy";
@@ -41,16 +42,18 @@ function awardLogo(item) {
   return null;
 }
 
-export default function Premios({ premiosData = [], locale = "pt-BR" }) {
+export default function Premios({
+  premiosData = [],
+  locale = "pt-BR",
+  intro = defaults[locale].awardsIntro,
+  previewIntro = false,
+}) {
   const { ui } = useI18n();
   const m = t(locale);
   const title = ui("Reconhecimentos");
-  const intro = ui(
-    "A forma como investigo, escrevo e desenvolvo projetos começou a tomar forma na escola. Os reconhecimentos que recebi nesse período fazem parte dessa trajetória.",
-  );
   const sectionRef = useSectionReveal(premiosData, title, intro);
 
-  if (!premiosData.length) return null;
+  if (!premiosData.length && !previewIntro) return null;
   return (
     <Section
       ref={sectionRef}

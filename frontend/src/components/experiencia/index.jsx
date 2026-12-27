@@ -86,6 +86,7 @@ export default function Experiencias({
   highlights = false,
   showBackground = true,
   intro,
+  mediaBase,
   previewIntro = false,
   showIntro = true,
   startIndex = 0,
@@ -121,8 +122,8 @@ export default function Experiencias({
             text={intro ?? defaults[locale].experienceIntro}
             emphasis={
               locale === "en-US"
-                ? /(solve problems|technology|volunteering)/i
-                : /(resolver problemas|tecnologia|voluntariado)/i
+                ? /(volunteer work|why|lives easier|fit together)/i
+                : /(voluntariado|por que|facilitar a vida|se encaixam)/i
             }
           />
         )}
@@ -234,7 +235,7 @@ export default function Experiencias({
                         reversed ? "md:col-start-2" : "md:col-start-1",
                       )}
                     >
-                      <ExperienceGallery item={item} />
+                      <ExperienceGallery item={item} mediaBase={mediaBase} />
                       {item.imagemLegenda && (
                         <figcaption className="sr-only">
                           {item.imagemLegenda}

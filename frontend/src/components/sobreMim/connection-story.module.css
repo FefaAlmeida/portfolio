@@ -1,20 +1,28 @@
+.rail::after {
+  display: block;
+  height: calc(var(--step-gaps) * clamp(10rem, 48dvh, 24rem));
+  content: "";
+}
+
 .story {
+  position: sticky;
+  top: max(0px, calc((100dvh - var(--story-height, 0px)) / 2));
   min-width: 0;
-  overflow: hidden;
 }
 
 .viewport {
-  overflow: hidden;
-  touch-action: pan-y pinch-zoom;
+  overflow: clip;
 }
 
 .track {
   display: flex;
+  align-items: stretch;
   transform: translateX(calc(var(--active-step) * -100%));
   transition: transform 400ms cubic-bezier(.76, 0, .24, 1);
 }
 
 .slide {
+  --scene-height: clamp(210px, 29vw, 330px);
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
   align-items: center;
@@ -24,39 +32,7 @@
   padding: 1.15rem 0 1.3rem;
 }
 
-.controls {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.controls button {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  color: var(--primary);
-  cursor: pointer;
-}
-
-.controls button[aria-disabled="true"] {
-  color: var(--muted-foreground);
-  opacity: 0.48;
-  cursor: default;
-}
-
-.controls button[aria-disabled="false"]:hover {
-  border-color: var(--primary);
-}
-
-.controls button:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
-}
-
 .scene {
-  --scene-height: clamp(210px, 29vw, 330px);
   grid-column: 2;
   grid-row: 1;
   position: relative;
@@ -120,11 +96,76 @@
 .visible .slide[aria-hidden="false"] .portraitConnections .brainLinks path { animation: draw 1.8s 650ms ease-out forwards; }
 .visible .slide[aria-hidden="false"] .portraitConnections .brainLinks circle { animation: appear 350ms 1.4s forwards; }
 
-.caption {
+.slide .caption {
   grid-column: 1;
   grid-row: 1;
+  align-self: start;
+  margin-block-start: max(0px, calc((var(--scene-height) - 5.4em) / 2));
   min-height: 5.4em;
   min-width: 0;
+}
+
+.solutionsCircle,
+.projectsArrow {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.solutionsCircle {
+  top: -0.22em;
+  left: -0.44em;
+  width: calc(100% + 0.88em);
+  height: calc(100% + 0.44em);
+  stroke-width: 1.2;
+}
+
+.projectsArrow {
+  z-index: 1;
+  stroke-width: 3.5;
+}
+
+.projectsArrow[data-awaiting-release] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .projectsArrow path,
+  .solutionsCircle path {
+    /* Keep both ends inside the gap until the stroke starts drawing. */
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.01;
+  }
+
+  [data-typewriting="playing"] .solutionsCircle path {
+    animation: draw-projects-arrow 250ms
+      calc(var(--end-index) * var(--letter-interval)) ease-out forwards;
+  }
+
+  [data-typewriting="playing"] .solutionsCircle path + path {
+    animation-delay: calc(var(--end-index) * var(--letter-interval) + 90ms);
+  }
+
+  .projectsArrow path {
+    animation: draw-projects-arrow 720ms 1.29s ease-out forwards;
+  }
+
+  .projectsArrow path + path {
+    animation-duration: 170ms;
+    animation-delay: 1.97s;
+  }
+
+  .projectsArrow[data-awaiting-release] path {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes draw-projects-arrow {
+  to { stroke-dashoffset: 0; }
 }
 
 @keyframes appear { to { opacity: .88; transform: scale(1); } }
@@ -138,6 +179,7 @@
 
 @media (width < 34rem), (width < 48rem) and (height > 30rem) {
   .slide {
+    --scene-height: clamp(10rem, 52vw, 14rem);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     align-items: start;
@@ -146,12 +188,12 @@
   }
 
   .scene {
-    --scene-height: clamp(10rem, 52vw, 14rem);
     grid-column: 1;
   }
 
   .slide .caption {
     grid-row: 2;
+    margin-block-start: 0;
     min-height: 0;
   }
 }
@@ -163,7 +205,7 @@
 }
 
 @media (height <= 30rem) {
-  .scene {
+  .slide {
     --scene-height: clamp(8rem, 58svh, 15rem);
   }
 }

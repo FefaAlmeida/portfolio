@@ -31,6 +31,7 @@ const signature = Great_Vibes({
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 export async function generateMetadata() {

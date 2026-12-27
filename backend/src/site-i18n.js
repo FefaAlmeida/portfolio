@@ -14,9 +14,46 @@ const previousProjectsIntro = {
   "en-US": "I bring that same curiosity to my projects. Before deciding what to build, I try to understand who will use it and what could make their day a little easier.",
 };
 
-const previousExperienceIntro = {
-  "pt-BR": "A mesma vontade de resolver problemas que me levou à tecnologia também me aproximou de projetos de educação, comunicação e voluntariado.",
-  "en-US": "The same drive to solve problems that drew me to technology also led me to projects in education, communication, and volunteering.",
+const previousProjectsIntroEnding = {
+  "pt-BR": "Ao construir um projeto, procuro compreender o problema desde a sua origem e dar a cada decisão um propósito dentro do conjunto.",
+  "en-US": "When building a project, I try to understand the problem at its source and give each decision a purpose within the project as a whole.",
+};
+
+const previousShortProjectsIntros = {
+  "pt-BR": [
+    "Uso a tecnologia para dar forma a essas ideias, pensando em quem vai usar o que construo e no porquê de cada escolha.",
+    "Uso a tecnologia para dar forma a essas ideias, pensando em quem vai usar o que construo e no porquê de cada escolha. Confira alguns dos projetos que desenvolvi durante o curso no SENAI.",
+    "Uso a tecnologia para criar soluções que facilitem o dia a dia. Começo investigando as causas do problema e como ele afeta as pessoas.",
+    "Uso a tecnologia para explorar a pergunta que vem depois do porquê. Agora que entendi como as partes se conectam, o que posso construir a partir daí?",
+    "Uso a tecnologia para testar ideias que nascem de duas perguntas. Por que isso funciona assim? Como poderia funcionar melhor?",
+    "Uso a tecnologia para transformar o que descubro ao investigar um problema em algo que as pessoas possam usar.",
+  ],
+  "en-US": [
+    "I use technology to give these ideas shape, thinking about who will use what I build and why I make each choice.",
+    "I use technology to give these ideas shape, thinking about who will use what I build and why I make each choice. Explore some of the projects I developed during my course at SENAI.",
+    "I use technology to build solutions that make everyday life easier. I start by looking at what causes the problem and how it affects people.",
+    "I use technology to explore the question that comes after why. Now that I see how the pieces fit together, what can I build from there?",
+    "I use technology to test ideas that start with two questions. Why does this work the way it does? How could it work better?",
+    "I use technology to turn what I learn from investigating a problem into something people can use.",
+  ],
+};
+
+const previousExperienceIntros = {
+  "pt-BR": [
+    "A mesma vontade de resolver problemas que me levou à tecnologia também me aproximou de projetos de educação, comunicação e voluntariado.",
+    "A mesma vontade de resolver problemas que me levou à tecnologia também aparece no modo como escrevo, ensino e organizo projetos com outras pessoas.",
+  ],
+  "en-US": [
+    "The same drive to solve problems that drew me to technology also led me to projects in education, communication, and volunteering.",
+    "The same drive to solve problems that drew me to technology also shapes how I write, teach, and organize projects with others.",
+  ],
+};
+
+const previousOtherSkills = ["Git", "GitHub", "Canva", "OneDrive", "Word", "Excel", "PowerPoint"];
+
+const previousHeroTitle = {
+  "pt-BR": "Técnica em Desenvolvimento de Sistemas | Tecnologia, comunicação e gestão de projetos",
+  "en-US": "Technical training in Systems Development | Technology, communications and project management",
 };
 
 const withoutBlockIds = (value) => JSON.stringify(value, (key, item) => {
@@ -54,6 +91,7 @@ export const siteSchema = z.object({
   projectsTitle: line.optional(),
   projectsIntro: line.optional(),
   experienceIntro: line.optional(),
+  awardsIntro: line.optional(),
   skillsTitle: line.optional(),
   frontendSkillsTitle: line.optional(),
   backendSkillsTitle: line.optional(),
@@ -98,11 +136,21 @@ export function getSite(db) {
       site[key] = Object.fromEntries(Object.entries(defaults).map(([locale, value]) => {
         const existing = site[key]?.[locale];
         const updated = { ...value, ...existing };
-        if (existing?.projectsIntro === previousProjectsIntro[locale]) {
+        if (existing?.heroTitle === previousHeroTitle[locale]) {
+          updated.heroTitle = value.heroTitle;
+        }
+        if ([
+          previousProjectsIntro[locale],
+          `${previousProjectsIntro[locale]} ${previousProjectsIntroEnding[locale]}`,
+          ...previousShortProjectsIntros[locale],
+        ].includes(existing?.projectsIntro)) {
           updated.projectsIntro = value.projectsIntro;
         }
-        if (existing?.experienceIntro === previousExperienceIntro[locale]) {
+        if (previousExperienceIntros[locale].includes(existing?.experienceIntro)) {
           updated.experienceIntro = value.experienceIntro;
+        }
+        if (JSON.stringify(existing?.otherSkills) === JSON.stringify(previousOtherSkills)) {
+          updated.otherSkills = value.otherSkills;
         }
         const previousIntro = {
           type: "doc",

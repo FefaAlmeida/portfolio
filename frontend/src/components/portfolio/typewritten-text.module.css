@@ -31,6 +31,10 @@
   transform-origin: left;
 }
 
+.emphasis:has([data-projects-arrow-origin])::after {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-typewriting] .letter {
     opacity: 0;
@@ -64,6 +68,21 @@
     animation: draw-underline 500ms
       var(--underline-delay, calc(var(--end-index) * var(--letter-interval)))
       ease-out forwards;
+  }
+
+  main:has([data-projects-arrow-origin]):not(
+      :has([data-projects-arrow="drawn"])
+    )
+    [data-projects-intro]
+    [data-typewriting="playing"]:not([data-typewriting-skipped])
+    .letter,
+  main:has([data-projects-arrow-origin]):not(
+      :has([data-projects-arrow="drawn"])
+    )
+    [data-projects-intro]
+    [data-typewriting="playing"]:not([data-typewriting-skipped])
+    .emphasis::after {
+    animation: none;
   }
 }
 

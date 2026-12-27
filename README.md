@@ -28,7 +28,9 @@ Os containers ficam em segundo plano. Mudanças em `frontend/src` e `backend/src
 
 No Docker, o frontend usa Webpack com verificação de arquivos a cada 500 ms, para detectar edições mesmo quando o sistema não repassa eventos de arquivos ao container. Ao salvar componentes como `frontend/src/components/sobreMim/index.jsx`, o Next recompila e atualiza a aba automaticamente. Após receber essa configuração, execute `npm run dev` uma vez para recriar o serviço com ela; as próximas edições não exigem reiniciar.
 
-Em desenvolvimento, edite os textos e listas dos itens existentes em **`backend/seed/content.json`**. A API sincroniza o arquivo com o banco local em cerca de 500 ms e a página pública aberta detecta mudanças a cada segundo, inclusive mantendo o modal aberto. Publicações pelo painel também aparecem automaticamente. Não é necessário `npm run dev:restart` nem atualizar a aba.
+Por padrão, a página pública no Docker local lê os textos e as mídias publicados em `https://fernandagabriela.com` em cada carregamento. O painel em `http://localhost:3000/admin` continua usando o banco local. Para testar publicações locais na página, defina `PORTFOLIO_PUBLIC_CONTENT_URL=` no `.env` da raiz e execute `npm run dev` para recriar o frontend.
+
+Com a página pública configurada para usar a API local, edite os textos e listas dos itens existentes em **`backend/seed/content.json`**. A API sincroniza o arquivo com o banco local em cerca de 500 ms e a página pública aberta detecta mudanças a cada segundo, inclusive mantendo o modal aberto. Publicações pelo painel também aparecem automaticamente.
 
 Na primeira ativação dessa sincronização, os campos presentes no arquivo são aplicados aos itens locais correspondentes. Depois, só os campos alterados no arquivo são reaplicados; edições do painel em outros campos e rascunhos independentes são preservados. Itens privados continuam privados. JSON inválido não altera o banco; corrija o arquivo e a sincronização retoma sozinha. Criação/exclusão de itens, ordenação e mídias continuam pelo painel. O sincronizador não solicita traduções nem modifica o conteúdo em inglês.
 

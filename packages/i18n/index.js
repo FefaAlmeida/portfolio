@@ -15,7 +15,7 @@ export const TRANSLATABLE_FIELDS = {
   paginas: [
     "titulo", "heroTitle", "aboutTitle", "aboutParagraphs", "introGreeting",
     "introDescription", "heroPortraitAlt", "educationPortraitAlt", "imagemAlt", "imagemSecundariaAlt", "projectsTitle",
-    "projectsIntro", "experienceIntro", "skillsTitle", "educationTitle",
+    "projectsIntro", "experienceIntro", "awardsIntro", "skillsTitle", "educationTitle",
     "frontendSkillsTitle", "backendSkillsTitle", "databaseSkillsTitle", "otherSkillsTitle",
     "frontendSkills", "backendSkills", "databaseSkills", "otherSkills",
     "educationCoursesTitle", "educationLanguagesTitle",

@@ -51,10 +51,12 @@ const sections = {
   sobre: "Sobre mim",
   "projetos-secao": "Apresentação dos projetos",
   "experiencias-secao": "Apresentação da experiência",
+  "premios-secao": "Apresentação dos reconhecimentos",
 };
 const listSections = {
   projetos: "projetos-secao",
   experiencias: "experiencias-secao",
+  premios: "premios-secao",
 };
 const itemLabels = {
   projetos: { singular: "projeto", createPrefix: "Novo" },
@@ -75,7 +77,7 @@ const sectionDescriptions = {
   inicio: "Nome, apresentação e retrato exibidos no início do portfólio.",
   projetos: "Os projetos, as ideias e as soluções que contam sua história.",
   experiencias: "Edite os textos e as imagens de cada item da linha do tempo.",
-  premios: "Arquivo de reconhecimentos das versões anteriores do portfólio.",
+  premios: "Reconhecimentos e conquistas que merecem estar em destaque.",
 };
 const skillGroups = [
   ["frontendSkills", "Front-end", "Título do grupo de front-end"],
@@ -1628,7 +1630,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                     )}
                     {kind === "projetos-secao" && (
                       <>
-                        {field("projectsTitle", "Título da seção", {
+                        {field("projectsTitle", "Título acessível da seção", {
                           required: true,
                         })}
                         {field("projectsIntro", "Texto de apresentação", {
@@ -1639,6 +1641,11 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                     )}
                     {kind === "experiencias-secao" &&
                       field("experienceIntro", "Texto de apresentação", {
+                        required: true,
+                        textarea: true,
+                      })}
+                    {kind === "premios-secao" &&
+                      field("awardsIntro", "Texto de apresentação", {
                         required: true,
                         textarea: true,
                       })}

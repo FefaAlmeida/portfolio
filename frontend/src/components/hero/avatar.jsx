@@ -152,7 +152,7 @@ function samplePortrait(image, depthMap) {
   return groups;
 }
 
-export default function HeroAvatar({ locale, name, portraitId, portraitAlt }) {
+export default function HeroAvatar({ locale, name, portraitUrl, portraitAlt }) {
   const canvasRef = useRef(null);
   const controlRef = useRef(null);
   const english = locale === "en-US";
@@ -376,7 +376,7 @@ export default function HeroAvatar({ locale, name, portraitId, portraitAlt }) {
     const sizes = new ResizeObserver(resize);
     sizes.observe(canvas);
     if (room) sizes.observe(room);
-    if (portraitId) return () => sizes.disconnect();
+    if (portraitUrl) return () => sizes.disconnect();
     const visibility = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) queueDraw();
@@ -419,14 +419,14 @@ export default function HeroAvatar({ locale, name, portraitId, portraitAlt }) {
       scene?.style.removeProperty("--hero-parallax-x");
       scene?.style.removeProperty("--hero-parallax-y");
     };
-  }, [portraitId]);
+  }, [portraitUrl]);
 
   return (
     <div className="hero-portrait-frame">
-      {portraitId && (
+      {portraitUrl && (
         // biome-ignore lint/performance/noImgElement: Authenticated previews need the session on the media request.
         <img
-          src={`/api/media/${portraitId}`}
+          src={portraitUrl}
           alt={portraitAlt || name}
           className="absolute inset-0 size-full object-contain"
         />
@@ -434,8 +434,8 @@ export default function HeroAvatar({ locale, name, portraitId, portraitAlt }) {
       <canvas
         ref={canvasRef}
         className="hero-portrait"
-        role={portraitId ? undefined : "img"}
-        aria-hidden={portraitId ? true : undefined}
+        role={portraitUrl ? undefined : "img"}
+        aria-hidden={portraitUrl ? true : undefined}
         aria-label={
           english
             ? "Particle portrait of Fernanda Gabriela"

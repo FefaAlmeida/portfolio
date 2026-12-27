@@ -11,7 +11,7 @@ export default function About({
   return (
     <Section
       id="sobre"
-      className="py-14 md:py-24"
+      className="z-[1] pt-14 pb-8 md:pt-24 md:pb-16"
       aria-label={content.aboutTitle}
       bubbles={false}
     >
@@ -21,6 +21,8 @@ export default function About({
             english={locale === "en-US"}
             blocks={paragraphs}
             images={content.aboutImages}
+            mediaBase={content.mediaBase}
+            showProjectsArrow={Boolean(content.projectsIntro)}
           />
         )}
       </Container>

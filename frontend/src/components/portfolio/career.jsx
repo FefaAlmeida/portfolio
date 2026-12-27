@@ -240,7 +240,7 @@ export function Education({ locale, content = defaults[locale] }) {
         {content.educationPortraitId ? (
           // biome-ignore lint/performance/noImgElement: Authenticated previews need the session on the media request.
           <img
-            src={`/api/media/${content.educationPortraitId}`}
+            src={`${content.mediaBase || "/api/media"}/${content.educationPortraitId}`}
             alt={
               content.educationPortraitAlt ||
               `${content.introName} ${content.introSurname}`.trim()
