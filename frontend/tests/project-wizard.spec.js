@@ -278,6 +278,7 @@ test("wizard preserves profiles through navigation, selection, undo, save and re
   ]);
   await closePreview(page, title);
   await save(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page
     .getByRole("button", { name: `Ver detalhes de ${title}`, exact: true })

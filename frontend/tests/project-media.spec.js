@@ -148,6 +148,7 @@ test("photos: upload, independent cover, reorder, color, undo, persistence and s
   await page
     .getByRole("button", { name: "Fechar prévia", exact: true })
     .click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page
     .getByRole("button", { name: `Ver detalhes de ${title}`, exact: true })
@@ -208,6 +209,7 @@ test("mixed gallery: cover, muted video, photos, and fullscreen", async ({
   });
   expect(range.status()).toBe(206);
   expect((await range.body()).length).toBe(16);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page
     .getByRole("button", { name: `Ver detalhes de ${title}`, exact: true })

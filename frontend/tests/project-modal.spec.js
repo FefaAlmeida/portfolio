@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("project modal shows its cover, narrative and demo profile layout", async ({
   page,
 }, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page
     .getByRole("button", { name: "Ver detalhes de Lector Hub", exact: true })
@@ -45,6 +46,7 @@ test("project modal shows its cover, narrative and demo profile layout", async (
 test("single profile shows full-width bullets and its profile heading", async ({
   page,
 }, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page
     .getByRole("button", { name: "Ver detalhes de Snack Point", exact: true })
