@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, X } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import ProjectMedia from "@/components/project-media";
 import RichText, { hasText } from "@/components/rich-text";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +45,8 @@ function Technologies({ items = [], label, compact = false }) {
 export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
   const { ui } = useI18n();
   const dialogRef = useRef(null);
+  const [canOpen, setCanOpen] = useState(false);
+  useEffect(() => setCanOpen(true), []);
   if (!projeto) return null;
   const m = t(locale);
   const cover = projectCover(projeto);
@@ -64,7 +66,8 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="section-reveal-card work-card group relative isolate flex w-full min-w-0 cursor-pointer rounded-sm md:rounded-2xl text-left outline-none transition-transform duration-500 hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset motion-reduce:transform-none motion-reduce:transition-none"
+          disabled={!canOpen}
+          className="section-reveal-card work-card group relative isolate flex w-full min-w-0 cursor-pointer rounded-sm md:rounded-2xl text-left outline-none transition-transform duration-500 enabled:hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset disabled:cursor-wait motion-reduce:transform-none motion-reduce:transition-none"
           aria-label={ui("Ver detalhes de {0}", { 0: projeto.titulo })}
         >
           <Card className="work-card-content w-full flex-1 gap-0 rounded-sm md:rounded-2xl border p-0 ring-0 transition-colors duration-300 motion-reduce:transition-none">

@@ -1,5 +1,29 @@
 import { expect, test } from "@playwright/test";
 
+test("project cards accept the first click after the browser loads the controls", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const scripts = Promise.withResolvers();
+  await page.route("**/_next/static/**", async (route) => {
+    if (route.request().resourceType() === "script") await scripts.promise;
+    await route.continue();
+  });
+
+  const card = page.getByRole("button", {
+    name: "Ver detalhes de Wisen",
+    exact: true,
+  });
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(card).toBeDisabled();
+  } finally {
+    scripts.resolve();
+  }
+  await card.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
 test("project modal shows its cover, narrative and demo profile layout", async ({
   page,
 }, info) => {

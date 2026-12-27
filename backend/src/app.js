@@ -505,6 +505,7 @@ export function createApp({
         res.end(bytes.subarray(start, end + 1));
       }
     } catch (error) {
+      if (res.destroyed) return;
       next(error);
     }
   });

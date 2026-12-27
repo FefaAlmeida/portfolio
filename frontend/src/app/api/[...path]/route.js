@@ -1,6 +1,25 @@
 // Local development proxy; production Caddy forwards /api directly to Express.
 import { apiBase, publicContentOrigin } from "@/lib/api";
 export const dynamic = "force-dynamic";
+
+async function fetchPublishedMedia(url, options) {
+  const deadline = new AbortController();
+  // Bound the wait for headers without interrupting a download in progress.
+  const timer = setTimeout(() => deadline.abort(), 8000);
+  const request = {
+    ...options,
+    signal: AbortSignal.any([options.signal, deadline.signal]),
+  };
+  try {
+    const response = await fetch(url, request);
+    if (![502, 503, 504].includes(response.status)) return response;
+    await response.body?.cancel();
+    return await fetch(url, request);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function proxy(request, { params }) {
   const { path } = await params;
   if (path[0] === "internal") return new Response(null, { status: 404 });
@@ -28,11 +47,13 @@ async function proxy(request, { params }) {
     ? `media/${path[1]}`
     : path.map(encodeURIComponent).join("/") + new URL(request.url).search;
   try {
-    const upstream = await fetch(`${origin}/api/${upstreamPath}`, {
+    const fetchUpstream = publishedMedia ? fetchPublishedMedia : fetch;
+    const upstream = await fetchUpstream(`${origin}/api/${upstreamPath}`, {
       method: request.method,
       headers,
       redirect: "manual",
       cache: "no-store",
+      signal: request.signal,
       ...(!["GET", "HEAD"].includes(request.method)
         ? { body: request.body, duplex: "half" }
         : {}),
@@ -64,6 +85,7 @@ async function proxy(request, { params }) {
       headers: resultHeaders,
     });
   } catch {
+    if (request.signal.aborted) return new Response(null, { status: 499 });
     return Response.json(
       { error: "A API está indisponível. Tente novamente." },
       { status: 503 },
