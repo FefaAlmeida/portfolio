@@ -505,7 +505,7 @@ export function createApp({
         res.end(bytes.subarray(start, end + 1));
       }
     } catch (error) {
-      if (res.destroyed) return;
+      if (res.destroyed && error.code === "ERR_STREAM_PREMATURE_CLOSE") return;
       next(error);
     }
   });
