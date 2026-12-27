@@ -18,6 +18,7 @@ const previewWidths = {
   projetos: "max-w-[480px]",
   experiencias: "max-w-7xl",
   premios: "max-w-4xl",
+  "premios-secao": "max-w-7xl",
 };
 
 function WorkPreview({ children }) {
@@ -51,22 +52,35 @@ function SectionPreview({ kind, locale, draft }) {
       });
     return () => controller.abort();
   }, [kind, locale]);
+  const work =
+    kind === "premios" ? (
+      <Premios
+        locale={locale}
+        premiosData={content ?? undefined}
+        intro={draft.awardsIntro}
+        previewIntro
+      />
+    ) : (
+      <WorkPreview>
+        {kind === "projetos" ? (
+          <Projects
+            locale={locale}
+            content={draft}
+            projects={content ?? undefined}
+          />
+        ) : (
+          <Experiencias
+            experiencias={content ?? undefined}
+            intro={draft.experienceIntro}
+            showBackground={false}
+            previewIntro
+          />
+        )}
+      </WorkPreview>
+    );
   return (
-    <WorkPreview>
-      {kind === "projetos" ? (
-        <Projects
-          locale={locale}
-          content={draft}
-          projects={content ?? undefined}
-        />
-      ) : (
-        <Experiencias
-          experiencias={content ?? undefined}
-          intro={draft.experienceIntro}
-          showBackground={false}
-          previewIntro
-        />
-      )}
+    <>
+      {work}
       {!content && (
         <output className="relative block px-[var(--portfolio-gutter)] pb-6 text-sm text-muted-foreground">
           {ui(
@@ -76,7 +90,7 @@ function SectionPreview({ kind, locale, draft }) {
           )}
         </output>
       )}
-    </WorkPreview>
+    </>
   );
 }
 
@@ -120,9 +134,22 @@ export default function DraftPreview({
                 <X aria-hidden="true" className="size-4" />
               </Dialog.Close>
             </div>
-            <div className="project-dialog-scroll min-h-0 overflow-y-auto overscroll-contain [&>section]:border-t-0 [&>section]:pt-2 [&>section]:pb-8">
+            <div
+              data-portfolio-preview-scroll=""
+              className="project-dialog-scroll min-h-0 overflow-y-auto overscroll-contain"
+            >
               {kind === "inicio" && <Hero content={draft} locale={locale} />}
-              {kind === "sobre" && <About locale={locale} content={draft} />}
+              {open && kind === "sobre" && (
+                <>
+                  <About locale={locale} content={draft} />
+                  <SectionPreview
+                    key={locale}
+                    kind="projetos"
+                    locale={locale}
+                    draft={draft}
+                  />
+                </>
+              )}
               {open &&
                 (kind === "projetos-secao" ||
                   kind === "experiencias-secao") && (
@@ -137,6 +164,14 @@ export default function DraftPreview({
                 )}
               {kind === "competencias" && (
                 <Skills locale={locale} content={draft} />
+              )}
+              {open && kind === "premios-secao" && (
+                <SectionPreview
+                  key={locale}
+                  kind="premios"
+                  locale={locale}
+                  draft={draft}
+                />
               )}
               {kind === "educacao" && (
                 <Education locale={locale} content={draft} />

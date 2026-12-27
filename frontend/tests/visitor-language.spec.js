@@ -64,7 +64,7 @@ test("language links and browser history update the page without reloading", asy
         : "Fernanda Gabriela | Portfólio",
     );
     await expect(
-      page.getByRole("heading", {
+      page.getByRole("region", {
         name: english ? "Technology projects" : "Projetos de tecnologia",
         exact: true,
       }),

@@ -366,20 +366,21 @@ test("current site sections preview and publish through the admin", async ({
   await page.getByRole("button", { name: "Editar apresentação" }).click();
   await page.getByRole("button", { name: "English", exact: true }).click();
   await page
-    .getByRole("textbox", { name: "Título da seção" })
+    .getByRole("textbox", { name: "Título acessível da seção" })
     .fill("Selected projects");
   await page
     .getByRole("textbox", { name: "Texto de apresentação" })
-    .fill("I build tools for real people.");
+    .fill("I build tools for real people.\nExplore some projects:");
   await preview.click();
   await expect(
-    page
-      .getByRole("dialog")
-      .getByRole("heading", { name: "Selected projects" }),
+    page.getByRole("dialog").getByRole("region", { name: "Selected projects" }),
   ).toBeVisible();
   await expect(
     page.getByRole("dialog").locator(".work-card").first(),
   ).toBeVisible();
+  await expect(
+    page.getByRole("dialog").locator("[data-projects-invitation]"),
+  ).toHaveCount(1);
   await closePreview.click();
   await save.click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
@@ -397,6 +398,23 @@ test("current site sections preview and publish through the admin", async ({
   await expect(
     page.getByRole("dialog").getByRole("heading", { name: experienceIntro }),
   ).toBeVisible();
+  await closePreview.click();
+  await save.click();
+  await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
+
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Prêmios", exact: true }),
+  );
+  await page.getByRole("button", { name: "Editar apresentação" }).click();
+  const awardsIntro = "These recognitions mark milestones in my education.";
+  await page
+    .getByRole("textbox", { name: "Texto de apresentação" })
+    .fill(awardsIntro);
+  await preview.click();
+  await expect(page.getByRole("dialog").locator("#premios")).toContainText(
+    awardsIntro,
+  );
   await closePreview.click();
   await save.click();
   await expect(page.locator(".admin-notice")).toHaveText("Textos salvos.");
@@ -446,7 +464,7 @@ test("current site sections preview and publish through the admin", async ({
   await expect(page.locator("#experiencias h2")).toHaveAccessibleName(
     experienceIntro,
   );
-  await expect(page.locator("#projetos h2")).toHaveAccessibleName(
+  await expect(page.locator("#projetos")).toHaveAccessibleName(
     "Selected projects",
   );
   await expect(page.locator("#competencias")).toContainText("TypeScript");
@@ -454,6 +472,7 @@ test("current site sections preview and publish through the admin", async ({
   await expect(page.locator("#projetos")).toContainText(
     "I build tools for real people.",
   );
+  await expect(page.locator("#premios")).toContainText(awardsIntro);
   await expect(page.locator("#educacao")).toContainText("Studies");
   await expect(page.locator("#educacao")).toContainText("Languages I speak");
   await expect(
@@ -468,10 +487,11 @@ test("current site sections preview and publish through the admin", async ({
   await expect(contactEmail).toBeVisible();
   await expect(contactEmail).toHaveAttribute("href", `mailto:${email}`);
   await page.goto("/");
-  await expect(page.locator("#projetos h2")).toHaveAccessibleName(
+  await expect(page.locator("#projetos")).toHaveAccessibleName(
     "Projetos de tecnologia",
   );
   await expect(page.locator("#competencias")).not.toContainText("TypeScript");
+  await expect(page.locator("#premios")).not.toContainText(awardsIntro);
   await expect(page.locator("#competencias")).toContainText("Front-end");
   await expect(page.locator("#educacao")).toContainText("Formação");
 });

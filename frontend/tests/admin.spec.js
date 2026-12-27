@@ -91,9 +91,10 @@ test("project editor accepts missing, null, plain and formatted descriptions", a
 test("public portfolio shows its current sections and protects preview", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Projetos de tecnologia", exact: true }),
+    page.getByRole("region", { name: "Projetos de tecnologia", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Luminar", exact: true }),

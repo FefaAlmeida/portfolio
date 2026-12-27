@@ -70,15 +70,11 @@
       ease-out forwards;
   }
 
-  main:has([data-projects-arrow-origin]):not(
-      :has([data-projects-arrow="drawn"])
-    )
+  main:has([data-projects-arrow="drawing"])
     [data-projects-intro]
     [data-typewriting="playing"]:not([data-typewriting-skipped])
     .letter,
-  main:has([data-projects-arrow-origin]):not(
-      :has([data-projects-arrow="drawn"])
-    )
+  main:has([data-projects-arrow="drawing"])
     [data-projects-intro]
     [data-typewriting="playing"]:not([data-typewriting-skipped])
     .emphasis::after {

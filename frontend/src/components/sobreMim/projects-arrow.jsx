@@ -18,7 +18,8 @@ export default function ProjectsArrow({
     const rail = railRef.current;
     const story = storyRef.current;
     const viewport = viewportRef.current;
-    const main = story.closest("main");
+    const preview = story.closest("[data-portfolio-preview-scroll]");
+    const main = preview ?? story.closest("main");
     const origin = viewport.querySelector(
       'article[aria-hidden="false"] [data-projects-arrow-origin]',
     )?.parentElement;
@@ -72,11 +73,12 @@ export default function ProjectsArrow({
     observer.observe(main);
     observer.observe(rail);
     observer.observe(viewport);
-    window.addEventListener("scroll", updateLine, { passive: true });
+    const scroller = preview ?? window;
+    scroller.addEventListener("scroll", updateLine, { passive: true });
     document.fonts?.addEventListener("loadingdone", updateLine);
     updateLine();
     return () => {
-      window.removeEventListener("scroll", updateLine);
+      scroller.removeEventListener("scroll", updateLine);
       document.fonts?.removeEventListener("loadingdone", updateLine);
       observer.disconnect();
     };

@@ -91,6 +91,8 @@ export default function ConnectionStory({
     if (stepCount <= 1) return;
     const rail = railRef.current;
     const story = storyRef.current;
+    const preview = story.closest("[data-portfolio-preview-scroll]");
+    const scroller = preview ?? window;
     let wheelDirection = 0;
     let lastWheelTime = -Infinity;
     let touchStart;
@@ -100,7 +102,10 @@ export default function ConnectionStory({
       const { top, height } = rail.getBoundingClientRect();
       const inset = Number.parseFloat(getComputedStyle(story).top);
       const distance = height - story.getBoundingClientRect().height;
-      return { offset: inset - top, distance, step: distance / (stepCount - 1) };
+      const scrollTop = preview
+        ? preview.getBoundingClientRect().top + preview.clientTop
+        : 0;
+      return { offset: scrollTop + inset - top, distance, step: distance / (stepCount - 1) };
     }
 
     function syncStep() {
@@ -111,6 +116,9 @@ export default function ConnectionStory({
     }
 
     function measureStory() {
+      if (preview) {
+        story.style.setProperty("--story-scroll-height", `${preview.clientHeight}px`);
+      }
       story.style.setProperty("--story-height", `${story.getBoundingClientRect().height}px`);
       syncStep();
     }
@@ -131,7 +139,7 @@ export default function ConnectionStory({
     }
 
     function scrollStory(top) {
-      window.scrollBy({ top, behavior: "instant" });
+      scroller.scrollBy({ top, behavior: "instant" });
       syncStep();
     }
 
@@ -141,10 +149,10 @@ export default function ConnectionStory({
         event.defaultPrevented ||
         event.ctrlKey ||
         Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
-        event.target.closest?.('[role="dialog"], dialog')
+        (!preview && event.target.closest?.('[role="dialog"], dialog'))
       ) return;
 
-      const units = [1, 16, window.innerHeight];
+      const units = [1, 16, preview?.clientHeight ?? window.innerHeight];
       const deltaMode = event.deltaMode;
       const delta = event.deltaY * (units[deltaMode] ?? 1);
       const direction = Math.sign(delta);
@@ -170,7 +178,8 @@ export default function ConnectionStory({
 
     function startTouch(event) {
       touchStart =
-        event.touches.length === 1 && !event.target.closest?.('[role="dialog"], dialog')
+        event.touches.length === 1 &&
+        (preview || !event.target.closest?.('[role="dialog"], dialog'))
           ? event.touches[0]
           : null;
       touchHandled = false;
@@ -203,20 +212,21 @@ export default function ConnectionStory({
 
     const observer = new ResizeObserver(measureStory);
     observer.observe(story);
-    window.addEventListener("scroll", syncStep, { passive: true });
+    if (preview) observer.observe(preview);
+    scroller.addEventListener("scroll", syncStep, { passive: true });
     window.addEventListener("resize", syncStep);
-    window.addEventListener("wheel", handleWheel, { passive: false });
-    window.addEventListener("touchstart", startTouch, { passive: true });
-    window.addEventListener("touchmove", moveTouch, { passive: false });
+    scroller.addEventListener("wheel", handleWheel, { passive: false });
+    scroller.addEventListener("touchstart", startTouch, { passive: true });
+    scroller.addEventListener("touchmove", moveTouch, { passive: false });
     measureStory();
 
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", syncStep);
+      scroller.removeEventListener("scroll", syncStep);
       window.removeEventListener("resize", syncStep);
-      window.removeEventListener("wheel", handleWheel);
-      window.removeEventListener("touchstart", startTouch);
-      window.removeEventListener("touchmove", moveTouch);
+      scroller.removeEventListener("wheel", handleWheel);
+      scroller.removeEventListener("touchstart", startTouch);
+      scroller.removeEventListener("touchmove", moveTouch);
     };
   }, [stepCount]);
 

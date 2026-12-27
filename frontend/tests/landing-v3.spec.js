@@ -81,7 +81,7 @@ test("editorial landing retains published copy and responsive layout", async ({
     page.locator('#sobre article[aria-hidden="false"]'),
   ).toContainText("A minha ambição de entender o mundo");
   await expect(
-    page.getByRole("heading", { name: "Projetos de tecnologia" }),
+    page.getByRole("region", { name: "Projetos de tecnologia" }),
   ).toBeVisible();
   const resume = page
     .locator("#inicio")

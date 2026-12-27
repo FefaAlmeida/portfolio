@@ -20,8 +20,8 @@
   "Extracurriculares": {
     "sourceLocale": "pt-BR",
     "sourceHash": "6aaca780acd1db7da98652b85197fe6d81bf94e69eaa2db43ea062dca31658fd",
-    "targetHash": "f7e45fe19144e0cbfeba9868cc33e133ea8f463670666dc5d7a57f92d5d8ca2e",
-    "manual": true
+    "targetHash": "8ef65dafb5208faa4fd0b38314dba78201e622f42ed844a9def07cc9301c12c9",
+    "manual": false
   },
   "A operação falhou.": {
     "sourceLocale": "pt-BR",
@@ -435,12 +435,6 @@
     "sourceLocale": "pt-BR",
     "sourceHash": "afe0bb94c76d031ac1a09c566af79fca473ff3b699fc82c8d8af6e68870d7561",
     "targetHash": "961d080a3c0a531cfcff20bfb9d2f7828f5f4ae1ad5dcc1b2c31bb1c6dc21ad3",
-    "manual": false
-  },
-  "Extracurriculares": {
-    "sourceLocale": "pt-BR",
-    "sourceHash": "6aaca780acd1db7da98652b85197fe6d81bf94e69eaa2db43ea062dca31658fd",
-    "targetHash": "8ef65dafb5208faa4fd0b38314dba78201e622f42ed844a9def07cc9301c12c9",
     "manual": false
   },
   "Fechar": {
@@ -2794,5 +2788,17 @@
     "sourceHash": "ccf5931de6b301095742fbf97a12dba2c62bd2850a0106a053c2ede725e527bf",
     "targetHash": "6c799a242313c109d4c57fcd240bae95aab64038e2a5112707b2f69494daab22",
     "manual": false
+  },
+  "Apresenta??o dos reconhecimentos": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "a5813233cfe9cbef0356da4cfa06cd6bdfb65c85632b4ff522e965e8dfd073f1",
+    "targetHash": "d813ee05b20024cf185af2081cad630d7e19b3fc9f379dcfe43001b00bb7e05e",
+    "manual": true
+  },
+  "T?tulo acess?vel da se??o": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "9a514388d5edd029509d88119e6b16a56348268a0324818647d2abfc1018f48c",
+    "targetHash": "3e6ab831b838e24ef3462b4fb22e43de8c45c5482b91dbb1719087c4962a53c2",
+    "manual": true
   }
 }

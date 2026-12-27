@@ -83,82 +83,43 @@ test("published projects use a responsive grid on the black portfolio", async ({
   expect(errors).toEqual([]);
 });
 
-test("project cards stay visible when scrolling reverses or skips the heading", async ({
+test("project cards reveal when scrolling past or through the introduction", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
 
   const section = page.locator("#projetos");
-  const title = section.getByRole("heading", { level: 2 });
-  const titleLetter = title.locator(".hero-name-letter").first();
-  const intro = section.locator(".section-reveal-intro");
-  const letter = intro.locator("span").first();
+  const intro = section.locator('[data-projects-intro] [aria-hidden="true"]');
   const card = section.locator(".work-card").first();
   const reveal = (element) =>
     element.evaluate((target) => {
       target.scrollIntoView({ block: "center", behavior: "instant" });
     });
 
-  await expect(title).toHaveAttribute("data-reveal", "pending");
-  await expect(intro).toHaveAttribute("data-reveal", "pending");
+  await expect(intro).toHaveAttribute("data-typewriting", "pending");
   await expect(card).toHaveAttribute("data-reveal", "pending");
-  await expect(card).toHaveCSS("opacity", "1");
+  await expect(card).toBeHidden();
 
   const lastCard = section.locator(".work-card").last();
   await reveal(lastCard);
-  await expect(lastCard).toHaveCSS("animation-name", "project-card-enter");
+  await expect(intro).toHaveAttribute("data-typewriting-skipped", "");
+  await expect(lastCard).toHaveCSS("animation-name", "project-card-enter", {
+    timeout: 10000,
+  });
   await expect(lastCard).toHaveCSS("opacity", "1");
-  await expect(title).toHaveAttribute("data-reveal", "pending");
 
   await page.evaluate(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   });
+  await expect(intro).toHaveAttribute("data-typewriting", "pending");
   await expect(card).toHaveAttribute("data-reveal", "pending");
-  const frames = await card.evaluate(async (element) => {
-    const started = new Promise((resolve) => {
-      element.addEventListener("animationstart", resolve, { once: true });
-    });
-    element.scrollIntoView({ block: "center", behavior: "instant" });
-    await started;
-    const entrance = element
-      .getAnimations()
-      .find((animation) => animation.animationName === "project-card-enter");
-    entrance.currentTime = 0;
-    const start = getComputedStyle(element);
-    const initial = {
-      opacity: Number(start.opacity),
-      offset: new DOMMatrixReadOnly(start.transform).m42,
-    };
-    const samples = [];
-    for (const top of [20, -20, 20, -20, 20]) {
-      window.scrollBy({ top, behavior: "instant" });
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      samples.push({
-        sameAnimation: element.getAnimations().includes(entrance),
-        opacity: Number(getComputedStyle(element).opacity),
-      });
-    }
-    return { initial, samples };
+  await reveal(intro);
+  await expect(intro).toHaveAttribute("data-typewriting", "playing");
+  await expect(card).toBeHidden();
+  await expect(intro).toHaveAttribute("data-typewriting-complete", "", {
+    timeout: 10000,
   });
-  expect(frames.initial.opacity).toBeCloseTo(0.88);
-  expect(frames.initial.offset).toBeCloseTo(8);
-  for (const sample of frames.samples) {
-    expect(sample.sameAnimation).toBe(true);
-    expect(sample.opacity).toBeGreaterThanOrEqual(0.88);
-  }
-  await expect(card).toHaveCSS("opacity", "1");
-  await reveal(title);
-  await expect(titleLetter).toHaveCSS("animation-name", "section-letter-enter");
-  await expect(letter).toHaveCSS("animation-name", "section-letter-enter");
-
-  await page.evaluate(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  });
-  await expect(card).toHaveAttribute("data-reveal", "pending");
-  await reveal(title);
-  await expect(titleLetter).toHaveCSS("animation-name", "section-letter-enter");
-  await expect(letter).toHaveCSS("animation-name", "section-letter-enter");
   await reveal(card);
   await expect(card).toHaveCSS("animation-name", "project-card-enter");
   await expect(card).toHaveCSS("opacity", "1");
