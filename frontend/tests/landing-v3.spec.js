@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { scrollToAboutStep } from "./about-scroll";
 
 test("the portfolio stays black in both languages with a previously saved light preference", async ({
   page,
@@ -81,7 +82,7 @@ test("editorial landing retains published copy and responsive layout", async ({
     page.locator('#sobre article[aria-hidden="false"]'),
   ).toContainText("A minha ambição de entender o mundo");
   await expect(
-    page.getByRole("region", { name: "Projetos de tecnologia" }),
+    page.getByRole("region", { name: "Projetos de tecnologia", exact: true }),
   ).toBeVisible();
   const resume = page
     .locator("#inicio")
@@ -198,11 +199,10 @@ test("the About brain slide reveals its text while the image is downloading", as
   try {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const about = page.locator("#sobre");
-    const next = about.getByRole("button", { name: /Avançar/ });
     const imageRequest = page.waitForRequest("**/cerebro-particulas.webp");
-    await next.scrollIntoViewIfNeeded();
+    await scrollToAboutStep(about, 0);
     await imageRequest;
-    await next.click();
+    await scrollToAboutStep(about, 1);
 
     const slide = about.locator('article[aria-hidden="false"]');
     const caption = slide.locator('[data-typewriting="playing"]');
@@ -223,19 +223,19 @@ test("the About brain slide reveals its text while the image is downloading", as
   }
 });
 
-test("the About slides respond to horizontal swipes and allow vertical scrolling", async ({
+test("the About slides advance one step per vertical swipe", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "mobile", "Requires Chromium touch input");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const slide = page.locator('#sobre article[aria-hidden="false"]');
-  await slide.evaluate((element) =>
-    element.scrollIntoView({ block: "center", behavior: "instant" }),
-  );
-  const { x, y, width, height } = await slide.boundingBox();
+  const about = page.locator("#sobre");
+  const slide = about.locator('article[aria-hidden="false"]');
+  await scrollToAboutStep(about, 0);
+  await expect(slide).toContainText("A minha ambição");
   const client = await page.context().newCDPSession(page);
-  async function swipe(dx, dy) {
+  async function swipe(dy) {
+    const { x, y, width, height } = await slide.boundingBox();
     const start = { x: x + width * 0.75, y: y + height * 0.5 };
     await client.send("Input.dispatchTouchEvent", {
       type: "touchStart",
@@ -244,9 +244,7 @@ test("the About slides respond to horizontal swipes and allow vertical scrolling
     for (const progress of [0.25, 0.5, 0.75, 1]) {
       await client.send("Input.dispatchTouchEvent", {
         type: "touchMove",
-        touchPoints: [
-          { x: start.x + dx * progress, y: start.y + dy * progress },
-        ],
+        touchPoints: [{ x: start.x, y: start.y + dy * progress }],
       });
     }
     await client.send("Input.dispatchTouchEvent", {
@@ -255,12 +253,10 @@ test("the About slides respond to horizontal swipes and allow vertical scrolling
     });
   }
 
-  await swipe(-130, 0);
+  await swipe(-135);
   await expect(slide).toContainText("Ao observar as partes");
-  const before = await page.evaluate(() => scrollY);
-  await swipe(0, -135);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
-  await expect(slide).toContainText("Ao observar as partes");
+  await swipe(-135);
+  await expect(slide).toContainText("soluções");
 });
 
 test("education and languages share a responsive section in both locales", async ({

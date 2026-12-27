@@ -66,6 +66,15 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
             if (title) title.dataset.reveal = "playing";
             if (intro && !lastTitleLetter) intro.dataset.reveal = "playing";
           } else {
+            // A jump can move the intro from below to above the viewport
+            // without creating an intersection entry for it.
+            if (
+              typedIntro?.dataset.typewriting === "pending" &&
+              typedIntro.getBoundingClientRect().bottom <= (rootBounds?.top ?? 0)
+            ) {
+              typedIntro.dataset.typewritingSkipped = "";
+              typedIntro.dataset.typewriting = "playing";
+            }
             if (
               waitingForTyping() ||
               entry.intersectionRatio < cardRevealThreshold

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { scrollToAboutStep } from "./about-scroll";
 import { clickAdminNavigation, openAdminNavigation } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
@@ -186,15 +187,12 @@ test("publishes images for the intro, About cards and education, and a downloada
     /^\/api\/media\//,
   );
   const about = page.locator("#sobre");
-  await about
-    .getByRole("button", { name: "Avançar para a próxima etapa" })
-    .click();
+  await scrollToAboutStep(about, 0);
+  await expect(about.locator('article[aria-hidden="false"]')).toBeInViewport();
   const loaded = page.waitForResponse((response) =>
     response.url().endsWith(cardImage),
   );
-  await about
-    .getByRole("button", { name: "Avançar para a próxima etapa" })
-    .click();
+  await scrollToAboutStep(about, 2);
   expect((await loaded).ok()).toBe(true);
   await expect(
     about
@@ -295,6 +293,11 @@ test("site sections share navigation, publish rich text, and protect unsaved edi
   const preview = page.getByRole("dialog");
   await expect(preview.locator("strong:visible")).toHaveText(story);
   await expect(preview.locator("#sobre img")).toHaveCount(0);
+  const previewAbout = preview.locator("#sobre");
+  const lastCard = previewAbout.locator("article").last();
+  await scrollToAboutStep(previewAbout, 2);
+  await expect(lastCard).toHaveAttribute("aria-hidden", "false");
+  await expect(preview.locator("[data-projects-intro]")).toHaveCount(1);
   await page
     .getByRole("button", { name: "Fechar prévia", exact: true })
     .click();
