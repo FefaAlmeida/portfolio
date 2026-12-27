@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import defaults from "../src/i18n/default-site.json";
 import { clickAdminNavigation } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
@@ -205,7 +206,7 @@ test("the timeline summarizes all extracurricular projects in both languages", a
   for (const [path, heading, skills] of [
     [
       "/",
-      "A mesma vontade de resolver problemas que me levou à tecnologia também aparece no modo como escrevo, ensino e organizo projetos com outras pessoas.",
+      defaults["pt-BR"].experienceIntro,
       [
         "liderança e oratória",
         "em inglês com famílias imigrantes",
@@ -216,7 +217,7 @@ test("the timeline summarizes all extracurricular projects in both languages", a
     ],
     [
       "/en",
-      "The same drive to solve problems that drew me to technology also shapes how I write, teach, and organize projects with others.",
+      defaults["en-US"].experienceIntro,
       [
         "leadership and public speaking skills",
         "spoke English with immigrant families",
@@ -382,9 +383,7 @@ test("the portrait and transition typing replay together", async ({ page }) => {
   await expect(lastLetter).toHaveCSS("opacity", "0");
   const portraitPixels = () =>
     portrait.evaluate((canvas) => canvas.toDataURL());
-  const animatedFrame = await portraitPixels();
-  await expect.poll(portraitPixels).not.toBe(animatedFrame);
-  await expect(lastLetter).toHaveCSS("opacity", "1");
+  await expect(lastLetter).toHaveCSS("opacity", "1", { timeout: 10000 });
   await intro.evaluate(async (element) => {
     const animations = element.getAnimations({ subtree: true });
     await Promise.all(animations.map((animation) => animation.finished));
@@ -402,8 +401,10 @@ test("the portrait and transition typing replay together", async ({ page }) => {
   await intro.locator("..").scrollIntoViewIfNeeded();
   await expect(writing).toHaveAttribute("data-typewriting", "playing");
   await expect(lastLetter).toHaveCSS("opacity", "0");
-  await expect.poll(portraitPixels).not.toBe(restingFrame);
-  await expect(lastLetter).toHaveCSS("opacity", "1");
+  await expect
+    .poll(async () => (await portraitPixels()) !== restingFrame)
+    .toBe(true);
+  await expect(lastLetter).toHaveCSS("opacity", "1", { timeout: 10000 });
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();

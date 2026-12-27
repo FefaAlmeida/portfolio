@@ -53,6 +53,11 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
               rootBounds &&
               boundingClientRect.top >= rootBounds.bottom
             ) {
+              if (typedIntro?.hasAttribute("data-typewriting")) {
+                typedIntro.dataset.typewriting = "pending";
+                delete typedIntro.dataset.typewritingComplete;
+                delete typedIntro.dataset.typewritingSkipped;
+              }
               for (const element of targets) {
                 element.dataset.reveal = "pending";
                 observer.observe(element);
@@ -70,7 +75,8 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
             // without creating an intersection entry for it.
             if (
               typedIntro?.dataset.typewriting === "pending" &&
-              typedIntro.getBoundingClientRect().bottom <= (rootBounds?.top ?? 0)
+              typedIntro.getBoundingClientRect().bottom <=
+                (rootBounds?.top ?? 0)
             ) {
               typedIntro.dataset.typewritingSkipped = "";
               typedIntro.dataset.typewriting = "playing";
