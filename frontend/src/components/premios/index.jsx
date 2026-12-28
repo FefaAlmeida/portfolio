@@ -23,6 +23,9 @@ import { t } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
 import ParticleTrophy from "./particle-trophy";
 
+const credentialClass =
+  "h-auto min-h-11 max-w-full gap-2 rounded-full border-primary/40 bg-transparent px-4 py-2 text-primary hover:border-primary hover:bg-primary/10 hover:text-primary dark:border-primary/40 dark:bg-transparent dark:hover:bg-primary/10";
+
 function awardLogo(item) {
   if (item.imagemUrl) return item.imagemUrl;
   const institution = `${item.instituicao || ""} ${item.titulo}`;
@@ -121,7 +124,8 @@ export default function Premios({
                     {item.credencialUrl ? (
                       <Button
                         asChild
-                        className="h-auto min-h-11 max-w-full cursor-pointer gap-2 rounded-full px-4 py-2 font-semibold focus-visible:ring-primary/60"
+                        variant="outline"
+                        className={credentialClass}
                       >
                         <a
                           href={item.credencialUrl}
@@ -140,9 +144,15 @@ export default function Premios({
                         </a>
                       </Button>
                     ) : (
-                      <span className="text-sm text-muted-foreground">
-                        {ui("Credencial ainda não disponível")}
-                      </span>
+                      <Button
+                        variant="outline"
+                        className={credentialClass}
+                        disabled
+                        title={ui("Credencial ainda não disponível")}
+                      >
+                        {m.credential}
+                        <ArrowUpRight aria-hidden="true" />
+                      </Button>
                     )}
                   </CardFooter>
                 </Card>
