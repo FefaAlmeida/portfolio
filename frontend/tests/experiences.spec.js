@@ -277,18 +277,27 @@ test("the timeline summarizes all extracurricular projects in both languages", a
   }
 });
 
-test("the timeline reveals each project when the line reaches its date", async ({
-  page,
-}) => {
+async function openExperienceTimeline(page) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#experiencias", { waitUntil: "domcontentloaded" });
-  await page.locator(".experience-intro").evaluate((intro) => {
-    intro.scrollIntoView({ block: "center", behavior: "instant" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const intro = page.locator(".experience-intro");
+  await expect(intro.locator("[data-typewriting]")).toHaveAttribute(
+    "data-typewriting",
+    "pending",
+  );
+  await intro.locator("..").evaluate((scene) => {
+    scene.scrollIntoView({ block: "center", behavior: "instant" });
   });
   await expect(page.locator(".experience-stories")).not.toHaveAttribute(
     "data-experience-intro-pending",
     { timeout: 20000 },
   );
+}
+
+test("the timeline reveals each project when the line reaches its date", async ({
+  page,
+}) => {
+  await openExperienceTimeline(page);
   const timeline = page.locator(".experience-timeline");
   const axes = timeline.locator(".experience-timeline-axis");
   const stories = page.locator(".experience-story");
@@ -347,34 +356,33 @@ test("the timeline reveals each project when the line reaches its date", async (
 test("experience buttons appear in order after the story finishes typing", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#experiencias", { waitUntil: "domcontentloaded" });
+  await openExperienceTimeline(page);
 
   const story = page.locator("#experiencia-exp-02");
   const links = story.locator(".experience-links");
   const lastLetter = story
     .locator("[data-experience-typewriting] span[style*='--char-index']")
     .last();
+  await expect(story).toHaveAttribute("data-experience-sequence", "pending");
+  await expect(lastLetter).toHaveCSS("opacity", "0");
+  await expect(links.getByRole("link")).toHaveCount(0);
   await story.locator(".experience-date").evaluate((date) => {
     date.scrollIntoView({ block: "center", behavior: "instant" });
   });
 
   await expect(story).toHaveAttribute("data-experience-sequence", "playing");
-  await expect(lastLetter).toHaveCSS("opacity", "0");
-  await expect(links.getByRole("link")).toHaveCount(0);
-  await page.waitForFunction(
-    () => {
-      const [site, instagram] = document.querySelectorAll(
-        "#experiencia-exp-02 .experience-links > a",
-      );
-      return (
-        getComputedStyle(site).visibility === "visible" &&
-        getComputedStyle(instagram).visibility === "hidden"
-      );
-    },
-    undefined,
-    { timeout: 10000 },
+  const [siteReveal, instagramReveal] = await links
+    .locator("a")
+    .evaluateAll((anchors) =>
+      anchors.map(
+        (anchor) => anchor.getAnimations()[0].effect.getTiming().delay,
+      ),
+    );
+  const typingEnd = await lastLetter.evaluate(
+    (letter) => letter.getAnimations()[0].effect.getComputedTiming().endTime,
   );
+  expect(siteReveal).toBeGreaterThanOrEqual(typingEnd);
+  expect(instagramReveal).toBeGreaterThan(siteReveal);
   await expect(lastLetter).toHaveCSS("opacity", "1", { timeout: 10000 });
   await expect(links.getByRole("link")).toHaveCount(2);
 
