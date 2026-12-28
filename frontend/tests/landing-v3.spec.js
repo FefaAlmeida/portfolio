@@ -216,7 +216,9 @@ test("the address and active navigation follow the visible section", async ({
   });
   await page.goto("/");
   await expect(page.locator("#projetos")).toBeInViewport();
-  await expect(page.locator(".site-header")).toHaveClass(/site-header-scrolled/);
+  await expect(page.locator(".site-header")).toHaveClass(
+    /site-header-scrolled/,
+  );
   await expect(page).toHaveURL(/#projetos$/);
 
   await page.locator("#experiencias").evaluate((section) => {
@@ -225,7 +227,9 @@ test("the address and active navigation follow the visible section", async ({
   await expect(page).toHaveURL(/#experiencias$/);
 
   if (isMobile) await page.getByRole("button", { name: "Abrir menu" }).click();
-  const nav = page.locator(isMobile ? "#mobile-navigation" : ".site-nav-desktop");
+  const nav = page.locator(
+    isMobile ? "#mobile-navigation" : ".site-nav-desktop",
+  );
   await expect(nav.locator('[aria-current="location"]')).toHaveAttribute(
     "href",
     "#experiencias",
@@ -280,9 +284,9 @@ test("the navbar scrolls through intermediate positions in both directions", asy
   if (isMobile) await expect(page.locator("#contato")).toBeFocused();
 
   const up = await recordScroll(() => page.locator(".site-logo").click());
-  expect(
-    up.some((position) => position < up[0] && position > up.at(-1)),
-  ).toBe(true);
+  expect(up.some((position) => position < up[0] && position > up.at(-1))).toBe(
+    true,
+  );
   expect(up.at(-1)).toBe(0);
   await expect(page).toHaveURL(/#inicio$/);
 });
