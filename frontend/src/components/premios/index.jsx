@@ -1,15 +1,12 @@
 "use client";
 
 import { ArrowUpRight, Award } from "lucide-react";
-import {
-  Container,
-  Section,
-  SectionHeading,
-} from "@/components/portfolio/section";
-import {
-  SectionRevealIntro,
-  useSectionReveal,
-} from "@/components/portfolio/section-reveal";
+import { useRef, useState } from "react";
+import layout from "@/components/portfolio/particle-intro.module.css";
+import RoomBackground from "@/components/portfolio/room-background";
+import { Container, Section } from "@/components/portfolio/section";
+import { useSectionReveal } from "@/components/portfolio/section-reveal";
+import TypewrittenText from "@/components/portfolio/typewritten-text";
 import RichText from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,28 +48,50 @@ export default function Premios({
   const { ui } = useI18n();
   const m = t(locale);
   const title = ui("Reconhecimentos");
-  const sectionRef = useSectionReveal(premiosData, title, intro);
+  const sectionRef = useSectionReveal(premiosData);
+  const sceneRef = useRef(null);
+  const [playing, setPlaying] = useState();
 
   if (!premiosData.length && !previewIntro) return null;
   return (
     <Section
       ref={sectionRef}
       id="premios"
-      className="py-12 md:py-20"
+      className="pb-12 outline-none md:pb-20"
       aria-labelledby="awards-title"
       bubbles={false}
     >
-      <Container>
-        <div className="awards-header mb-5 grid items-center gap-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-6">
-          <SectionHeading
-            id="awards-title"
-            title={title}
-            description={<SectionRevealIntro text={intro} />}
-            animated
-            className="section-reveal-heading mb-0 lg:translate-y-1"
+      <h2 id="awards-title" className="sr-only">
+        {title}
+      </h2>
+      <div className="awards-intro relative isolate -mx-[var(--portfolio-gutter)] px-[var(--portfolio-gutter)] py-6 md:py-8">
+        <RoomBackground />
+        <Container className={layout.scene} ref={sceneRef}>
+          <TypewrittenText
+            as="p"
+            className={layout.copy}
+            text={intro}
+            letterInterval={8}
+            playing={playing}
+            italic={
+              locale === "en-US"
+                ? /I received the awards[^.!?]*[.!?]?/i
+                : /Nessa etapa da minha formação[^.!?]*[.!?]?/i
+            }
+            emphasis={
+              locale === "en-US"
+                ? /(at school|into practice|recognitions)/i
+                : /(na escola|em prática|reconhecimentos)/i
+            }
           />
-          <ParticleTrophy locale={locale} />
-        </div>
+          <ParticleTrophy
+            locale={locale}
+            sceneRef={sceneRef}
+            onFormationChange={setPlaying}
+          />
+        </Container>
+      </div>
+      <Container className="pt-6 md:pt-8">
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {premiosData.map((item) => {
             const logo = awardLogo(item);

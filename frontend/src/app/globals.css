@@ -172,13 +172,17 @@
   }
 }
 
+.experience-journal,
+.awards-intro {
+  --foreground: #fff6fa;
+  --primary: var(--portfolio-pink);
+}
+
 .experience-journal {
   color-scheme: dark;
   --background: #000;
   --card: #000;
-  --foreground: #fff6fa;
   --muted-foreground: #c9bbc3;
-  --primary: var(--portfolio-pink);
   --primary-foreground: #000;
   --highlight: var(--primary);
   --timeline: #59404e;

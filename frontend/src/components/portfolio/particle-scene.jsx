@@ -4,8 +4,10 @@ import { useEffect, useRef } from "react";
 import { whenNearViewport } from "@/lib/near-viewport";
 import styles from "./graduation-portrait.module.css";
 import {
+  canStartParticleIntro,
   clamp,
   paintPortrait,
+  particleIntroThreshold,
   portraitFormationScatter,
   portraitSize,
   portraitWave,
@@ -27,6 +29,8 @@ export default function ParticleScene({
   className,
   height = portraitSize,
   tiltStrength = 1,
+  sceneRef,
+  onFormationChange,
   children,
 }) {
   const canvasRef = useRef(null);
@@ -41,10 +45,12 @@ export default function ParticleScene({
     const scale = canvas.width / portraitSize;
     context.setTransform(scale, 0, 0, scale, 0, 0);
     let groups;
+    let pointsReady = false;
     let hasDepth = false;
     let frame = 0;
     let cancelled = false;
     let readyToForm = typeof IntersectionObserver !== "function";
+    let visible = !sceneRef || readyToForm;
     let formationStart;
     let ripple;
     let previousTime;
@@ -94,14 +100,15 @@ export default function ParticleScene({
     function startFormation() {
       if (
         !readyToForm ||
-        !groups ||
+        (!groups && (!sceneRef || !pointsReady)) ||
         motion.matches ||
         formationStart !== undefined
       )
         return;
       // Start the clock on the first painted frame.
       formationStart = null;
-      requestDraw();
+      onFormationChange?.(true);
+      if (groups) requestDraw();
     }
 
     function updateMotion() {
@@ -115,14 +122,21 @@ export default function ParticleScene({
       targetYaw = 0;
       targetPitch = 0;
       button.disabled = motion.matches || !groups;
+      onFormationChange?.(motion.matches ? undefined : false);
+      if (!visible) {
+        context.clearRect(0, 0, portraitSize, height);
+        return;
+      }
       if (groups) {
         paintPortrait(context, groups, undefined, {
           scatter: initialScatter(),
           height,
         });
-        startFormation();
       }
+      startFormation();
     }
+
+    if (sceneRef && !readyToForm) updateMotion();
 
     function tilt(event) {
       if (button.disabled || !hasDepth || event.pointerType === "touch") return;
@@ -161,7 +175,13 @@ export default function ParticleScene({
       ? null
       : new IntersectionObserver(
           ([entry]) => {
-            if (entry.intersectionRatio >= formationThreshold) {
+            if (sceneRef) {
+              const wasVisible = visible;
+              visible = entry.isIntersecting;
+              readyToForm = canStartParticleIntro(entry);
+              if (!visible || !wasVisible) updateMotion();
+              else startFormation();
+            } else if (entry.intersectionRatio >= formationThreshold) {
               readyToForm = true;
               startFormation();
             } else if (!entry.isIntersecting) {
@@ -169,11 +189,17 @@ export default function ParticleScene({
               updateMotion();
             }
           },
-          { threshold: [0, formationThreshold] },
+          {
+            threshold: [
+              0,
+              sceneRef ? particleIntroThreshold : formationThreshold,
+            ],
+          },
         );
-    observer?.observe(canvas);
+    const scene = sceneRef?.current ?? canvas;
+    observer?.observe(scene);
 
-    const stopPreparing = whenNearViewport(canvas, () => {
+    const stopPreparing = whenNearViewport(scene, () => {
       Promise.resolve()
         .then(loadPoints)
         .then(({ groups: sampled, hasDepth: depth }) => {
@@ -181,10 +207,14 @@ export default function ParticleScene({
           if (!sampled.some((group) => group.length)) return;
           groups = sampled;
           hasDepth = depth;
-          updateMotion();
-          canvas.dataset.ready = "";
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => {
+          if (cancelled) return;
+          pointsReady = true;
+          updateMotion();
+          if (groups) canvas.dataset.ready = "";
+        });
     });
 
     button.addEventListener("click", activate);
@@ -205,7 +235,7 @@ export default function ParticleScene({
       button.removeEventListener("pointercancel", resetTilt);
       motion.removeEventListener("change", updateMotion);
     };
-  }, [height, loadPoints, tiltStrength]);
+  }, [height, loadPoints, onFormationChange, sceneRef, tiltStrength]);
 
   return (
     <div className={`${styles.portrait} ${className}`}>

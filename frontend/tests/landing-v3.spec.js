@@ -107,7 +107,7 @@ test("editorial landing retains published copy and responsive layout", async ({
     await expect(page).toHaveURL(/#sobre$/);
     await page.locator('.site-nav-desktop a[href="#premios"]').click();
     await expect(page).toHaveURL(/#premios$/);
-    await expect(page.locator("#awards-title")).toBeInViewport();
+    await expect(page.locator("#premios .awards-intro")).toBeInViewport();
   }
   await expect(page.locator("#educacao")).toContainText(
     "SENAI São Caetano do Sul",
@@ -137,7 +137,7 @@ test("editorial landing retains published copy and responsive layout", async ({
       .click();
     await expect(page).toHaveURL(/#premios$/);
     await expect(page.locator("#premios")).toBeFocused();
-    await expect(page.locator("#awards-title")).toBeInViewport();
+    await expect(page.locator("#premios .awards-intro")).toBeInViewport();
   }
   for (const width of info.project.name === "mobile"
     ? [320, 390]
@@ -206,6 +206,7 @@ test("touch navigation remains usable on small phones in both orientations", asy
     await page.goto(path);
     for (const viewport of [
       { width: 320, height: 568 },
+      { width: 544, height: 320 },
       { width: 568, height: 320 },
       { width: 740, height: 360 },
     ]) {
@@ -217,27 +218,32 @@ test("touch navigation remains usable on small phones in both orientations", asy
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(viewport.width);
     }
-  }
-  const menu = page.locator(".site-menu-button");
-  await menu.tap();
-  const contact = page.locator('#mobile-navigation a[href="#contato"]');
-  await expect(contact).toBeInViewport({ ratio: 1 });
-  await contact.tap();
-  await expect(page.locator("#contato")).toBeFocused();
-  await expect(page).toHaveURL(/#contato$/);
 
-  await page.locator(".work-card").first().tap();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.locator(".work-media-frame").first()).toBeInViewport({
-    ratio: 1,
-  });
-  const scroll = dialog.locator(".work-modal-scroll");
-  await scroll.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
-  await expect(
-    dialog.getByRole("button", { name: "Close", exact: true }),
-  ).toBeInViewport({ ratio: 1 });
+    const menu = page.locator(".site-menu-button");
+    await menu.tap();
+    const contact = page.locator('#mobile-navigation a[href="#contato"]');
+    await expect(contact).toBeInViewport({ ratio: 1 });
+    await contact.tap();
+    await expect(page.locator("#contato")).toBeFocused();
+    await expect(page).toHaveURL(/#contato$/);
+
+    await page.locator(".work-card").first().tap();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator(".work-media-frame").first()).toBeInViewport({
+      ratio: 1,
+    });
+    const scroll = dialog.locator(".work-modal-scroll");
+    await scroll.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    const close = dialog.getByRole("button", {
+      name: path === "/en" ? "Close" : "Fechar",
+      exact: true,
+    });
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await close.tap();
+    await expect(dialog).toHaveCount(0);
+  }
 });
 
 test("the About brain slide reveals its text while the image is downloading", async ({

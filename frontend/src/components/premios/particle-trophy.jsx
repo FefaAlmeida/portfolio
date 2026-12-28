@@ -1,3 +1,4 @@
+import layout from "@/components/portfolio/particle-intro.module.css";
 import ParticleScene from "@/components/portfolio/particle-scene";
 import {
   addParticle,
@@ -246,13 +247,19 @@ function loadTrophyPoints() {
   return { groups, hasDepth: true };
 }
 
-export default function ParticleTrophy({ locale }) {
+export default function ParticleTrophy({
+  locale,
+  sceneRef,
+  onFormationChange,
+}) {
   return (
     <ParticleScene
       height={height}
       loadPoints={loadTrophyPoints}
       tiltStrength={0.55}
-      className="awards-trophy mx-auto w-full max-w-[19rem]"
+      sceneRef={sceneRef}
+      onFormationChange={onFormationChange}
+      className={layout.visual}
       label={
         locale === "en-US"
           ? "Animate the trophy particles"

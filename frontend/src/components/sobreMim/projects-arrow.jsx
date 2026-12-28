@@ -4,9 +4,21 @@ import { useLayoutEffect, useState } from "react";
 import styles from "./connection-story.module.css";
 
 const arrowTipToIntroGap = 54;
-const mobileTipInset = 42;
-const mobileTipAngle = 30;
-const mobileTipSlope = Math.tan((mobileTipAngle * Math.PI) / 180);
+
+function getArrowPaths(width, height, loopWidth, tipScale) {
+  const loopHeight = Math.min(height * 0.68, 245);
+  const crossing = `${loopWidth * 0.53} ${loopHeight * 0.5}`;
+  const shaft = [
+    "M 0 0",
+    `C ${loopWidth * 0.31} ${-3 * tipScale}, ${loopWidth * 0.61} ${loopHeight * 0.25}, ${crossing}`,
+    `C ${loopWidth * 0.45} ${loopHeight * 0.75}, ${loopWidth * 0.15} ${loopHeight * 0.82}, ${loopWidth * 0.07} ${loopHeight * 0.68}`,
+    `S ${loopWidth * 0.25} ${loopHeight * 0.38}, ${crossing}`,
+    `S ${width * 0.94} ${height * 0.78}, ${width} ${height}`,
+  ].join(" ");
+  const tip = `M ${width - 16 * tipScale} ${height - 23 * tipScale} Q ${width - 4 * tipScale} ${height - 13 * tipScale}, ${width} ${height} Q ${width + 4 * tipScale} ${height - 13 * tipScale}, ${width + 16 * tipScale} ${height - 20 * tipScale}`;
+
+  return { shaft, tip };
+}
 
 export default function ProjectsArrow({
   railRef,
@@ -51,6 +63,7 @@ export default function ProjectsArrow({
       const track = viewport.firstElementChild.getBoundingClientRect();
       const remainingSlide =
         track.left - windowRect.left + step * windowRect.width;
+      const stacked = stackedLayout.matches;
       const left = Math.round(source.right + 7 - remainingSlide - frame.left);
       const top = Math.round(source.top + source.height * 0.55 - frame.top);
       // Anchor the drawing to the story's released position below the sticky range.
@@ -59,17 +72,19 @@ export default function ProjectsArrow({
         destination.top - releasedTop - top - arrowTipToIntroGap,
       );
       const awaitingRelease = releasedBottom - frame.bottom > 1;
-      const stacked = stackedLayout.matches;
-      const sweep = Math.min(140, Math.max(50, height * 0.62));
+      const sweep = stacked
+        ? height * 0.68
+        : Math.min(140, Math.max(50, height * 0.62));
+      const start = frame.left + left;
       const end = stacked
-        ? destination.left + mobileTipInset
+        ? Math.min(start + sweep, frame.right - 12)
         : Math.min(
             destination.right - 12,
-            Math.max(destination.left + 20, frame.left + left + sweep),
+            Math.max(destination.left + 20, start + sweep),
           );
-      const width = Math.round(end - frame.left - left);
+      const width = Math.round(end - start);
       const loopWidth = stacked
-        ? Math.min(62, Math.max(16, frame.right - frame.left - left - 8))
+        ? Math.min(width, height * 0.56)
         : Math.max(48, Math.min(width, 120));
       setLine((previous) =>
         previous?.left === left &&
@@ -101,20 +116,10 @@ export default function ProjectsArrow({
   }, [railRef, step, storyRef, viewportRef]);
 
   if (!line || line.height < 20) return null;
-  const { left, top, width, height, stacked, loopWidth, awaitingRelease } = line;
-  const loopHeight = Math.min(height * 0.68, 245);
-  const crossing = `${loopWidth * 0.53} ${loopHeight * 0.5}`;
-  const endControl = stacked
-    ? `${width + height * 0.44 * mobileTipSlope} ${height * 0.56}`
-    : `${width * 0.94} ${height * 0.78}`;
-  const shaft = [
-    "M 0 0",
-    `C ${loopWidth * 0.31} -3, ${loopWidth * 0.61} ${loopHeight * 0.25}, ${crossing}`,
-    `C ${loopWidth * 0.45} ${loopHeight * 0.75}, ${loopWidth * 0.15} ${loopHeight * 0.82}, ${loopWidth * 0.07} ${loopHeight * 0.68}`,
-    `S ${loopWidth * 0.25} ${loopHeight * 0.38}, ${crossing}`,
-    `S ${endControl}, ${width} ${height}`,
-  ].join(" ");
-  const tip = `M ${width - 16} ${height - 23} Q ${width - 4} ${height - 13}, ${width} ${height} Q ${width + 4} ${height - 13}, ${width + 16} ${height - 20}`;
+  const { left, top, width, height, stacked, loopWidth, awaitingRelease } =
+    line;
+  const tipScale = stacked ? Math.min(0.7, Math.max(0.45, height / 125)) : 1;
+  const { shaft, tip } = getArrowPaths(width, height, loopWidth, tipScale);
 
   return (
     <svg
@@ -127,14 +132,7 @@ export default function ProjectsArrow({
       data-awaiting-release={awaitingRelease ? "" : undefined}
     >
       <path pathLength="1" d={shaft} />
-      <path
-        pathLength="1"
-        d={tip}
-        transform={
-          stacked ? `rotate(${mobileTipAngle} ${width} ${height})` : undefined
-        }
-        onAnimationEnd={() => setDrawn(true)}
-      />
+      <path pathLength="1" d={tip} onAnimationEnd={() => setDrawn(true)} />
     </svg>
   );
 }

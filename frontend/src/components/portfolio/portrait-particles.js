@@ -1,4 +1,5 @@
 export const portraitSize = 360;
+export const particleIntroThreshold = 0.25;
 const formationDuration = 1350;
 const neckX = 204;
 const neckY = 232;
@@ -35,6 +36,15 @@ export function samplePortraitScatter() {
 
 export function portraitFormationScatter(elapsed) {
   return (1 - clamp(elapsed / formationDuration)) ** 3;
+}
+
+export function canStartParticleIntro(entry) {
+  return (
+    entry.isIntersecting &&
+    (entry.intersectionRatio >= particleIntroThreshold ||
+      entry.boundingClientRect.height * particleIntroThreshold >
+        entry.rootBounds?.height)
+  );
 }
 
 const defaultSpacing = 1.75;

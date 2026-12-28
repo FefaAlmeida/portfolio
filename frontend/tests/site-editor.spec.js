@@ -451,7 +451,11 @@ test("current site sections preview and publish through the admin", async ({
     tabs.getByRole("button", { name: "Contato", exact: true }),
   );
   const email = "portfolio@example.com";
+  const linkedin = "https://www.linkedin.com/in/portfolio-test";
+  const whatsapp = "+1 (202) 555-0100";
   await page.getByLabel("E-mail", { exact: true }).fill(email);
+  await page.getByLabel("Link do LinkedIn").fill(linkedin);
+  await page.getByLabel("WhatsApp com código do país").fill(whatsapp);
   await page
     .getByLabel("Link do currículo em inglês")
     .fill("https://example.com/resume.pdf");
@@ -489,6 +493,14 @@ test("current site sections preview and publish through the admin", async ({
     .getByRole("link", { name: email, exact: true });
   await expect(contactEmail).toBeVisible();
   await expect(contactEmail).toHaveAttribute("href", `mailto:${email}`);
+  await expect(
+    page.locator("#contato").getByRole("link", { name: "LinkedIn" }),
+  ).toHaveAttribute("href", linkedin);
+  await expect(
+    page
+      .locator("#contato")
+      .getByRole("link", { name: "WhatsApp", exact: true }),
+  ).toHaveAttribute("href", "https://wa.me/12025550100");
   await page.goto("/");
   await expect(page.locator("#projetos")).toHaveAccessibleName(
     "Projetos de tecnologia",

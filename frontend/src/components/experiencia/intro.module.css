@@ -1,23 +1,5 @@
-.scene {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1rem, 4vw, 4rem);
-}
-
-.scene .copy {
-  max-width: 48ch;
-}
-
 .portrait {
   position: relative;
-  width: min(100%, 24rem);
-  justify-self: center;
-  background-image: radial-gradient(
-    ellipse closest-side at 50% 55%,
-    #a65d8c30,
-    transparent
-  );
 }
 
 .portrait canvas {
@@ -49,29 +31,5 @@
   .portrait canvas {
     transform: none;
     transition: none;
-  }
-}
-
-@media (width < 48rem) {
-  .scene .copy {
-    text-align: start;
-  }
-}
-
-@media (width < 34rem), (width < 48rem) and (height > 30rem) {
-  .scene {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
-  }
-
-  .portrait {
-    grid-row: 1;
-    width: min(68%, 14rem);
-  }
-}
-
-@media (height <= 30rem) {
-  .portrait {
-    max-width: clamp(8rem, 54svh, 15rem);
   }
 }

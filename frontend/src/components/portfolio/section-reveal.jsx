@@ -14,11 +14,9 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
     if (!section || typeof IntersectionObserver !== "function") return;
 
     const title = section.querySelector(".section-reveal-heading > h2");
-    const intro = section.querySelector(".section-reveal-intro");
     const typedIntro = typingSelector && section.querySelector(typingSelector);
     const cards = section.querySelectorAll(".section-reveal-card");
-    const targets = [title, intro, ...cards].filter(Boolean);
-    const lastTitleLetter = title?.lastElementChild?.lastElementChild;
+    const targets = [title, ...cards].filter(Boolean);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let nextProjectReveal = 0;
 
@@ -30,18 +28,6 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
         !typedIntro.hasAttribute("data-typewriting-complete")
       );
     }
-
-    function finishTitle({ animationName }) {
-      if (
-        intro &&
-        animationName === "section-letter-enter" &&
-        title?.dataset.reveal === "playing"
-      ) {
-        intro.dataset.reveal = "playing";
-      }
-    }
-
-    lastTitleLetter?.addEventListener("animationend", finishTitle);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -71,9 +57,8 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
           }
           if (!isIntersecting) continue;
 
-          if (target === title || target === intro) {
-            if (title) title.dataset.reveal = "playing";
-            if (intro && !lastTitleLetter) intro.dataset.reveal = "playing";
+          if (target === title) {
+            title.dataset.reveal = "playing";
           } else {
             // A jump can move the intro from below to above the viewport
             // without creating an intersection entry for it.
@@ -148,7 +133,6 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
     }
     observer.observe(section);
     return () => {
-      lastTitleLetter?.removeEventListener("animationend", finishTitle);
       if (typingObserver) {
         typingObserver.disconnect();
         motion.removeEventListener("change", observePendingCards);
@@ -158,20 +142,4 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
   }, [items, titleText, introText, typingSelector]);
 
   return sectionRef;
-}
-
-export function SectionRevealIntro({ text }) {
-  return (
-    <>
-      <span className="sr-only">{text}</span>
-      <span className="section-reveal-intro block" aria-hidden="true">
-        {Array.from(text.normalize("NFC"), (character, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: Animation delays identify characters by position.
-          <span key={index} style={{ "--character-index": index }}>
-            {character}
-          </span>
-        ))}
-      </span>
-    </>
-  );
 }

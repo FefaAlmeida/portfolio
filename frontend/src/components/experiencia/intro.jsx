@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import layout from "@/components/portfolio/particle-intro.module.css";
 import {
+  canStartParticleIntro,
   clamp,
   paintPortrait,
+  particleIntroThreshold,
   portraitFormationScatter,
   portraitSize,
   portraitWave,
@@ -54,7 +57,6 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
     const canvas = canvasRef.current;
     const button = buttonRef.current;
     if (typeof IntersectionObserver !== "function") return;
-    const revealThreshold = 0.25;
     const context = canvas.getContext("2d");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const image = new Image();
@@ -150,11 +152,7 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        readyToPlay =
-          visible &&
-          (entry.intersectionRatio >= revealThreshold ||
-            entry.boundingClientRect.height * revealThreshold >
-              entry.rootBounds?.height);
+        readyToPlay = canStartParticleIntro(entry);
         if (!visible) {
           resetPlayback();
           if (!motion.matches) setPlaying(false);
@@ -163,7 +161,7 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
         }
         updatePortrait();
       },
-      { threshold: [0, revealThreshold] },
+      { threshold: [0, particleIntroThreshold] },
     );
     observer.observe(scene);
     button.addEventListener("pointermove", move);
@@ -210,17 +208,17 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
   }, [timing]);
 
   return (
-    <div className={styles.scene} ref={sceneRef}>
+    <div className={layout.scene} ref={sceneRef}>
       <TypewrittenText
         as="h2"
         id={id}
-        className={`experience-intro ${styles.copy}`}
+        className={`experience-intro ${layout.copy}`}
         text={text}
         emphasis={emphasis}
         letterDelays={timing.delays}
         playing={playing}
       />
-      <div className={styles.portrait}>
+      <div className={`${styles.portrait} ${layout.visual}`}>
         <canvas ref={canvasRef} width={540} height={540} inert />
         <button
           ref={buttonRef}

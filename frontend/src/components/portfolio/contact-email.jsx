@@ -21,14 +21,14 @@ export default function ContactEmail({ email, href, locale }) {
   }
 
   return (
-    <div className="w-[16.125rem] min-w-0 max-w-full">
+    <div className="contact-email flex w-[16.125rem] min-w-0 max-w-full flex-col">
       <div
         data-variant="outline"
-        className="group/email relative flex min-h-11 items-center gap-1 rounded-full border p-[3px]"
+        className="group/email relative flex min-h-11 flex-1 items-center gap-1 rounded-full border p-[3px]"
       >
         <a
           href={href}
-          className="min-w-0 flex-1 rounded-sm px-3 py-2 text-sm font-bold wrap-anywhere transition-opacity duration-200 ease-out group-hover/email:opacity-40 group-has-[button:focus-visible]/email:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary motion-reduce:transition-none"
+          className="min-w-0 flex-1 rounded-sm px-3 py-2 text-sm font-bold wrap-anywhere transition-opacity duration-200 ease-out group-hover/email:opacity-40 group-has-[button:focus-visible]/email:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary motion-reduce:transition-none max-[30rem]:ps-2 max-[30rem]:pe-1 max-[30rem]:text-[0.8125rem]"
         >
           {email}
         </a>

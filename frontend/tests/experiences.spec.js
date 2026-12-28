@@ -202,17 +202,17 @@ test("uploaded experience photos form a carousel for that activity", async ({
 
 test("the timeline summarizes all extracurricular projects in both languages", async ({
   page,
-}, info) => {
-  for (const [path, heading, skills] of [
+}) => {
+  for (const [path, heading, highlights] of [
     [
       "/",
       defaults["pt-BR"].experienceIntro,
       [
         "liderança e oratória",
-        "em inglês com famílias imigrantes",
-        "Excel",
-        "Canva",
-        "leitura, organização e escrita de artigos",
+        "conversei em inglês",
+        "mais de 50 alunos",
+        "3 edições",
+        "12 artigos",
       ],
     ],
     [
@@ -220,10 +220,10 @@ test("the timeline summarizes all extracurricular projects in both languages", a
       defaults["en-US"].experienceIntro,
       [
         "leadership and public speaking skills",
-        "spoke English with immigrant families",
-        "Excel",
-        "Canva",
-        "reading, organization and article writing",
+        "spoke English",
+        "more than 50 public school students",
+        "3 issues",
+        "12 articles",
       ],
     ],
   ]) {
@@ -243,10 +243,7 @@ test("the timeline summarizes all extracurricular projects in both languages", a
     await expect(section).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     const title = section.getByRole("heading", { level: 2 });
     await expect(title).toHaveAccessibleName(heading);
-    await expect(title).toHaveCSS(
-      "text-align",
-      info.project.name === "mobile" ? "start" : "justify",
-    );
+    await expect(title).toHaveCSS("text-align", "justify");
     await expect(section.getByRole("heading", { level: 3 })).toHaveCount(5);
     for (const title of await section.getByRole("heading").all()) {
       await expect(title).toHaveCSS("background-image", "none");
@@ -268,7 +265,9 @@ test("the timeline summarizes all extracurricular projects in both languages", a
         project.locator(".experience-context p, .experience-body p"),
       ).toHaveCount(2);
       await expect(
-        project.getByText(skills[index], { exact: true }),
+        project
+          .getByText(highlights[index], { exact: true })
+          .and(project.locator("strong")),
       ).toBeVisible();
     }
   }
@@ -372,12 +371,13 @@ test("the portrait and transition typing replay together", async ({ page }) => {
   await page.goto("/");
   const intro = page.locator(".experience-intro");
   const writing = intro.locator("[data-typewriting]");
-  const portrait = intro.locator("..").locator("canvas");
+  const scene = intro.locator("..");
+  const portrait = scene.locator("canvas");
   const firstLetter = intro.locator("[style*='--char-index']").first();
   const lastLetter = intro.locator("[style*='--char-index']").last();
 
   await expect(writing).toHaveAttribute("data-typewriting", "pending");
-  await intro.locator("..").scrollIntoViewIfNeeded();
+  await scene.scrollIntoViewIfNeeded();
   await expect(writing).toHaveAttribute("data-typewriting", "playing");
   await expect(firstLetter).toHaveCSS("opacity", "1");
   await expect(lastLetter).toHaveCSS("opacity", "0");
@@ -398,24 +398,29 @@ test("the portrait and transition typing replay together", async ({ page }) => {
     );
   });
   await expect(writing).toHaveAttribute("data-typewriting", "pending");
-  await intro.locator("..").scrollIntoViewIfNeeded();
-  await expect(writing).toHaveAttribute("data-typewriting", "playing");
+  const blankFrame = await portraitPixels();
+  await Promise.all([
+    page.waitForFunction(
+      ({ blankFrame, restingFrame }) => {
+        const intro = document.querySelector(".experience-intro");
+        const writing = intro.querySelector("[data-typewriting]");
+        if (writing.dataset.typewriting !== "playing") return false;
+        const frame = intro.parentElement.querySelector("canvas").toDataURL();
+        return frame !== blankFrame && frame !== restingFrame;
+      },
+      { blankFrame, restingFrame },
+    ),
+    scene.evaluate((element) => {
+      element.scrollIntoView({ block: "center", behavior: "instant" });
+    }),
+  ]);
   await expect(lastLetter).toHaveCSS("opacity", "0");
-  await expect
-    .poll(async () => (await portraitPixels()) !== restingFrame)
-    .toBe(true);
   await expect(lastLetter).toHaveCSS("opacity", "1", { timeout: 10000 });
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
-  await intro.locator("..").scrollIntoViewIfNeeded();
+  await scene.scrollIntoViewIfNeeded();
   await expect(lastLetter).toHaveCSS("opacity", "1");
-  const blankFrame = await portrait.evaluate((canvas) => {
-    const blank = document.createElement("canvas");
-    blank.width = canvas.width;
-    blank.height = canvas.height;
-    return blank.toDataURL();
-  });
   await expect.poll(portraitPixels).not.toBe(blankFrame);
   const stillFrame = await portraitPixels();
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 150)));

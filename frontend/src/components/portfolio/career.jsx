@@ -310,16 +310,15 @@ export function Contact({
       : null;
   const links = [
     {
-      href: whatsappUrl,
-      label: ui("WhatsApp"),
-      icon: WhatsAppIcon,
-      className: "font-bold",
-    },
-    { href: linkedinUrl, label: ui("LinkedIn"), endIcon: ArrowUpRight },
-    {
       href: content.githubUrl,
       label: ui("GitHub"),
       icon: GitHubIcon,
+      className: "font-bold",
+    },
+    {
+      href: whatsappUrl,
+      label: ui("WhatsApp"),
+      icon: WhatsAppIcon,
       className: "font-bold",
     },
   ];
@@ -374,6 +373,11 @@ export function Contact({
             locale={locale}
             content={content}
             primary={!emailUrl && !whatsappUrl}
+          />
+          <PortfolioLink
+            href={linkedinUrl}
+            label={ui("LinkedIn")}
+            endIcon={ArrowUpRight}
           />
         </div>
       </Container>

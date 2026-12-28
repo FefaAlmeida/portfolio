@@ -280,6 +280,10 @@
 }
 
 @media (width < 34rem), (width < 48rem) and (height > 30rem) {
+  .projectsArrow {
+    stroke-width: 2.75;
+  }
+
   .slide {
     --scene-height: clamp(10rem, 52vw, 14rem);
     grid-template-columns: minmax(0, 1fr);
