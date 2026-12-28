@@ -208,7 +208,7 @@ test("the timeline summarizes all extracurricular projects in both languages", a
       "/",
       defaults["pt-BR"].experienceIntro,
       [
-        "liderança e oratória",
+        "4 exposições",
         "conversei em inglês",
         "mais de 50 alunos",
         "3 edições",
@@ -219,7 +219,7 @@ test("the timeline summarizes all extracurricular projects in both languages", a
       "/en",
       defaults["en-US"].experienceIntro,
       [
-        "leadership and public speaking skills",
+        "4 school exhibitions",
         "spoke English",
         "more than 50 public school students",
         "3 issues",
@@ -264,6 +264,9 @@ test("the timeline summarizes all extracurricular projects in both languages", a
       await expect(
         project.locator(".experience-context p, .experience-body p"),
       ).toHaveCount(2);
+      if (id === "exp-01") {
+        await expect(project.locator(".experience-context li")).toHaveCount(2);
+      }
       await expect(
         project
           .getByText(highlights[index], { exact: true })

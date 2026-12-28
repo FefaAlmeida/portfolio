@@ -450,33 +450,61 @@
         "type": "doc",
         "content": [
           {
-            "type": "paragraph",
+            "type": "bulletList",
             "content": [
               {
-                "type": "text",
-                "text": "Facilitei atividades sobre meio ambiente, convivência e saúde mental em um projeto escolar da Rede SESI."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Desenvolvi habilidades de "
-              },
-              {
-                "type": "text",
-                "text": "liderança e oratória",
-                "marks": [
+                "type": "listItem",
+                "content": [
                   {
-                    "type": "bold"
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Criei cartazes interativos e materiais visuais para "
+                      },
+                      {
+                        "type": "text",
+                        "text": "4 exposições",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " na escola, duas sobre descarte de resíduos e duas sobre saúde mental durante a campanha Setembro Amarelo."
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "type": "text",
-                "text": " ao preparar e apresentar palestras sobre diferentes temas."
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Facilitei conversas com "
+                      },
+                      {
+                        "type": "text",
+                        "text": "4 turmas do Fundamental II",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " e dinâmicas com alunos do 1º ano do Fundamental I sobre convivência, meio ambiente e saúde mental."
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }

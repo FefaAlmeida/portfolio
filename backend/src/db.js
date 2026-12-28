@@ -7,8 +7,9 @@ import experienceBullets from "../seed/experience-bullets-2026-12.json" with { t
 import jornalSesiName from "../seed/jornal-sesi-name.json" with { type: "json" };
 import nossaCasinhaName from "../seed/nossa-casinha-name.json" with { type: "json" };
 import experienceHighlights from "../seed/experience-bullet-highlights.json" with { type: "json" };
+import juventudesImpact from "../seed/juventudes-impact.json" with { type: "json" };
 import { restoreLegacyAboutCopy } from "./site-i18n.js";
-export const databaseVersion = 21;
+export const databaseVersion = 22;
 
 export function openDatabase(filename) {
   if (filename !== ":memory:")
@@ -228,6 +229,12 @@ export function openDatabase(filename) {
     db.transaction(() => {
       updatePublishedCopy(db, experienceHighlights);
       db.prepare("INSERT INTO migrations(version) VALUES(21)").run();
+    })();
+  }
+  if (!db.prepare("SELECT 1 FROM migrations WHERE version = 22").get()) {
+    db.transaction(() => {
+      updatePublishedCopy(db, juventudesImpact);
+      db.prepare("INSERT INTO migrations(version) VALUES(22)").run();
     })();
   }
   return db;

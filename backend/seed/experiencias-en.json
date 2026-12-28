@@ -485,33 +485,61 @@
       "type": "doc",
       "content": [
         {
-          "type": "paragraph",
+          "type": "bulletList",
           "content": [
             {
-              "type": "text",
-              "text": "I facilitated activities on the environment, respectful relationships and mental health in a SESI school project."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "content": [
-            {
-              "type": "text",
-              "text": "I developed "
-            },
-            {
-              "type": "text",
-              "text": "leadership and public speaking skills",
-              "marks": [
+              "type": "listItem",
+              "content": [
                 {
-                  "type": "bold"
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I created interactive posters and visual materials for "
+                    },
+                    {
+                      "type": "text",
+                      "text": "4 school exhibitions",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", two on waste disposal and two on mental health during the Yellow September campaign."
+                    }
+                  ]
                 }
               ]
             },
             {
-              "type": "text",
-              "text": " by preparing and delivering talks on a range of topics."
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I facilitated discussions with "
+                    },
+                    {
+                      "type": "text",
+                      "text": "4 middle school classes",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " and led activities with first-grade students on respectful relationships, the environment, and mental health."
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }

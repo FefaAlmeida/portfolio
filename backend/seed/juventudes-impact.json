@@ -1,0 +1,144 @@
+{
+  "experiencias": {
+    "exp-01": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "31f616c1d1021a9474176955d914b8f9a7f7c16696c7bd8e0aa296e1bb5d7e1e",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Criei cartazes interativos e materiais visuais para "
+                          },
+                          {
+                            "type": "text",
+                            "text": "4 exposições",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " na escola, duas sobre descarte de resíduos e duas sobre saúde mental durante a campanha Setembro Amarelo."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Facilitei conversas com "
+                          },
+                          {
+                            "type": "text",
+                            "text": "4 turmas do Fundamental II",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " e dinâmicas com alunos do 1º ano do Fundamental I sobre convivência, meio ambiente e saúde mental."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "277aaf96e4b4264312225fa21a3040e87fa53802387935aecd901f4f709df540",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I created interactive posters and visual materials for "
+                          },
+                          {
+                            "type": "text",
+                            "text": "4 school exhibitions",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": ", two on waste disposal and two on mental health during the Yellow September campaign."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I facilitated discussions with "
+                          },
+                          {
+                            "type": "text",
+                            "text": "4 middle school classes",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " and led activities with first-grade students on respectful relationships, the environment, and mental health."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
