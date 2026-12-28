@@ -11,6 +11,7 @@ import {
   smoothstep,
 } from "@/components/portfolio/portrait-particles";
 import TypewrittenText from "@/components/portfolio/typewritten-text";
+import { whenNearViewport } from "@/lib/near-viewport";
 import styles from "./intro.module.css";
 
 function gestureAt(time, begin, lift, release, end) {
@@ -172,25 +173,31 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
     motion.addEventListener("change", changeMotion);
     changeMotion();
 
-    if (context) {
-      context.scale(canvas.width / portraitSize, canvas.height / portraitSize);
-      image.src = "/fernanda-experience-portrait-v3.webp";
-      image
-        .decode()
-        .then(() => {
-          if (active) groups = samplePortrait(image);
-        })
-        .catch(() => {})
-        .finally(() => {
-          if (!active) return;
-          portraitReady = true;
-          button.disabled = motion.matches || !groups;
-          updatePortrait();
-        });
-    }
+    const stopPreparing =
+      context &&
+      whenNearViewport(scene, () => {
+        context.scale(
+          canvas.width / portraitSize,
+          canvas.height / portraitSize,
+        );
+        image.src = "/fernanda-experience-portrait-v3.webp";
+        image
+          .decode()
+          .then(() => {
+            if (active) groups = samplePortrait(image);
+          })
+          .catch(() => {})
+          .finally(() => {
+            if (!active) return;
+            portraitReady = true;
+            button.disabled = motion.matches || !groups;
+            updatePortrait();
+          });
+      });
 
     return () => {
       active = false;
+      stopPreparing?.();
       observer.disconnect();
       button.removeEventListener("pointermove", move);
       button.removeEventListener("pointerleave", resetTilt);

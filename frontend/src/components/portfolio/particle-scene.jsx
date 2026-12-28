@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { whenNearViewport } from "@/lib/near-viewport";
 import styles from "./graduation-portrait.module.css";
 import {
   clamp,
@@ -172,17 +173,19 @@ export default function ParticleScene({
         );
     observer?.observe(canvas);
 
-    Promise.resolve()
-      .then(loadPoints)
-      .then(({ groups: sampled, hasDepth: depth }) => {
-        if (cancelled) return;
-        if (!sampled.some((group) => group.length)) return;
-        groups = sampled;
-        hasDepth = depth;
-        updateMotion();
-        canvas.dataset.ready = "";
-      })
-      .catch(() => {});
+    const stopPreparing = whenNearViewport(canvas, () => {
+      Promise.resolve()
+        .then(loadPoints)
+        .then(({ groups: sampled, hasDepth: depth }) => {
+          if (cancelled) return;
+          if (!sampled.some((group) => group.length)) return;
+          groups = sampled;
+          hasDepth = depth;
+          updateMotion();
+          canvas.dataset.ready = "";
+        })
+        .catch(() => {});
+    });
 
     button.addEventListener("click", activate);
     button.addEventListener("pointermove", tilt);
@@ -191,6 +194,7 @@ export default function ParticleScene({
     motion.addEventListener("change", updateMotion);
     return () => {
       cancelled = true;
+      stopPreparing?.();
       observer?.disconnect();
       cancelAnimationFrame(frame);
       delete canvas.dataset.ready;

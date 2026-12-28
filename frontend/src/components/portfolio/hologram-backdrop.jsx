@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { whenNearViewport } from "@/lib/near-viewport";
 import styles from "./hologram.module.css";
 
 const waveCount = 8;
@@ -92,196 +93,202 @@ function createProgram(gl) {
   return null;
 }
 
+function initializeBackdrop(canvas) {
+  const section = canvas.closest("section");
+  const gl = canvas.getContext("webgl", {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    powerPreference: "low-power",
+  });
+  if (!gl) return;
+
+  const program = createProgram(gl);
+  if (!program) return;
+  // biome-ignore lint/correctness/useHookAtTopLevel: This is a WebGL API.
+  gl.useProgram(program);
+
+  const triangle = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, triangle);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW,
+  );
+  const position = gl.getAttribLocation(program, "position");
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+  const uniforms = Object.fromEntries(
+    ["resolution", "bufferSize", "waves[0]", "scrollOffset", "time"].map(
+      (name) => [name, gl.getUniformLocation(program, name)],
+    ),
+  );
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const forcedColors = matchMedia("(forced-colors: active)");
+  let frame = 0;
+  let visible = false;
+  let lost = false;
+  let lastFrame;
+  let elapsed = 0;
+  let geometryDirty = true;
+  const waves = Array(waveCount).fill(null);
+  const waveUniforms = new Float32Array(waveCount * 3);
+  let nextWave = 0;
+  let lastWave;
+
+  function schedule() {
+    if (
+      !frame &&
+      visible &&
+      !document.hidden &&
+      !forcedColors.matches &&
+      !lost
+    ) {
+      frame = requestAnimationFrame(draw);
+    }
+  }
+
+  function invalidateGeometry() {
+    geometryDirty = true;
+    schedule();
+  }
+
+  function draw(now) {
+    frame = 0;
+    if (!visible || document.hidden || forcedColors.matches || lost) return;
+
+    const moving = !reduced.matches;
+    const duration = now - (lastFrame ?? now - 1000 / 30);
+    if (moving && duration < frameInterval) {
+      schedule();
+      return;
+    }
+
+    if (geometryDirty) {
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const ratio = Math.min(
+        1,
+        Math.sqrt(maxBufferPixels / (bounds.width * bounds.height)),
+      );
+      const width = Math.max(1, Math.floor(bounds.width * ratio));
+      const height = Math.max(1, Math.floor(bounds.height * ratio));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+        gl.viewport(0, 0, width, height);
+      }
+      gl.uniform2f(uniforms.resolution, bounds.width, bounds.height);
+      gl.uniform2f(uniforms.bufferSize, width, height);
+      gl.uniform1f(
+        uniforms.scrollOffset,
+        bounds.top - section.getBoundingClientRect().top,
+      );
+      geometryDirty = false;
+    }
+
+    lastFrame = now;
+    if (moving) elapsed += Math.min(80, duration) / 1000;
+
+    waves.forEach((wave, index) => {
+      const offset = index * 3;
+      waveUniforms[offset] = wave?.x ?? 0;
+      waveUniforms[offset + 1] = wave?.y ?? 0;
+      waveUniforms[offset + 2] =
+        moving && wave ? (elapsed - wave.started) / waveLifetime : 1;
+    });
+
+    gl.uniform3fv(uniforms["waves[0]"], waveUniforms);
+    gl.uniform1f(uniforms.time, moving ? elapsed : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!canvas.hasAttribute("data-ready")) canvas.dataset.ready = "";
+    if (moving) schedule();
+  }
+
+  function move(event) {
+    if (event.pointerType !== "mouse" || reduced.matches) return;
+
+    const { left, top } = section.getBoundingClientRect();
+    const x = event.clientX - left;
+    const y = event.clientY - top;
+    if (
+      lastWave &&
+      (event.timeStamp - lastWave.time < 76 ||
+        Math.hypot(x - lastWave.x, y - lastWave.y) < 26)
+    )
+      return;
+
+    lastWave = { x, y, time: event.timeStamp, started: elapsed };
+    waves[nextWave] = lastWave;
+    nextWave = (nextWave + 1) % waveCount;
+  }
+
+  function leave() {
+    lastWave = undefined;
+  }
+
+  function changeMotionPreference() {
+    waves.fill(null);
+    leave();
+    lastFrame = undefined;
+    schedule();
+  }
+
+  function loseContext() {
+    lost = true;
+    delete canvas.dataset.ready;
+  }
+
+  function updateVisibility() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    lastFrame = undefined;
+    invalidateGeometry();
+  }
+
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updateVisibility();
+  });
+  visibility.observe(section);
+  const resize = new ResizeObserver(invalidateGeometry);
+  resize.observe(canvas);
+  window.addEventListener("scroll", invalidateGeometry, { passive: true });
+  document.addEventListener("visibilitychange", updateVisibility);
+  section.addEventListener("pointermove", move, { passive: true });
+  section.addEventListener("pointerleave", leave);
+  section.addEventListener("pointercancel", leave);
+  canvas.addEventListener("webglcontextlost", loseContext);
+  reduced.addEventListener("change", changeMotionPreference);
+  forcedColors.addEventListener("change", updateVisibility);
+
+  return () => {
+    cancelAnimationFrame(frame);
+    resize.disconnect();
+    visibility.disconnect();
+    window.removeEventListener("scroll", invalidateGeometry);
+    document.removeEventListener("visibilitychange", updateVisibility);
+    section.removeEventListener("pointermove", move);
+    section.removeEventListener("pointerleave", leave);
+    section.removeEventListener("pointercancel", leave);
+    canvas.removeEventListener("webglcontextlost", loseContext);
+    reduced.removeEventListener("change", changeMotionPreference);
+    forcedColors.removeEventListener("change", updateVisibility);
+    delete canvas.dataset.ready;
+    gl.deleteBuffer(triangle);
+    gl.deleteProgram(program);
+  };
+}
+
 export default function HologramBackdrop() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const section = canvas.closest("section");
-    const gl = canvas.getContext("webgl", {
-      alpha: false,
-      antialias: false,
-      depth: false,
-      powerPreference: "low-power",
-    });
-    if (!gl) return;
-
-    const program = createProgram(gl);
-    if (!program) return;
-    // biome-ignore lint/correctness/useHookAtTopLevel: This is a WebGL API.
-    gl.useProgram(program);
-
-    const triangle = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, triangle);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 3, -1, -1, 3]),
-      gl.STATIC_DRAW,
+    return whenNearViewport(canvas.closest("section"), () =>
+      initializeBackdrop(canvas),
     );
-    const position = gl.getAttribLocation(program, "position");
-    gl.enableVertexAttribArray(position);
-    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-
-    const uniforms = Object.fromEntries(
-      ["resolution", "bufferSize", "waves[0]", "scrollOffset", "time"].map(
-        (name) => [name, gl.getUniformLocation(program, name)],
-      ),
-    );
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const forcedColors = matchMedia("(forced-colors: active)");
-    let frame = 0;
-    let visible = false;
-    let lost = false;
-    let lastFrame;
-    let elapsed = 0;
-    let geometryDirty = true;
-    const waves = Array(waveCount).fill(null);
-    const waveUniforms = new Float32Array(waveCount * 3);
-    let nextWave = 0;
-    let lastWave;
-
-    function schedule() {
-      if (
-        !frame &&
-        visible &&
-        !document.hidden &&
-        !forcedColors.matches &&
-        !lost
-      ) {
-        frame = requestAnimationFrame(draw);
-      }
-    }
-
-    function invalidateGeometry() {
-      geometryDirty = true;
-      schedule();
-    }
-
-    function draw(now) {
-      frame = 0;
-      if (!visible || document.hidden || forcedColors.matches || lost) return;
-
-      const moving = !reduced.matches;
-      const duration = now - (lastFrame ?? now - 1000 / 30);
-      if (moving && duration < frameInterval) {
-        schedule();
-        return;
-      }
-
-      if (geometryDirty) {
-        const bounds = canvas.getBoundingClientRect();
-        if (!bounds.width || !bounds.height) return;
-        const ratio = Math.min(
-          1,
-          Math.sqrt(maxBufferPixels / (bounds.width * bounds.height)),
-        );
-        const width = Math.max(1, Math.floor(bounds.width * ratio));
-        const height = Math.max(1, Math.floor(bounds.height * ratio));
-        if (canvas.width !== width || canvas.height !== height) {
-          canvas.width = width;
-          canvas.height = height;
-          gl.viewport(0, 0, width, height);
-        }
-        gl.uniform2f(uniforms.resolution, bounds.width, bounds.height);
-        gl.uniform2f(uniforms.bufferSize, width, height);
-        gl.uniform1f(
-          uniforms.scrollOffset,
-          bounds.top - section.getBoundingClientRect().top,
-        );
-        geometryDirty = false;
-      }
-
-      lastFrame = now;
-      if (moving) elapsed += Math.min(80, duration) / 1000;
-
-      waves.forEach((wave, index) => {
-        const offset = index * 3;
-        waveUniforms[offset] = wave?.x ?? 0;
-        waveUniforms[offset + 1] = wave?.y ?? 0;
-        waveUniforms[offset + 2] =
-          moving && wave ? (elapsed - wave.started) / waveLifetime : 1;
-      });
-
-      gl.uniform3fv(uniforms["waves[0]"], waveUniforms);
-      gl.uniform1f(uniforms.time, moving ? elapsed : 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (!canvas.hasAttribute("data-ready")) canvas.dataset.ready = "";
-      if (moving) schedule();
-    }
-
-    function move(event) {
-      if (event.pointerType !== "mouse" || reduced.matches) return;
-
-      const { left, top } = section.getBoundingClientRect();
-      const x = event.clientX - left;
-      const y = event.clientY - top;
-      if (
-        lastWave &&
-        (event.timeStamp - lastWave.time < 76 ||
-          Math.hypot(x - lastWave.x, y - lastWave.y) < 26)
-      )
-        return;
-
-      lastWave = { x, y, time: event.timeStamp, started: elapsed };
-      waves[nextWave] = lastWave;
-      nextWave = (nextWave + 1) % waveCount;
-    }
-
-    function leave() {
-      lastWave = undefined;
-    }
-
-    function changeMotionPreference() {
-      waves.fill(null);
-      leave();
-      lastFrame = undefined;
-      schedule();
-    }
-
-    function loseContext() {
-      lost = true;
-      delete canvas.dataset.ready;
-    }
-
-    function updateVisibility() {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      lastFrame = undefined;
-      invalidateGeometry();
-    }
-
-    const visibility = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      updateVisibility();
-    });
-    visibility.observe(section);
-    const resize = new ResizeObserver(invalidateGeometry);
-    resize.observe(canvas);
-    window.addEventListener("scroll", invalidateGeometry, { passive: true });
-    document.addEventListener("visibilitychange", updateVisibility);
-    section.addEventListener("pointermove", move, { passive: true });
-    section.addEventListener("pointerleave", leave);
-    section.addEventListener("pointercancel", leave);
-    canvas.addEventListener("webglcontextlost", loseContext);
-    reduced.addEventListener("change", changeMotionPreference);
-    forcedColors.addEventListener("change", updateVisibility);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      resize.disconnect();
-      visibility.disconnect();
-      window.removeEventListener("scroll", invalidateGeometry);
-      document.removeEventListener("visibilitychange", updateVisibility);
-      section.removeEventListener("pointermove", move);
-      section.removeEventListener("pointerleave", leave);
-      section.removeEventListener("pointercancel", leave);
-      canvas.removeEventListener("webglcontextlost", loseContext);
-      reduced.removeEventListener("change", changeMotionPreference);
-      forcedColors.removeEventListener("change", updateVisibility);
-      delete canvas.dataset.ready;
-      gl.deleteBuffer(triangle);
-      gl.deleteProgram(program);
-    };
   }, []);
 
   return (

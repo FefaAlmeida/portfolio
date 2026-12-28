@@ -13,6 +13,17 @@ import { cn } from "@/lib/utils";
 const iconClass =
   "site-icon-button size-11 min-[1001px]:size-[38px] cursor-pointer rounded-full border-transparent bg-transparent p-0 text-muted-foreground shadow-none hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary";
 
+function scrollToDestination(section) {
+  const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "instant"
+    : "smooth";
+  if (section.id === "inicio") {
+    window.scrollTo({ top: 0, behavior });
+  } else {
+    section.scrollIntoView({ block: "start", behavior });
+  }
+}
+
 export default function Header({
   locale = "pt-BR",
   name = "Fernanda",
@@ -22,7 +33,6 @@ export default function Header({
   const [activeSection, setActiveSection] = useState("inicio");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const scrollAnimation = useRef(0);
   const reduceMotion = useReducedMotion();
   const headerRef = useRef(null);
   const menuButtonRef = useRef(null);
@@ -30,8 +40,13 @@ export default function Header({
 
   useEffect(() => {
     if (!menuOpen) {
-      menuDestination.current?.focus({ preventScroll: true });
+      const destination = menuDestination.current;
       menuDestination.current = null;
+      // The previous effect has unlocked the page and restored focusability.
+      if (destination) {
+        destination.focus({ preventScroll: true });
+        scrollToDestination(destination);
+      }
       return;
     }
 
@@ -76,97 +91,36 @@ export default function Header({
     };
   }, [menuOpen]);
 
-  useEffect(() => {
-    const cancelScroll = () => cancelAnimationFrame(scrollAnimation.current);
-    const cancelOnKey = (event) => {
-      if (
-        [
-          "ArrowUp",
-          "ArrowDown",
-          "PageUp",
-          "PageDown",
-          "Home",
-          "End",
-          " ",
-          "Escape",
-          "Tab",
-        ].includes(event.key)
-      ) {
-        cancelScroll();
-      }
-    };
-
-    window.addEventListener("wheel", cancelScroll, { passive: true });
-    window.addEventListener("touchstart", cancelScroll, { passive: true });
-    window.addEventListener("pointerdown", cancelScroll, { passive: true });
-    window.addEventListener("keydown", cancelOnKey);
-    window.addEventListener("popstate", cancelScroll);
-
-    return () => {
-      cancelScroll();
-      window.removeEventListener("wheel", cancelScroll);
-      window.removeEventListener("touchstart", cancelScroll);
-      window.removeEventListener("pointerdown", cancelScroll);
-      window.removeEventListener("keydown", cancelOnKey);
-      window.removeEventListener("popstate", cancelScroll);
-    };
-  }, []);
-
   const scrollToSection = (id) => {
     const section = document.getElementById(id);
     if (!section) return;
-
-    cancelAnimationFrame(scrollAnimation.current);
-    if (menuOpen) menuDestination.current = section;
-    setMenuOpen(false);
-
-    const start = window.scrollY;
-    const headerHeight =
-      document.querySelector(".site-header-inner")?.getBoundingClientRect()
-        .height ?? 72;
-    const maxScroll = Math.max(
-      0,
-      document.documentElement.scrollHeight - window.innerHeight,
-    );
-    const destination =
-      id === "inicio"
-        ? 0
-        : section.getBoundingClientRect().top + start - headerHeight - 24;
-    const target = Math.max(0, Math.min(destination, maxScroll));
-    const distance = target - start;
 
     if (window.location.hash !== `#${id}`) {
       window.history.pushState(null, "", `#${id}`);
     }
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      window.scrollTo({ top: target, behavior: "instant" });
+    if (menuOpen) {
+      menuDestination.current = section;
+      setMenuOpen(false);
       return;
     }
 
-    const duration = Math.min(1800, Math.max(1000, Math.abs(distance) * 0.45));
-    const startedAt = performance.now();
-    const animate = (now) => {
-      const progress = Math.min((now - startedAt) / duration, 1);
-      // Quintic easing keeps both departure and arrival gentle.
-      const eased =
-        progress < 0.5 ? 16 * progress ** 5 : 1 - (-2 * progress + 2) ** 5 / 2;
-      window.scrollTo({ top: start + distance * eased, behavior: "instant" });
-      if (progress < 1)
-        scrollAnimation.current = requestAnimationFrame(animate);
-    };
-    scrollAnimation.current = requestAnimationFrame(animate);
+    scrollToDestination(section);
   };
 
   useEffect(() => {
     let frame = 0;
     let floating = false;
+    let active = "inicio";
     const updateActiveSection = () => {
-      cancelAnimationFrame(frame);
+      if (frame) return;
       frame = requestAnimationFrame(() => {
+        frame = 0;
         const hasScrolled = window.scrollY > (floating ? 24 : 72);
-        floating = hasScrolled;
-        setScrolled(hasScrolled);
+        if (floating !== hasScrolled) {
+          floating = hasScrolled;
+          setScrolled(hasScrolled);
+        }
         const threshold = window.innerHeight * 0.38;
         const atPageEnd =
           hasScrolled &&
@@ -184,7 +138,10 @@ export default function Header({
           }
         }
 
-        setActiveSection(current);
+        if (active !== current) {
+          active = current;
+          setActiveSection(current);
+        }
       });
     };
 

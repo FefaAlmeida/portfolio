@@ -152,6 +152,51 @@ test("editorial landing retains published copy and responsive layout", async ({
   expect(errors).toEqual([]);
 });
 
+test("the navbar scrolls through intermediate positions in both directions", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator("[data-portfolio-opening]")).toBeHidden();
+
+  async function recordScroll(click) {
+    await page.evaluate(() => {
+      const positions = [window.scrollY];
+      const sample = () => positions.push(window.scrollY);
+      window.addEventListener("scroll", sample, { passive: true });
+      window.scrollPositions = new Promise((resolve) => {
+        window.addEventListener(
+          "scrollend",
+          () => {
+            window.removeEventListener("scroll", sample);
+            resolve(positions);
+          },
+          { once: true },
+        );
+      });
+    });
+    await click();
+    return page.evaluate(() => window.scrollPositions);
+  }
+
+  if (isMobile) await page.getByRole("button", { name: "Abrir menu" }).click();
+  const navigation = isMobile ? "#mobile-navigation" : ".site-nav-desktop";
+  const down = await recordScroll(() =>
+    page.locator(`${navigation} a[href="#contato"]`).click(),
+  );
+  expect(new Set(down).size).toBeGreaterThan(4);
+  expect(down.at(-1)).toBeGreaterThan(down[0]);
+  await expect(page).toHaveURL(/#contato$/);
+  await expect(page.locator("#contato")).toBeInViewport();
+  if (isMobile) await expect(page.locator("#contato")).toBeFocused();
+
+  const up = await recordScroll(() => page.locator(".site-logo").click());
+  expect(new Set(up).size).toBeGreaterThan(4);
+  expect(up.at(-1)).toBe(0);
+  await expect(page).toHaveURL(/#inicio$/);
+});
+
 test("touch navigation remains usable on small phones in both orientations", async ({
   page,
 }, info) => {
