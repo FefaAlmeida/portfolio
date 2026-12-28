@@ -1,16 +1,22 @@
-import { ArrowDown, Download } from "lucide-react";
+import { ArrowDown } from "lucide-react";
+import PortfolioLink, {
+  ResumeLink,
+} from "@/components/portfolio/portfolio-link";
 import { Container, Section } from "@/components/portfolio/section";
 import RichText from "@/components/rich-text";
-import { Button } from "@/components/ui/button";
 import defaults from "@/i18n/default-site.json";
 import { formatMessage } from "@/i18n/format";
-import { resumeUrl } from "@/lib/resume";
+import { contactChannels } from "@/lib/contact";
 import HeroAvatar from "./avatar";
 import HeroName from "./name";
 
-export default function Hero({ locale = "pt-BR", content }) {
+export default function Hero({
+  locale = "pt-BR",
+  content,
+  contactDefaults = {},
+}) {
   const value = { ...defaults[locale], ...content };
-  const ui = (text) => formatMessage(locale, text);
+  const { emailUrl, whatsappUrl } = contactChannels(value, contactDefaults);
   const name = `${value.introName} ${value.introSurname}`.trim();
   return (
     <Section
@@ -39,18 +45,18 @@ export default function Hero({ locale = "pt-BR", content }) {
           <RichText value={value.introDescription} className="hero-summary" />
         </div>
         <div className="hero-actions">
-          <Button asChild className="hero-project-link">
-            <a href="#projetos">
-              {ui("Conheça meus projetos")}
-              <ArrowDown aria-hidden="true" />
-            </a>
-          </Button>
-          <Button asChild variant="outline" className="hero-resume-link">
-            <a href={resumeUrl(locale, value)} download>
-              <Download aria-hidden="true" />
-              {ui("Currículo em PDF")}
-            </a>
-          </Button>
+          <PortfolioLink
+            href="#projetos"
+            label={formatMessage(locale, "Conheça meus projetos")}
+            endIcon={ArrowDown}
+            primary
+            className="font-bold"
+          />
+          <ResumeLink
+            locale={locale}
+            content={value}
+            primary={!emailUrl && !whatsappUrl}
+          />
         </div>
       </Container>
     </Section>

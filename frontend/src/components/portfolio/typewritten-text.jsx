@@ -55,7 +55,9 @@ export default function TypewrittenText({
 
     const visual = visualRef.current;
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        // A scroll can queue multiple snapshots of this intro before delivery.
+        const entry = entries.at(-1);
         if (
           !entry.isIntersecting &&
           entry.boundingClientRect.top >=

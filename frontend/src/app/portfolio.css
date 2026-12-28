@@ -119,7 +119,27 @@
   }
 
   .projects-section .section-reveal-card[data-reveal="playing"] {
-    animation: project-card-enter 460ms ease-out backwards;
+    animation: project-card-enter var(--project-reveal-duration) linear
+      var(--project-reveal-delay, 0ms) backwards;
+  }
+
+  .projects-section .section-reveal-card[data-reveal="playing"]::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: screen;
+    background:
+      radial-gradient(circle at 17% 29%, #fff 0 1px, #f7b8ff 1.5px, transparent 4px),
+      radial-gradient(circle at 73% 16%, #fff 0 1px, #c2a5ff 1.5px, transparent 5px),
+      radial-gradient(circle at 89% 63%, #ffe0f4 0 1px, transparent 3px),
+      radial-gradient(circle at 29% 78%, #ded5ff 0 1px, transparent 3px),
+      radial-gradient(circle at 62% 83%, #fff 0 1px, transparent 4px),
+      radial-gradient(ellipse at 49% 45%, #ffd7f5a6, #a681ed68 28%, transparent 66%);
+    animation: project-starlight var(--project-reveal-duration)
+      cubic-bezier(.23, 1, .32, 1) var(--project-reveal-delay, 0ms) backwards;
   }
 
   .projects-section:has(
@@ -129,12 +149,6 @@
   .projects-section .section-reveal-card[data-reveal="pending"] {
     visibility: hidden;
     animation: none;
-  }
-
-  @media (width >= 40rem) {
-    .projects-section .section-reveal-card[data-reveal="playing"]:nth-child(even) {
-      animation-delay: 45ms;
-    }
   }
 
   @media (40rem <= width < 64rem) {
@@ -172,13 +186,40 @@
 
 @keyframes project-card-enter {
   from {
-    opacity: .88;
-    transform: translateY(8px);
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(.97);
+  }
+
+  28% {
+    opacity: .3;
+  }
+
+  78% {
+    opacity: 1;
+    filter: blur(0);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+
+@keyframes project-starlight {
+  from {
+    opacity: 0;
+    transform: scale(.6);
+  }
+
+  46% {
+    opacity: .9;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.08);
   }
 }
 
@@ -194,8 +235,7 @@
   place-items: end center;
 }
 
-.hero-role,
-.hero-actions {
+.hero-role {
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.72rem;
   line-height: 1.55;
@@ -345,28 +385,6 @@
   gap: 0.65rem;
 }
 
-.hero-actions a {
-  max-inline-size: 100%;
-  height: auto;
-  min-height: 2.75rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: 2px;
-  font: inherit;
-  text-align: center;
-  white-space: normal;
-}
-
-.hero-actions .hero-resume-link {
-  border-color: var(--border);
-  background: transparent;
-  color: var(--foreground);
-}
-
-.hero-actions .hero-resume-link:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
 @media (width < 60rem) {
   .portfolio-hero {
     min-height: auto;
@@ -454,12 +472,6 @@
   .hero-summary {
     justify-self: start;
   }
-
-  .hero-actions a {
-    flex: 1 1 8rem;
-    min-width: 0;
-    padding-inline: 0.5rem;
-  }
 }
 
 @media (width >= 34rem) and (height <= 21rem) and (orientation: landscape) {
@@ -476,7 +488,6 @@
   display: grid;
   align-items: center;
   min-block-size: var(--site-header-height);
-  border-bottom: 1px solid transparent;
   padding-inline: var(--portfolio-gutter);
 }
 
@@ -493,7 +504,6 @@
 
 .site-header-scrolled .site-header-inner {
   background: color-mix(in srgb, var(--background) 87%, transparent);
-  border-color: var(--border);
   backdrop-filter: blur(20px);
 }
 
@@ -528,7 +538,6 @@
 
 .site-header[data-menu-open] .site-header-inner {
   background: var(--background);
-  border-color: var(--border);
   backdrop-filter: none;
 }
 
@@ -655,13 +664,15 @@
   }
 }
 
-.portfolio-contact .contact-actions [data-variant="outline"] {
+.portfolio-contact .contact-actions [data-variant="outline"],
+.portfolio-link[data-variant="outline"] {
   border-color: #ffc3e070;
   background: #1c0e19d9;
   color: var(--foreground);
 }
 
-.portfolio-contact .contact-actions [data-variant="outline"]:hover {
+.portfolio-contact .contact-actions [data-variant="outline"]:hover,
+.portfolio-link[data-variant="outline"]:hover {
   border-color: var(--primary);
   background: #422538;
 }

@@ -2800,5 +2800,29 @@
     "sourceHash": "9a514388d5edd029509d88119e6b16a56348268a0324818647d2abfc1018f48c",
     "targetHash": "3e6ab831b838e24ef3462b4fb22e43de8c45c5482b91dbb1719087c4962a53c2",
     "manual": true
+  },
+  "Currículo": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "48a76b50d5a58f7bcbc59fd5afed8a730efa152ab257c34322bf8b9714929317",
+    "targetHash": "b55d68e60332e87b9b0127d26eb3e55513baf44bdaf5a342f58163da46eaa092",
+    "manual": false
+  },
+  "Copiar e-mail": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "b3c509e909b80e4828420bd3007518657133e066bc406ab232ce484ee69a96c6",
+    "targetHash": "6687dfe58ecf1168cec9e268e38194869431d55ebb84ef48aa9baa789477cfff",
+    "manual": false
+  },
+  "E-mail copiado.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "92f4bdf4723c44f73a3d2fa44f6a98c5e307a76d53ce88faa923a451bd331203",
+    "targetHash": "6ef91c80dc6b5aa1d959374cca014cfcc0105d6074fd9d32fb8f951bebcacdc9",
+    "manual": false
+  },
+  "Não foi possível copiar. Selecione o endereço.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "4dd8a59ef5945f9d4d470a631dd658b5d93a42f29eb0cbd52e5b5cca4b9a6af0",
+    "targetHash": "258fee1725a505abfa2ad9805c37205358eca9ac6068850fa471687c43884f2a",
+    "manual": false
   }
 }

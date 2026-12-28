@@ -64,6 +64,7 @@ export default async function Home({ locale = "pt-BR" }) {
         : site.experienceIntro,
     mediaBase: usesPublishedContent ? publicMediaBase : undefined,
   };
+  const contactDefaults = configuredContact();
   return (
     <>
       {process.env.NODE_ENV === "development" && !usesPublishedContent && (
@@ -81,7 +82,11 @@ export default async function Home({ locale = "pt-BR" }) {
         {m.skipContent}
       </a>
       <main id="conteudo" tabIndex={-1}>
-        <Hero locale={locale} content={profile} />
+        <Hero
+          locale={locale}
+          content={profile}
+          contactDefaults={contactDefaults}
+        />
         <About locale={locale} content={profile} />
         <Suspense fallback={null}>
           <PortfolioLists
@@ -97,7 +102,7 @@ export default async function Home({ locale = "pt-BR" }) {
         <Contact
           locale={locale}
           content={profile}
-          contactDefaults={configuredContact()}
+          contactDefaults={contactDefaults}
         />
       </main>
     </>

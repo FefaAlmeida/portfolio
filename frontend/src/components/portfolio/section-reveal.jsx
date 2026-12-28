@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 const cardRevealThreshold = 0.15;
+const projectRevealInterval = 280;
 
 export function useSectionReveal(items, titleText, introText, typingSelector) {
   const sectionRef = useRef(null);
@@ -19,6 +20,7 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
     const targets = [title, intro, ...cards].filter(Boolean);
     const lastTitleLetter = title?.lastElementChild?.lastElementChild;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let nextProjectReveal = 0;
 
     function waitingForTyping() {
       return (
@@ -43,16 +45,18 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
 
     const observer = new IntersectionObserver(
       (entries) => {
+        const visibleProjects = new Set();
         for (const entry of entries) {
-          const { target, isIntersecting, boundingClientRect, rootBounds } =
-            entry;
+          const { target, isIntersecting, rootBounds } = entry;
           if (target === section) {
             // Replay the entrance after the visitor has gone back above the section.
             if (
               !isIntersecting &&
               rootBounds &&
-              boundingClientRect.top >= rootBounds.bottom
+              section.getBoundingClientRect().top >= rootBounds.bottom
             ) {
+              nextProjectReveal = 0;
+              visibleProjects.clear();
               if (typedIntro?.hasAttribute("data-typewriting")) {
                 typedIntro.dataset.typewriting = "pending";
                 delete typedIntro.dataset.typewritingComplete;
@@ -87,9 +91,33 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
             ) {
               continue;
             }
+            if (typedIntro) {
+              visibleProjects.add(target);
+              continue;
+            }
             target.dataset.reveal = "playing";
           }
           observer.unobserve(target);
+        }
+
+        if (visibleProjects.size) {
+          const now = performance.now();
+          nextProjectReveal = Math.max(nextProjectReveal, now);
+          // Schedule cards in grid order, even if intersections arrive out of order.
+          for (const card of cards) {
+            if (!visibleProjects.has(card)) continue;
+            card.style.setProperty(
+              "--project-reveal-delay",
+              `${Math.round(nextProjectReveal - now)}ms`,
+            );
+            card.style.setProperty(
+              "--project-reveal-duration",
+              `${projectRevealInterval}ms`,
+            );
+            card.dataset.reveal = "playing";
+            observer.unobserve(card);
+            nextProjectReveal += projectRevealInterval;
+          }
         }
       },
       { threshold: [0, cardRevealThreshold] },

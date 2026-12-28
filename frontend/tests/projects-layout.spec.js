@@ -124,3 +124,21 @@ test("project cards reveal when scrolling past or through the introduction", asy
   await expect(card).toHaveCSS("animation-name", "project-card-enter");
   await expect(card).toHaveCSS("opacity", "1");
 });
+
+test("project cards appear after navigating from the mobile menu", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "mobile");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.locator('#mobile-navigation a[href="#projetos"]').click();
+
+  const section = page.locator("#projetos");
+  await expect(
+    section.locator('[data-projects-intro] [aria-hidden="true"]'),
+  ).toHaveAttribute("data-typewriting-complete", "", { timeout: 15000 });
+  const card = section.locator(".work-card").first();
+  await expect(card).toHaveCSS("opacity", "1");
+  await expect(card).toBeVisible();
+});

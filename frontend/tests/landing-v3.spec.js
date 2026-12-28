@@ -59,11 +59,11 @@ test("editorial landing retains published copy and responsive layout", async ({
   await expect(
     page.locator("#inicio").getByText(site.heroTitle, { exact: true }),
   ).toBeVisible();
-  await expect(
-    page
-      .locator("#inicio")
-      .getByRole("link", { name: "Conheça meus projetos" }),
-  ).toHaveAttribute("href", "#projetos");
+  const projects = page
+    .locator("#inicio")
+    .getByRole("link", { name: "Conheça meus projetos" });
+  await expect(projects).toHaveAttribute("href", "#projetos");
+  await expect(projects).toHaveCSS("background-color", "rgb(255, 195, 224)");
   const sections = page.locator("main section[id]");
   await expect(sections).toHaveCount(8);
   expect(
@@ -86,8 +86,20 @@ test("editorial landing retains published copy and responsive layout", async ({
   ).toBeVisible();
   const resume = page
     .locator("#inicio")
-    .getByRole("link", { name: "Currículo em PDF" });
-  const download = await page.request.get(await resume.getAttribute("href"));
+    .getByRole("link", { name: "Currículo", exact: true });
+  const footerResume = page
+    .locator("#contato")
+    .getByRole("link", { name: "Currículo", exact: true });
+  const resumeHref = await resume.getAttribute("href");
+  await expect(footerResume).toHaveAttribute("href", resumeHref);
+  await expect(resume).toHaveAttribute("download", "");
+  await expect(footerResume).toHaveAttribute("download", "");
+  const buttonRadius = await footerResume.evaluate(
+    (link) => getComputedStyle(link).borderRadius,
+  );
+  await expect(resume).toHaveCSS("border-radius", buttonRadius);
+  await expect(projects).toHaveCSS("border-radius", buttonRadius);
+  const download = await page.request.get(resumeHref);
   expect(download.ok()).toBe(true);
   expect(download.headers()["content-type"]).toContain("application/pdf");
   if (info.project.name === "desktop") {
@@ -269,14 +281,14 @@ test("education and languages share a responsive section in both locales", async
   });
 
   for (const [path, title, educationLabel, languageLabel] of [
-    ["/", "Formação e idiomas", "Formação", "Idiomas"],
+    ["/", "Educação e idiomas", "Formação", "Idiomas"],
     ["/en", "Education and languages", "Education", "Languages"],
   ]) {
     await page.goto(`${path}#idiomas`);
     const section = page.getByRole("region", { name: title, exact: true });
-    await expect(
-      section.getByRole("heading", { level: 2 }),
-    ).toHaveAccessibleName(title);
+    const heading = section.getByRole("heading", { level: 2, name: title });
+    await expect(heading).toBeVisible();
+    expect((await heading.boundingBox()).height).toBeGreaterThan(1);
     const education = section.getByRole("heading", {
       level: 3,
       name: educationLabel,

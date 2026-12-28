@@ -267,7 +267,7 @@ export default function Header({
         scrolled && "site-header-scrolled",
       )}
     >
-      <div className="site-header-inner relative z-10 shrink-0 transition-[background-color,border-color,backdrop-filter] duration-300 motion-reduce:transition-none">
+      <div className="site-header-inner relative z-10 shrink-0 transition-[background-color,backdrop-filter] duration-300 motion-reduce:transition-none">
         <Container className="flex items-center justify-between gap-2">
           <button
             type="button"

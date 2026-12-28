@@ -1,13 +1,14 @@
-import { ArrowUpRight, Download } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import defaults from "@/i18n/default-site.json";
 import { formatMessage } from "@/i18n/format";
-import { resumeUrl } from "@/lib/resume";
+import { contactChannels } from "@/lib/contact";
+import ContactEmail from "./contact-email";
 import EducationReveal from "./education-reveal";
 import educationStyles from "./education-reveal.module.css";
 import GraduationPortrait from "./graduation-portrait";
 import HologramBackdrop from "./hologram-backdrop";
+import PortfolioLink, { ResumeLink } from "./portfolio-link";
 import { Container, Section, SectionHeading } from "./section";
 import SkillsTitle from "./skills-title";
 import styles from "./skills-title.module.css";
@@ -115,6 +116,10 @@ function EducationText({ text, offset = 0 }) {
 }
 
 export function Education({ locale, content = defaults[locale] }) {
+  const title =
+    locale === "pt-BR" && content.educationTitle === "Formação e idiomas"
+      ? defaults[locale].educationTitle
+      : content.educationTitle;
   const technicalStart = formatMonth(locale, content.technicalStart);
   const technicalEnd = formatMonth(locale, content.technicalEnd);
   const endOffset = Array.from(technicalStart).length + 2;
@@ -137,7 +142,7 @@ export function Education({ locale, content = defaults[locale] }) {
           title={
             <TypewrittenText
               as="span"
-              text={content.educationTitle}
+              text={title}
               letterInterval={36}
               inheritTypography
               revealOnScroll
@@ -255,47 +260,70 @@ export function Education({ locale, content = defaults[locale] }) {
   );
 }
 
+function GitHubIcon({ className }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="-0.25 -0.25 16.5 16.5"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth={0.4}
+      strokeLinejoin="round"
+    >
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+    </svg>
+  );
+}
+
+function WhatsAppIcon({ className }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="-0.25 -0.25 16.5 16.5"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth={0.4}
+      strokeLinejoin="round"
+    >
+      <path d="M13.601 2.326A7.854 7.854 0 0 0 7.99 0C3.62 0 .062 3.558.058 7.929c0 1.4.366 2.762 1.057 3.967L0 16l4.204-1.102a7.93 7.93 0 0 0 3.79.965h.004c4.371 0 7.93-3.558 7.934-7.933a7.898 7.898 0 0 0-2.331-5.604ZM7.99 14.521a6.57 6.57 0 0 1-3.356-.919l-.241-.144-2.494.653.666-2.428-.157-.25a6.56 6.56 0 0 1-1.008-3.5A6.6 6.6 0 0 1 7.994 1.34a6.55 6.55 0 0 1 4.662 1.93 6.55 6.55 0 0 1 1.93 4.662 6.6 6.6 0 0 1-6.596 6.59m3.619-4.941c-.197-.1-1.17-.578-1.35-.646-.181-.065-.313-.1-.445.1-.132.197-.51.646-.626.778-.115.133-.23.15-.427.05-.197-.1-.836-.309-1.593-.985-.59-.525-.987-1.176-1.103-1.372-.115-.197-.012-.305.087-.403.09-.09.197-.232.296-.348.1-.115.133-.197.197-.329.066-.132.033-.247-.016-.346-.05-.1-.445-1.073-.61-1.47-.16-.388-.323-.334-.445-.34l-.38-.008a.73.73 0 0 0-.526.248c-.181.197-.69.675-.69 1.649 0 .973.707 1.913.806 2.045.1.132 1.394 2.129 3.378 2.985.472.205.84.326 1.127.417.474.15.906.128 1.248.078.38-.058 1.17-.478 1.335-.94.165-.461.165-.856.115-.94-.049-.082-.18-.132-.378-.231Z" />
+    </svg>
+  );
+}
+
 export function Contact({
   locale,
   content = defaults[locale],
   contactDefaults = {},
 }) {
   const ui = (text) => formatMessage(locale, text);
-  const email = content.contactEmail ?? contactDefaults.email;
-  const whatsapp = (
-    content.contactWhatsapp ?? contactDefaults.whatsapp
-  )?.replace(/[\s()+.-]/g, "");
+  const { email, emailUrl, whatsappUrl } = contactChannels(
+    content,
+    contactDefaults,
+  );
   const linkedin = content.contactLinkedin ?? contactDefaults.linkedin;
-  const curriculumUrl = resumeUrl(locale, content);
-  const emailUrl =
-    email && /^[^\s@?#]+@[^\s@?#]+\.[^\s@?#]+$/.test(email)
-      ? `mailto:${email}`
-      : null;
-  const whatsappUrl =
-    whatsapp && /^[1-9]\d{7,14}$/.test(whatsapp)
-      ? `https://wa.me/${whatsapp}`
-      : null;
-  const phoneLabel = whatsappUrl
-    ? `+${whatsapp.replace(/^(55)(\d{2})(\d{4,5})(\d{4})$/, "$1 ($2) $3-$4")}`
-    : null;
   const linkedinUrl =
     linkedin &&
     /^https:\/\/(?:[a-z]+\.)?linkedin\.com\/in\/[^/\s?#]+\/?$/i.test(linkedin)
       ? linkedin
       : null;
   const links = [
-    { href: emailUrl, label: email },
-    { href: whatsappUrl, label: phoneLabel },
-    { href: linkedinUrl, label: ui("LinkedIn"), arrow: true },
-    { href: content.githubUrl, label: ui("GitHub"), arrow: true },
     {
-      href: curriculumUrl,
-      label: ui("Currículo em PDF"),
-      icon: Download,
-      download: true,
+      href: whatsappUrl,
+      label: ui("WhatsApp"),
+      icon: WhatsAppIcon,
+      className: "font-bold",
+    },
+    { href: linkedinUrl, label: ui("LinkedIn"), endIcon: ArrowUpRight },
+    {
+      href: content.githubUrl,
+      label: ui("GitHub"),
+      icon: GitHubIcon,
+      className: "font-bold",
     },
   ];
-  const primaryUrl = emailUrl || whatsappUrl || curriculumUrl;
+  const primaryUrl = emailUrl ? null : whatsappUrl;
   const titleLetterInterval = 36;
   const descriptionDelay =
     Array.from(content.contactTitle).length * titleLetterInterval + 120;
@@ -326,23 +354,27 @@ export function Contact({
           inheritTypography
           revealOnScroll
         />
-        <div className="contact-actions flex flex-wrap gap-3">
-          {links
-            .filter(({ href }) => href)
-            .map(({ href, label, icon: Icon, arrow, download }) => (
-              <Button
-                key={label}
-                asChild
-                variant={href === primaryUrl ? "default" : "outline"}
-                className="h-auto min-h-11 min-w-0 max-w-full gap-2 rounded-full px-3 py-2 text-center wrap-anywhere whitespace-normal sm:px-4"
-              >
-                <a href={href} download={download}>
-                  {Icon && <Icon aria-hidden="true" />}
-                  {label}
-                  {arrow && <ArrowUpRight aria-hidden="true" />}
-                </a>
-              </Button>
-            ))}
+        <div className="contact-actions flex flex-wrap items-center gap-3">
+          {emailUrl && (
+            <ContactEmail
+              key={email}
+              email={email}
+              href={emailUrl}
+              locale={locale}
+            />
+          )}
+          {links.map((link) => (
+            <PortfolioLink
+              key={link.label}
+              {...link}
+              primary={link.href === primaryUrl}
+            />
+          ))}
+          <ResumeLink
+            locale={locale}
+            content={content}
+            primary={!emailUrl && !whatsappUrl}
+          />
         </div>
       </Container>
     </Section>

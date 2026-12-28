@@ -138,7 +138,13 @@ export default function DraftPreview({
               data-portfolio-preview-scroll=""
               className="project-dialog-scroll min-h-0 overflow-y-auto overscroll-contain"
             >
-              {kind === "inicio" && <Hero content={draft} locale={locale} />}
+              {kind === "inicio" && (
+                <Hero
+                  content={draft}
+                  locale={locale}
+                  contactDefaults={contactDefaults}
+                />
+              )}
               {open && kind === "sobre" && (
                 <>
                   <About locale={locale} content={draft} />

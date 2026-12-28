@@ -4,6 +4,9 @@ import { useLayoutEffect, useState } from "react";
 import styles from "./connection-story.module.css";
 
 const arrowTipToIntroGap = 54;
+const mobileTipInset = 42;
+const mobileTipAngle = 30;
+const mobileTipSlope = Math.tan((mobileTipAngle * Math.PI) / 180);
 
 export default function ProjectsArrow({
   railRef,
@@ -26,6 +29,9 @@ export default function ProjectsArrow({
     if (!main || !origin) return;
 
     const observer = new ResizeObserver(updateLine);
+    const stackedLayout = window.matchMedia(
+      "(width < 34rem), (width < 48rem) and (height > 30rem)",
+    );
     let intro;
 
     function updateLine() {
@@ -53,20 +59,28 @@ export default function ProjectsArrow({
         destination.top - releasedTop - top - arrowTipToIntroGap,
       );
       const awaitingRelease = releasedBottom - frame.bottom > 1;
+      const stacked = stackedLayout.matches;
       const sweep = Math.min(140, Math.max(50, height * 0.62));
-      const end = Math.min(
-        destination.right - 12,
-        Math.max(destination.left + 20, frame.left + left + sweep),
-      );
+      const end = stacked
+        ? destination.left + mobileTipInset
+        : Math.min(
+            destination.right - 12,
+            Math.max(destination.left + 20, frame.left + left + sweep),
+          );
       const width = Math.round(end - frame.left - left);
+      const loopWidth = stacked
+        ? Math.min(62, Math.max(16, frame.right - frame.left - left - 8))
+        : Math.max(48, Math.min(width, 120));
       setLine((previous) =>
         previous?.left === left &&
         previous.top === top &&
         previous.width === width &&
         previous.height === height &&
+        previous.stacked === stacked &&
+        previous.loopWidth === loopWidth &&
         previous.awaitingRelease === awaitingRelease
           ? previous
-          : { left, top, width, height, awaitingRelease },
+          : { left, top, width, height, stacked, loopWidth, awaitingRelease },
       );
     }
 
@@ -75,26 +89,30 @@ export default function ProjectsArrow({
     observer.observe(viewport);
     const scroller = preview ?? window;
     scroller.addEventListener("scroll", updateLine, { passive: true });
+    stackedLayout.addEventListener("change", updateLine);
     document.fonts?.addEventListener("loadingdone", updateLine);
     updateLine();
     return () => {
       scroller.removeEventListener("scroll", updateLine);
+      stackedLayout.removeEventListener("change", updateLine);
       document.fonts?.removeEventListener("loadingdone", updateLine);
       observer.disconnect();
     };
   }, [railRef, step, storyRef, viewportRef]);
 
   if (!line || line.height < 20) return null;
-  const { left, top, width, height, awaitingRelease } = line;
+  const { left, top, width, height, stacked, loopWidth, awaitingRelease } = line;
   const loopHeight = Math.min(height * 0.68, 245);
-  const loopWidth = Math.max(48, Math.min(width, 120));
   const crossing = `${loopWidth * 0.53} ${loopHeight * 0.5}`;
+  const endControl = stacked
+    ? `${width + height * 0.44 * mobileTipSlope} ${height * 0.56}`
+    : `${width * 0.94} ${height * 0.78}`;
   const shaft = [
     "M 0 0",
     `C ${loopWidth * 0.31} -3, ${loopWidth * 0.61} ${loopHeight * 0.25}, ${crossing}`,
     `C ${loopWidth * 0.45} ${loopHeight * 0.75}, ${loopWidth * 0.15} ${loopHeight * 0.82}, ${loopWidth * 0.07} ${loopHeight * 0.68}`,
     `S ${loopWidth * 0.25} ${loopHeight * 0.38}, ${crossing}`,
-    `S ${width * 0.94} ${height * 0.78}, ${width} ${height}`,
+    `S ${endControl}, ${width} ${height}`,
   ].join(" ");
   const tip = `M ${width - 16} ${height - 23} Q ${width - 4} ${height - 13}, ${width} ${height} Q ${width + 4} ${height - 13}, ${width + 16} ${height - 20}`;
 
@@ -109,7 +127,14 @@ export default function ProjectsArrow({
       data-awaiting-release={awaitingRelease ? "" : undefined}
     >
       <path pathLength="1" d={shaft} />
-      <path pathLength="1" d={tip} onAnimationEnd={() => setDrawn(true)} />
+      <path
+        pathLength="1"
+        d={tip}
+        transform={
+          stacked ? `rotate(${mobileTipAngle} ${width} ${height})` : undefined
+        }
+        onAnimationEnd={() => setDrawn(true)}
+      />
     </svg>
   );
 }
