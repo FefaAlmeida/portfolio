@@ -1,3 +1,27 @@
+(portfolio_award_pdf) {
+  @award_legacy_{args.0} {
+    method GET HEAD
+    path /awards/{args.1} /awards/{args.1}/ /api/media/{args.2}
+  }
+  redir @award_legacy_{args.0} /awards/{args.0} 302
+
+  @award_{args.0} {
+    method GET HEAD
+    path /awards/{args.0} /awards/{args.0}/
+  }
+  handle @award_{args.0} {
+    root * /var/www/portfolio-awards
+    rewrite * /{args.0}.pdf
+    header {
+      Content-Type application/pdf
+      Content-Disposition "inline; filename={args.0}.pdf"
+      Cache-Control "public, no-cache"
+      X-Content-Type-Options nosniff
+    }
+    file_server
+  }
+}
+
 # Use only after completing the private translation review.
 fernandagabriela.com {
   tls {
@@ -11,6 +35,20 @@ fernandagabriela.com {
   redir @adminPages https://admin.fernandagabriela.com{uri} permanent
   @privateApi path /api/admin /api/admin/* /api/auth /api/auth/*
   respond @privateApi 404
+  import portfolio_award_pdf letrus-writing-achievement-2025 desempenho-letrus-2025 f55d15f6-f4a2-4aa9-bd66-7130f295dd9b
+  import portfolio_award_pdf avalia-sesi-achievement-award-2025 destaque-avalia-sesi 3a4b5c8d-5ff4-448a-b46b-1d6c26378771
+  redir /awards/avalia-sesi-achievement-award /awards/avalia-sesi-achievement-award-2025 302
+  redir /awards/avalia-sesi-achievement-award/ /awards/avalia-sesi-achievement-award-2025 302
+  import portfolio_award_pdf outstanding-reader-sesi-2025 leitora-destaque bfe939fd-4324-4b07-ba7a-8b3e9a27f2e9
+  redir /awards/outstanding-reader /awards/outstanding-reader-sesi-2025 302
+  redir /awards/outstanding-reader/ /awards/outstanding-reader-sesi-2025 302
+  import portfolio_award_pdf bronze-medal-olitef-2024 medalha-de-bronze-olitef-2024 9cd38ae7-9ab3-4965-88cd-1add1046e302
+  redir /awards/olitef-bronze-medal-2024 /awards/bronze-medal-olitef-2024 302
+  redir /awards/olitef-bronze-medal-2024/ /awards/bronze-medal-olitef-2024 302
+  import portfolio_award_pdf letrus-writing-achievement-2024 desempenho-letrus-2024 7b01ff3b-53c7-4fc1-a567-0f538d9b3a4d
+  import portfolio_award_pdf writing-achievement-award-2023 destaque-em-redacao d8debbf8-52da-456e-80a3-287655ad8654
+  redir /awards/writing-achievement-award /awards/writing-achievement-award-2023 302
+  redir /awards/writing-achievement-award/ /awards/writing-achievement-award-2023 302
   handle /api/* {
     request_body {
       max_size 106MB
