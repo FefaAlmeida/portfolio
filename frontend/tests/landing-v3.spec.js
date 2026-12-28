@@ -344,11 +344,13 @@ test("the About brain slide reveals its text while the image is downloading", as
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  let imageRequested = false;
   let releaseImage;
   const imageGate = new Promise((resolve) => {
     releaseImage = resolve;
   });
   await page.route("**/cerebro-particulas.webp", async (route) => {
+    imageRequested = true;
     await imageGate;
     await route.continue();
   });
@@ -356,9 +358,8 @@ test("the About brain slide reveals its text while the image is downloading", as
   try {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const about = page.locator("#sobre");
-    const imageRequest = page.waitForRequest("**/cerebro-particulas.webp");
     await scrollToAboutStep(about, 0);
-    await imageRequest;
+    await expect.poll(() => imageRequested, { timeout: 10000 }).toBe(true);
     await scrollToAboutStep(about, 1);
 
     const slide = about.locator('article[aria-hidden="false"]');
