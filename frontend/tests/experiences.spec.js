@@ -359,15 +359,22 @@ test("experience buttons appear in order after the story finishes typing", async
   await openExperienceTimeline(page);
 
   const story = page.locator("#experiencia-exp-02");
+  const date = story.locator(".experience-date");
   const links = story.locator(".experience-links");
   const lastLetter = story
     .locator("[data-experience-typewriting] span[style*='--char-index']")
     .last();
+  await date.evaluate((element) => {
+    window.scrollBy({
+      top: element.getBoundingClientRect().top - window.innerHeight - 48,
+      behavior: "instant",
+    });
+  });
   await expect(story).toHaveAttribute("data-experience-sequence", "pending");
   await expect(lastLetter).toHaveCSS("opacity", "0");
   await expect(links.getByRole("link")).toHaveCount(0);
-  await story.locator(".experience-date").evaluate((date) => {
-    date.scrollIntoView({ block: "center", behavior: "instant" });
+  await date.evaluate((element) => {
+    element.scrollIntoView({ block: "center", behavior: "instant" });
   });
 
   await expect(story).toHaveAttribute("data-experience-sequence", "playing");
