@@ -6,7 +6,7 @@ import Hero from "@/components/hero";
 import { Contact, Education, Skills } from "@/components/portfolio/career";
 import RoomBackground from "@/components/portfolio/room-background";
 import Premios from "@/components/premios";
-import Projects from "@/components/projects";
+import Projects, { ProjectCards } from "@/components/projects";
 import About from "@/components/sobreMim";
 import defaults from "@/i18n/default-site.json";
 import { t } from "@/i18n/messages";
@@ -39,11 +39,11 @@ export const metadata = {
 
 export default async function Home({ locale = "pt-BR" }) {
   const m = t(locale);
-  const lists = Promise.allSettled([
-    publicContent("projetos", locale),
-    publicContent("experiencias", locale),
-    locale === "en-US" ? englishReadiness() : null,
-  ]);
+  const projects = publicContent("projetos", locale).catch(() => null);
+  const experiences = publicContent("experiencias", locale).catch(() => null);
+  const readiness =
+    locale === "en-US" ? englishReadiness().catch(() => null) : null;
+  const lists = Promise.all([projects, experiences, readiness]);
   const [site, awards] = await Promise.all([
     publicContent("site", locale).catch(() => null),
     publicContent("premios", locale).catch(() => []),
@@ -89,14 +89,28 @@ export default async function Home({ locale = "pt-BR" }) {
         />
         <About locale={locale} content={profile} />
         <Suspense fallback={null}>
-          <PortfolioLists
+          <PortfolioAvailability
             lists={lists}
             locale={locale}
-            profile={profile}
             siteUnavailable={!site}
           />
         </Suspense>
-        <Premios premiosData={awards} locale={locale} intro={profile.awardsIntro} />
+        <div className="projects-experiences relative isolate bg-background">
+          <RoomBackground />
+          <Projects locale={locale} content={profile}>
+            <Suspense fallback={null}>
+              <PublishedProjects projects={projects} locale={locale} />
+            </Suspense>
+          </Projects>
+          <Suspense fallback={null}>
+            <PublishedExperiences experiences={experiences} profile={profile} />
+          </Suspense>
+        </div>
+        <Premios
+          premiosData={awards}
+          locale={locale}
+          intro={profile.awardsIntro}
+        />
         <Skills locale={locale} content={profile} />
         <Education locale={locale} content={profile} />
         <Contact
@@ -109,39 +123,32 @@ export default async function Home({ locale = "pt-BR" }) {
   );
 }
 
-async function PortfolioLists({ lists, locale, profile, siteUnavailable }) {
+async function PortfolioAvailability({ lists, locale, siteUnavailable }) {
   const [projects, experiences, readiness] = await lists;
-  const unavailable =
-    siteUnavailable ||
-    projects.status === "rejected" ||
-    experiences.status === "rejected";
-  const translationsPending =
-    readiness.status === "fulfilled" && readiness.value?.ready === false;
+  const unavailable = siteUnavailable || !projects || !experiences;
+  if (!unavailable && readiness?.ready !== false) return null;
   return (
-    <>
-      {(unavailable || translationsPending) && (
-        <output className="block p-6 text-center">
-          {unavailable
-            ? t(locale).unavailable
-            : "English translations are in progress. Select PT in the navigation to see all projects and experiences."}
-        </output>
-      )}
-      <div className="projects-experiences relative isolate bg-background">
-        <RoomBackground />
-        <Projects
-          projects={projects.status === "fulfilled" ? projects.value : []}
-          locale={locale}
-          content={profile}
-        />
-        <Experiencias
-          experiencias={
-            experiences.status === "fulfilled" ? experiences.value : []
-          }
-          showBackground={false}
-          intro={profile.experienceIntro}
-          mediaBase={profile.mediaBase}
-        />
-      </div>
-    </>
+    <output className="block p-6 text-center">
+      {unavailable
+        ? t(locale).unavailable
+        : "English translations are in progress. Select PT in the navigation to see all projects and experiences."}
+    </output>
+  );
+}
+
+async function PublishedProjects({ projects, locale }) {
+  return (
+    <ProjectCards projects={(await projects) ?? undefined} locale={locale} />
+  );
+}
+
+async function PublishedExperiences({ experiences, profile }) {
+  return (
+    <Experiencias
+      experiencias={(await experiences) ?? []}
+      showBackground={false}
+      intro={profile.experienceIntro}
+      mediaBase={profile.mediaBase}
+    />
   );
 }

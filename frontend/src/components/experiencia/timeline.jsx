@@ -12,7 +12,8 @@ export default function ExperienceTimeline() {
   const [drawnBranches, setDrawnBranches] = useState(() => new Set());
 
   useEffect(() => {
-    const stories = ref.current.parentElement;
+    const timeline = ref.current;
+    const stories = timeline.parentElement;
     const section = stories.closest("section");
     const items = [...stories.querySelectorAll(":scope > article")];
     const dates = items.map((item) => item.querySelector(".experience-date"));
@@ -21,13 +22,18 @@ export default function ExperienceTimeline() {
     );
     const playing = new Set();
     const desktop = matchMedia("(min-width: 48rem)");
+    const supportsScrollAnimation = CSS.supports(
+      "view-timeline: --experience-axis block calc(100% - 1px) 0px",
+    );
     const scrollport = stories.closest(".project-dialog-scroll");
     const scrollTarget = scrollport ?? window;
     let frame;
     let revealFrame;
     function measure() {
       const origin = stories.getBoundingClientRect();
-      const axis = origin.width / 2;
+      const isDesktop = desktop.matches;
+      // On mobile the SVG is inset to line up with the date markers.
+      const axis = isDesktop ? origin.width / 2 : 1;
       const boxes = items.map((item, index) => {
         const date = dates[index].getBoundingClientRect();
         const textOnLeft = date.left - origin.left < axis;
@@ -45,7 +51,9 @@ export default function ExperienceTimeline() {
         boxes.map((box, index) => ({
           ...box,
           next: boxes[index + 1] || {
-            y: section.getBoundingClientRect().bottom - origin.top,
+            y: isDesktop
+              ? section.getBoundingClientRect().bottom - origin.top
+              : box.y,
           },
         })),
       );
@@ -58,24 +66,36 @@ export default function ExperienceTimeline() {
     const observer = new ResizeObserver(schedule);
     observer.observe(stories);
     observer.observe(section);
+    observer.observe(timeline);
     for (const item of items) observer.observe(item);
     function revealReachedDates() {
       revealFrame = undefined;
-      if (!desktop.matches) return;
       const bottom = scrollport
         ? scrollport.getBoundingClientRect().top +
           scrollport.clientTop +
           scrollport.clientHeight
         : document.documentElement.clientHeight;
+      if (!supportsScrollAnimation) {
+        const { top, height } = timeline.getBoundingClientRect();
+        const hidden = Math.min(height, Math.max(0, top + height - bottom + 1));
+        timeline.style.setProperty(
+          "--experience-timeline-hidden",
+          `${hidden}px`,
+        );
+      }
       // The SVG clip follows the bottom edge within its 1px view-timeline inset.
+      const introComplete = !stories.hasAttribute(
+        "data-experience-intro-pending",
+      );
       let changed = false;
       items.forEach((item, index) => {
         const wasPlaying = playing.has(item.id);
         const { top, height } = dates[index].getBoundingClientRect();
         // Keep the sequence running while the date is still partly visible.
-        const shouldPlay = wasPlaying
+        const reached = wasPlaying
           ? top < bottom
           : top + height / 2 <= bottom - 1;
+        const shouldPlay = introComplete && reached;
         if (shouldPlay === wasPlaying) return;
 
         const state = shouldPlay ? "playing" : "pending";
@@ -101,28 +121,24 @@ export default function ExperienceTimeline() {
       }
     }
 
-    function updateLayout() {
-      if (desktop.matches) {
-        for (const item of items) item.dataset.experienceSequence = "pending";
-        for (const block of textBlocks) {
-          for (const text of block) text.dataset.typewriting = "pending";
-        }
-      } else {
-        clearSequence();
-        playing.clear();
-        setDrawnBranches(new Set());
-      }
-      schedule();
+    for (const item of items) item.dataset.experienceSequence = "pending";
+    for (const block of textBlocks) {
+      for (const text of block) text.dataset.typewriting = "pending";
     }
 
-    desktop.addEventListener("change", updateLayout);
+    desktop.addEventListener("change", schedule);
     scrollTarget.addEventListener("scroll", scheduleReveal, { passive: true });
     window.addEventListener("resize", scheduleReveal);
-    updateLayout();
+    const introObserver = new MutationObserver(scheduleReveal);
+    introObserver.observe(stories, {
+      attributeFilter: ["data-experience-intro-pending"],
+    });
+    schedule();
 
     return () => {
       observer.disconnect();
-      desktop.removeEventListener("change", updateLayout);
+      introObserver.disconnect();
+      desktop.removeEventListener("change", schedule);
       scrollTarget.removeEventListener("scroll", scheduleReveal);
       window.removeEventListener("resize", scheduleReveal);
       clearSequence();
@@ -135,7 +151,7 @@ export default function ExperienceTimeline() {
     <svg
       ref={ref}
       aria-hidden="true"
-      className="experience-timeline pointer-events-none hidden md:block absolute inset-0 w-full overflow-visible"
+      className="experience-timeline pointer-events-none absolute inset-0 w-full overflow-visible"
       style={{ height: segments.at(-1)?.next.y ?? "100%" }}
     >
       {segments.map((segment, index) => {

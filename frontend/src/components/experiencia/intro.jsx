@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import layout from "@/components/portfolio/particle-intro.module.css";
 import {
   canStartParticleIntro,
@@ -11,54 +11,35 @@ import {
   portraitSize,
   portraitWave,
   samplePortrait,
-  smoothstep,
 } from "@/components/portfolio/portrait-particles";
 import TypewrittenText from "@/components/portfolio/typewritten-text";
 import { whenNearViewport } from "@/lib/near-viewport";
 import styles from "./intro.module.css";
 
-function gestureAt(time, begin, lift, release, end) {
-  return (
-    smoothstep((time - begin) / (lift - begin)) *
-    smoothstep((end - time) / (end - release))
-  );
-}
-
-function transitionTiming(text) {
-  const characters = Array.from(text);
-  const breath = text.match(/\b(?:technology|tecnologia)\b/i);
-  const breathAt = breath
-    ? Array.from(text.slice(0, breath.index + breath[0].length)).length - 1
-    : -1;
-  let pauseAfterTechnology;
-  let time = 270;
-  const delays = characters.map((character, index) => {
-    const delay = time;
-    time += character === " " ? 32 : 24;
-    if (character === "," || index === breathAt) {
-      if (index === breathAt) pauseAfterTechnology = time;
-      time += character === "," ? 125 : 275;
-    }
-    return delay;
-  });
-  const pause = pauseAfterTechnology ?? time * 0.5;
-  return { delays, pause, end: pause + 760 };
-}
-
-export default function ExperienceIntro({ id, text, emphasis, locale }) {
+export default function ExperienceIntro({
+  id,
+  text,
+  emphasis,
+  locale,
+  onCompletionChange,
+}) {
   const sceneRef = useRef(null);
   const canvasRef = useRef(null);
   const buttonRef = useRef(null);
   const [playing, setPlaying] = useState();
-  const timing = useMemo(() => transitionTiming(text), [text]);
 
   useEffect(() => {
     const scene = sceneRef.current;
     const canvas = canvasRef.current;
     const button = buttonRef.current;
-    if (typeof IntersectionObserver !== "function") return;
+    if (typeof IntersectionObserver !== "function") {
+      onCompletionChange(true);
+      return;
+    }
     const context = canvas.getContext("2d");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const scrollport = scene.closest(".project-dialog-scroll");
+    const scrollTarget = scrollport ?? window;
     const image = new Image();
     let groups;
     let visible = false;
@@ -76,12 +57,9 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
       if (ripple) ripple.start ??= now;
       const wave = ripple && portraitWave(ripple, now);
       if (!wave) ripple = undefined;
-      const { pause, end } = timing;
-      const angle =
-        -0.048 * gestureAt(elapsed, 220, pause + 95, pause + 155, end);
       const scatter = portraitFormationScatter(elapsed);
-      paintPortrait(context, groups, wave, { angle, scatter });
-      settled = elapsed >= end && scatter === 0;
+      paintPortrait(context, groups, wave, { scatter });
+      settled = scatter === 0;
       updatePortrait();
     }
 
@@ -112,13 +90,13 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
     function move(event) {
       if (button.disabled || event.pointerType === "touch") return;
       const { x, y } = pointerPosition(event);
-      canvas.style.setProperty("--portrait-yaw", `${(x - 0.5) * 22}deg`);
-      canvas.style.setProperty("--portrait-pitch", `${(0.5 - y) * 16}deg`);
+      canvas.style.setProperty("--portrait-x", `${(x - 0.5) * 10}px`);
+      canvas.style.setProperty("--portrait-y", `${(y - 0.5) * 8}px`);
     }
 
-    function resetTilt() {
-      canvas.style.removeProperty("--portrait-yaw");
-      canvas.style.removeProperty("--portrait-pitch");
+    function resetPosition() {
+      canvas.style.removeProperty("--portrait-x");
+      canvas.style.removeProperty("--portrait-y");
     }
 
     function activate(event) {
@@ -139,13 +117,25 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
       start = undefined;
       settled = false;
       ripple = undefined;
-      resetTilt();
+      resetPosition();
+    }
+
+    function revealPastIntro() {
+      if (start !== undefined) return;
+      const top = scrollport
+        ? scrollport.getBoundingClientRect().top + scrollport.clientTop
+        : 0;
+      if (scene.getBoundingClientRect().bottom <= top) {
+        setPlaying(undefined);
+        onCompletionChange(true);
+      }
     }
 
     function changeMotion() {
       resetPlayback();
       button.disabled = motion.matches || !groups;
       setPlaying(motion.matches ? undefined : false);
+      onCompletionChange(motion.matches);
       updatePortrait();
     }
 
@@ -154,19 +144,30 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
         visible = entry.isIntersecting;
         readyToPlay = canStartParticleIntro(entry);
         if (!visible) {
+          if (entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0)) {
+            revealPastIntro();
+            return;
+          }
           resetPlayback();
-          if (!motion.matches) setPlaying(false);
+          if (!motion.matches) {
+            setPlaying(false);
+            onCompletionChange(false);
+          }
           context?.clearRect(0, 0, portraitSize, portraitSize);
           return;
         }
         updatePortrait();
       },
-      { threshold: [0, particleIntroThreshold] },
+      {
+        root: scrollport,
+        threshold: [0, particleIntroThreshold],
+      },
     );
     observer.observe(scene);
+    scrollTarget.addEventListener("scroll", revealPastIntro, { passive: true });
     button.addEventListener("pointermove", move);
-    button.addEventListener("pointerleave", resetTilt);
-    button.addEventListener("pointercancel", resetTilt);
+    button.addEventListener("pointerleave", resetPosition);
+    button.addEventListener("pointercancel", resetPosition);
     button.addEventListener("click", activate);
     motion.addEventListener("change", changeMotion);
     changeMotion();
@@ -197,15 +198,16 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
       active = false;
       stopPreparing?.();
       observer.disconnect();
+      scrollTarget.removeEventListener("scroll", revealPastIntro);
       button.removeEventListener("pointermove", move);
-      button.removeEventListener("pointerleave", resetTilt);
-      button.removeEventListener("pointercancel", resetTilt);
+      button.removeEventListener("pointerleave", resetPosition);
+      button.removeEventListener("pointercancel", resetPosition);
       button.removeEventListener("click", activate);
       motion.removeEventListener("change", changeMotion);
       resetPlayback();
       context?.resetTransform();
     };
-  }, [timing]);
+  }, [text, onCompletionChange]);
 
   return (
     <div className={layout.scene} ref={sceneRef}>
@@ -215,8 +217,8 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
         className={`experience-intro ${layout.copy}`}
         text={text}
         emphasis={emphasis}
-        letterDelays={timing.delays}
         playing={playing}
+        onTypingComplete={() => onCompletionChange(true)}
       />
       <div className={`${styles.portrait} ${layout.visual}`}>
         <canvas ref={canvasRef} width={540} height={540} inert />

@@ -125,20 +125,32 @@ test("project cards reveal when scrolling past or through the introduction", asy
   await expect(card).toHaveCSS("opacity", "1");
 });
 
-test("project cards appear after navigating from the mobile menu", async ({
+test("the menu types the projects introduction before revealing cards", async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== "mobile");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Abrir menu" }).click();
-  await page.locator('#mobile-navigation a[href="#projetos"]').click();
+  if (info.project.name === "mobile") {
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+  }
+  await page.getByRole("link", { name: "Projetos", exact: true }).click();
 
   const section = page.locator("#projetos");
-  await expect(
-    section.locator('[data-projects-intro] [aria-hidden="true"]'),
-  ).toHaveAttribute("data-typewriting-complete", "", { timeout: 15000 });
+  const intro = section.locator('[data-projects-intro] [aria-hidden="true"]');
+  await expect(page).toHaveURL(/#projetos$/);
+  await expect(intro).toBeInViewport({ ratio: 0.35 });
+  const letters = intro.locator('[style*="--char-index"]');
+  await expect(letters.first()).toHaveCSS("opacity", "1");
+  await expect(letters.last()).toHaveCSS("opacity", "0");
   const card = section.locator(".work-card").first();
-  await expect(card).toHaveCSS("opacity", "1");
+  await expect(card).toBeHidden();
+  await expect(intro).toHaveAttribute("data-typewriting-complete", "", {
+    timeout: 10000,
+  });
+  await expect(letters.last()).toHaveCSS("opacity", "1");
   await expect(card).toBeVisible();
+  await expect(card).toHaveCSS("opacity", "1");
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(intro).toHaveAttribute("data-typewriting", "pending");
 });

@@ -26,6 +26,7 @@ export default function RichText({
       </p>
     );
   function render(node, key) {
+    const start = offset;
     const children = node.content?.map((child, i) =>
       render(child, `${key}-${i}`),
     );
@@ -90,7 +91,14 @@ export default function RichText({
           </ol>
         );
       case "listItem":
-        return <li key={key}>{children}</li>;
+        return (
+          <li
+            key={key}
+            style={renderText ? { "--char-index": start } : undefined}
+          >
+            {children}
+          </li>
+        );
       case "hardBreak":
         return <br key={key} />;
       default:

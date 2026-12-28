@@ -33,11 +33,11 @@
                     },
                     {
                       "type": "text",
-                      "text": " to "
+                      "text": " to groups of "
                     },
                     {
                       "type": "text",
-                      "text": "more than 50 public school students",
+                      "text": "16 to 25 students",
                       "marks": [
                         {
                           "type": "bold"
@@ -46,7 +46,7 @@
                     },
                     {
                       "type": "text",
-                      "text": " in groups of 16 to 25. I planned lessons, prepared materials, and graded assignments."
+                      "text": " from public schools. I planned lessons, prepared materials, and graded assignments."
                     }
                   ]
                 }
@@ -64,7 +64,7 @@
                     },
                     {
                       "type": "text",
-                      "text": "Construindo Sonhos workshop",
+                      "text": "Descobrindo Sonhos workshop",
                       "marks": [
                         {
                           "type": "bold"
@@ -73,11 +73,25 @@
                     },
                     {
                       "type": "text",
-                      "text": ", where around 50 participants took part in activities about their plans for the future. I also organized the "
+                      "text": ", where around 50 participants took part in activities about their plans for the future."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I used "
                     },
                     {
                       "type": "text",
-                      "text": "digital archive of teaching materials",
+                      "text": "Excel",
                       "marks": [
                         {
                           "type": "bold"
@@ -86,7 +100,7 @@
                     },
                     {
                       "type": "text",
-                      "text": "."
+                      "text": " and learned how to organize teamwork more effectively and use apps to manage shared tasks."
                     }
                   ]
                 }
@@ -195,20 +209,7 @@
                     },
                     {
                       "type": "text",
-                      "text": ", planned coverage, and invited participants. I wrote "
-                    },
-                    {
-                      "type": "text",
-                      "text": "video scripts",
-                      "marks": [
-                        {
-                          "type": "bold"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "text": " for other team members to present and promoted the published work."
+                      "text": ", planned coverage, and invited participants."
                     }
                   ]
                 }
@@ -264,20 +265,7 @@
                     },
                     {
                       "type": "text",
-                      "text": " to connect the school with families. Each issue covered events, school projects, announcements, and student initiatives. It also featured an "
-                    },
-                    {
-                      "type": "text",
-                      "text": "Aluno Destaque",
-                      "marks": [
-                        {
-                          "type": "bold"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "text": " section recognizing students for their academic performance."
+                      "text": " to connect the school with families. Each issue covered events, school projects, announcements, and student initiatives."
                     }
                   ]
                 }
@@ -495,11 +483,11 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "I created interactive posters and visual materials for "
+                      "text": "I contributed project ideas to "
                     },
                     {
                       "type": "text",
-                      "text": "4 school exhibitions",
+                      "text": "help students get along",
                       "marks": [
                         {
                           "type": "bold"
@@ -508,7 +496,20 @@
                     },
                     {
                       "type": "text",
-                      "text": ", two on waste disposal and two on mental health during the Yellow September campaign."
+                      "text": " and feel more connected to their school. I made "
+                    },
+                    {
+                      "type": "text",
+                      "text": "handmade and interactive posters",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " and prepared slides for exhibitions and classroom discussions."
                     }
                   ]
                 }
@@ -522,11 +523,11 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "I facilitated discussions with "
+                      "text": "I worked "
                     },
                     {
                       "type": "text",
-                      "text": "4 middle school classes",
+                      "text": "as part of a team",
                       "marks": [
                         {
                           "type": "bold"
@@ -535,7 +536,20 @@
                     },
                     {
                       "type": "text",
-                      "text": " and led activities with first-grade students on respectful relationships, the environment, and mental health."
+                      "text": " to develop the projects and built my "
+                    },
+                    {
+                      "type": "text",
+                      "text": "public speaking skills",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " by talking with elementary and middle school classes about respectful relationships, the environment, and mental health."
                     }
                   ]
                 }

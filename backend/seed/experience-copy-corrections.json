@@ -1,0 +1,604 @@
+{
+  "experiencias": {
+    "exp-03": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "96d93ffa766f116bcf150778b5d63b7f825475a895acdd33f8cbd11f22f9f6bc",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Ministrei "
+                          },
+                          {
+                            "type": "text",
+                            "text": "aulas online quinzenais",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " de ensino sociocultural para turmas de "
+                          },
+                          {
+                            "type": "text",
+                            "text": "16 a 25 alunos",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " de escolas públicas. Planejei as aulas, preparei os materiais e corrigi as atividades."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Colaborei no planejamento do "
+                          },
+                          {
+                            "type": "text",
+                            "text": "workshop Descobrindo Sonhos",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": ", que reuniu cerca de 50 participantes em atividades sobre seus planos para o futuro."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Usei o "
+                          },
+                          {
+                            "type": "text",
+                            "text": "Excel",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " e aprendi a organizar melhor o trabalho em equipe e a usar aplicativos para gerenciar tarefas coletivas."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "6585043d743427c8add83dfcbe79d8ac190a1232bef32981c9f489dc0befc00a",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I taught "
+                          },
+                          {
+                            "type": "text",
+                            "text": "online sociocultural studies classes every other week",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " to groups of "
+                          },
+                          {
+                            "type": "text",
+                            "text": "16 to 25 students",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " from public schools. I planned lessons, prepared materials, and graded assignments."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I helped plan the "
+                          },
+                          {
+                            "type": "text",
+                            "text": "Descobrindo Sonhos workshop",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": ", where around 50 participants took part in activities about their plans for the future."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I used "
+                          },
+                          {
+                            "type": "text",
+                            "text": "Excel",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " and learned how to organize teamwork more effectively and use apps to manage shared tasks."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "exp-04": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "edb5ee78f137a5dded07e3e037fcb488c77b8178c43e0ee720ef47eb4a76064b",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Coordenei uma "
+                          },
+                          {
+                            "type": "text",
+                            "text": "equipe de 3 integrantes",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": ", distribuindo pautas e acompanhando as entregas. Publiquei "
+                          },
+                          {
+                            "type": "text",
+                            "text": "12 artigos",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " sobre questões sociais, incluindo participação política de jovens, desigualdade educacional e segurança pública, além de 2 vídeos explicativos que somaram "
+                          },
+                          {
+                            "type": "text",
+                            "text": "1.379 visualizações",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": "."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Organizei "
+                          },
+                          {
+                            "type": "text",
+                            "text": "entrevistas e workshops",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": ", planejando a cobertura e convidando participantes."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "52b88fb72a486170d5b7890654ae4ee2dfac999f4c3c9a8d154ea84d58f32aae",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I coordinated a "
+                          },
+                          {
+                            "type": "text",
+                            "text": "team of 3",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " by assigning stories and tracking deliverables. I published "
+                          },
+                          {
+                            "type": "text",
+                            "text": "12 articles",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " on social issues such as youth political participation, educational inequality, and public safety, along with 2 explainer videos that received "
+                          },
+                          {
+                            "type": "text",
+                            "text": "1,379 views",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " combined."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I organized "
+                          },
+                          {
+                            "type": "text",
+                            "text": "interviews and workshops",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": ", planned coverage, and invited participants."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "exp-05": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "f3a1a42437a76b1fa2b88647f417a6d9dbe3fbcd05e09cc1db5282e34729714c",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Idealizei e fundei o Jornal Sesi 222",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " para aproximar a escola das famílias, reunindo em cada edição notícias sobre eventos, projetos escolares, comunicados e iniciativas dos estudantes."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Publiquei "
+                          },
+                          {
+                            "type": "text",
+                            "text": "3 edições",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " no aplicativo escolar e liderei uma "
+                          },
+                          {
+                            "type": "text",
+                            "text": "equipe de 4 integrantes",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": ", organizando pautas e entregas. O jornal alcançou "
+                          },
+                          {
+                            "type": "text",
+                            "text": "cerca de 400 pessoas",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": ", recebeu elogios das famílias e foi reconhecido pela direção."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "4b93a40405e61857ba3f29818c90dec1177ff5691d6b3cdb7af546d1a55f9de7",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I came up with the idea for and "
+                          },
+                          {
+                            "type": "text",
+                            "text": "founded Jornal Sesi 222",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " to connect the school with families. Each issue covered events, school projects, announcements, and student initiatives."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I published "
+                          },
+                          {
+                            "type": "text",
+                            "text": "3 issues",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " in the school app and led a "
+                          },
+                          {
+                            "type": "text",
+                            "text": "team of 4",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": ", coordinating story assignments and deliverables. The newspaper reached "
+                          },
+                          {
+                            "type": "text",
+                            "text": "around 400 people",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": ", received praise from families, and was recognized by the school administration."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

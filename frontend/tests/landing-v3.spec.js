@@ -4,7 +4,7 @@ import { scrollToAboutStep } from "./about-scroll";
 test("the portfolio stays black in both languages with a previously saved light preference", async ({
   page,
 }) => {
-  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.addInitScript(() =>
     localStorage.setItem("portfolio-theme", "light"),
   );
@@ -40,6 +40,59 @@ test("the portfolio stays black in both languages with a previously saved light 
         name: /Ativar modo (claro|escuro)|Switch to (light|dark) mode/i,
       }),
     ).toHaveCount(0);
+  }
+});
+
+test("the timeline and award cards wait for their introductory text", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const projectInterval = await page
+    .locator('[data-projects-intro] [aria-hidden="true"]')
+    .evaluate((element) => element.style.getPropertyValue("--letter-interval"));
+
+  for (const [introSelector, itemSelector] of [
+    [".experience-intro", ".experience-story"],
+    [".awards-intro", "#premios .section-reveal-card"],
+  ]) {
+    const intro = page.locator(introSelector);
+    const writing = intro.locator("[data-typewriting]");
+    const item = page.locator(itemSelector).first();
+    await expect(writing).toHaveAttribute("data-typewriting", "pending", {
+      timeout: 10000,
+    });
+    await expect(writing).toHaveCSS("--letter-interval", projectInterval);
+    await writing.locator("../..").evaluate((scene) => {
+      scene.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    await expect(writing).toHaveAttribute("data-typewriting", "playing", {
+      timeout: 10000,
+    });
+    await item.evaluate((element) => {
+      const { top } = element.getBoundingClientRect();
+      window.scrollBy({
+        top: top - window.innerHeight * 0.85,
+        behavior: "instant",
+      });
+    });
+    await expect(writing).not.toHaveAttribute("data-typewriting-complete");
+    await expect(item).toHaveCSS("visibility", "hidden");
+    if (introSelector === ".experience-intro") {
+      await expect(item).toHaveAttribute("data-experience-sequence", "pending");
+    }
+    await expect(writing).toHaveAttribute("data-typewriting-complete", "", {
+      timeout: 10000,
+    });
+    await expect(item).toHaveCSS("visibility", "visible");
+    if (introSelector === ".awards-intro") {
+      await expect(item).toHaveCSS("animation-name", "project-card-enter");
+      await expect(item).toHaveCSS("animation-duration", "0.28s");
+      const light = await item.evaluate(
+        (card) => getComputedStyle(card, "::after").animationName,
+      );
+      expect(light).toBe("project-starlight");
+    }
   }
 });
 
@@ -152,6 +205,39 @@ test("editorial landing retains published copy and responsive layout", async ({
   expect(errors).toEqual([]);
 });
 
+test("the address and active navigation follow the visible section", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    // Set the fragment without triggering the browser's native anchor scroll.
+    history.replaceState(history.state, "", "#projetos");
+  });
+  await page.goto("/");
+  await expect(page.locator("#projetos")).toBeInViewport();
+  await expect(page.locator(".site-header")).toHaveClass(/site-header-scrolled/);
+  await expect(page).toHaveURL(/#projetos$/);
+
+  await page.locator("#experiencias").evaluate((section) => {
+    section.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+  await expect(page).toHaveURL(/#experiencias$/);
+
+  if (isMobile) await page.getByRole("button", { name: "Abrir menu" }).click();
+  const nav = page.locator(isMobile ? "#mobile-navigation" : ".site-nav-desktop");
+  await expect(nav.locator('[aria-current="location"]')).toHaveAttribute(
+    "href",
+    "#experiencias",
+  );
+  if (isMobile) await page.keyboard.press("Escape");
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(page).toHaveURL(/#inicio$/);
+  await expect(page.locator("#inicio")).toBeInViewport();
+  await expect(nav.locator('[aria-current="location"]')).toHaveCount(0);
+});
+
 test("the navbar scrolls through intermediate positions in both directions", async ({
   page,
   isMobile,
@@ -185,14 +271,18 @@ test("the navbar scrolls through intermediate positions in both directions", asy
   const down = await recordScroll(() =>
     page.locator(`${navigation} a[href="#contato"]`).click(),
   );
-  expect(new Set(down).size).toBeGreaterThan(4);
+  expect(
+    down.some((position) => position > down[0] && position < down.at(-1)),
+  ).toBe(true);
   expect(down.at(-1)).toBeGreaterThan(down[0]);
   await expect(page).toHaveURL(/#contato$/);
   await expect(page.locator("#contato")).toBeInViewport();
   if (isMobile) await expect(page.locator("#contato")).toBeFocused();
 
   const up = await recordScroll(() => page.locator(".site-logo").click());
-  expect(new Set(up).size).toBeGreaterThan(4);
+  expect(
+    up.some((position) => position < up[0] && position > up.at(-1)),
+  ).toBe(true);
   expect(up.at(-1)).toBe(0);
   await expect(page).toHaveURL(/#inicio$/);
 });

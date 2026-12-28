@@ -110,8 +110,10 @@ export default function Header({
 
   useEffect(() => {
     let frame = 0;
+    let hashUpdate;
     let floating = false;
     let active = "inicio";
+    const initialHash = window.location.hash;
     const updateActiveSection = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
@@ -145,14 +147,63 @@ export default function Header({
       });
     };
 
+    const supportsScrollEnd = "onscrollend" in document;
+    function scheduleHashUpdate() {
+      clearTimeout(hashUpdate);
+      // Let smooth scrolling finish before updating the address.
+      hashUpdate = setTimeout(() => {
+        const { hash, pathname, search } = window.location;
+        const id = hash.slice(1);
+        // Keep links to individual items and other anchors intact.
+        if (id && id !== "inicio" && !links.some((link) => link.id === id)) {
+          return;
+        }
+        const nextHash = `#${active}`;
+        if (hash !== nextHash) {
+          window.history.replaceState(
+            window.history.state,
+            "",
+            `${pathname}${search}${nextHash}`,
+          );
+        }
+      }, 160);
+    }
+
+    function handleScroll() {
+      updateActiveSection();
+      if (supportsScrollEnd) clearTimeout(hashUpdate);
+      else scheduleHashUpdate();
+    }
+
+    function restoreInitialAnchor() {
+      if (
+        !initialHash ||
+        initialHash === "#inicio" ||
+        initialHash !== window.location.hash ||
+        window.scrollY > 1
+      ) {
+        return;
+      }
+      // A section can arrive after the browser first looks for the fragment.
+      document
+        .getElementById(initialHash.slice(1))
+        ?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+
     updateActiveSection();
-    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("scrollend", scheduleHashUpdate);
     window.addEventListener("resize", updateActiveSection);
+    restoreInitialAnchor();
+    window.addEventListener("load", restoreInitialAnchor, { once: true });
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateActiveSection);
+      clearTimeout(hashUpdate);
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("scrollend", scheduleHashUpdate);
       window.removeEventListener("resize", updateActiveSection);
+      window.removeEventListener("load", restoreInitialAnchor);
     };
   }, []);
 

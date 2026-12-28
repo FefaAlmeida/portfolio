@@ -40,7 +40,13 @@ export default function ParticleScene({
     const canvas = canvasRef.current;
     const button = buttonRef.current;
     const context = canvas.getContext("2d");
-    if (!context) return;
+    if (!context) {
+      onFormationChange?.(undefined);
+      return;
+    }
+    const scene = sceneRef?.current ?? canvas;
+    const scrollport = sceneRef && scene.closest(".project-dialog-scroll");
+    const scrollTarget = scrollport ?? window;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const scale = canvas.width / portraitSize;
     context.setTransform(scale, 0, 0, scale, 0, 0);
@@ -58,6 +64,19 @@ export default function ParticleScene({
     let pitch = 0;
     let targetYaw = 0;
     let targetPitch = 0;
+
+    function scenePassed() {
+      const top = scrollport
+        ? scrollport.getBoundingClientRect().top + scrollport.clientTop
+        : 0;
+      return scene.getBoundingClientRect().bottom <= top;
+    }
+
+    function revealPastScene() {
+      if (formationStart === undefined && scenePassed()) {
+        onFormationChange?.(undefined);
+      }
+    }
 
     function draw(now) {
       frame = 0;
@@ -122,7 +141,7 @@ export default function ParticleScene({
       targetYaw = 0;
       targetPitch = 0;
       button.disabled = motion.matches || !groups;
-      onFormationChange?.(motion.matches ? undefined : false);
+      onFormationChange?.(motion.matches || scenePassed() ? undefined : false);
       if (!visible) {
         context.clearRect(0, 0, portraitSize, height);
         return;
@@ -179,8 +198,15 @@ export default function ParticleScene({
               const wasVisible = visible;
               visible = entry.isIntersecting;
               readyToForm = canStartParticleIntro(entry);
-              if (!visible || !wasVisible) updateMotion();
-              else startFormation();
+              if (!visible && scenePassed()) revealPastScene();
+              else if (
+                !visible ||
+                (!wasVisible && formationStart === undefined)
+              ) {
+                updateMotion();
+              } else {
+                startFormation();
+              }
             } else if (entry.intersectionRatio >= formationThreshold) {
               readyToForm = true;
               startFormation();
@@ -190,14 +216,19 @@ export default function ParticleScene({
             }
           },
           {
+            root: scrollport,
             threshold: [
               0,
               sceneRef ? particleIntroThreshold : formationThreshold,
             ],
           },
         );
-    const scene = sceneRef?.current ?? canvas;
     observer?.observe(scene);
+    if (onFormationChange) {
+      scrollTarget.addEventListener("scroll", revealPastScene, {
+        passive: true,
+      });
+    }
 
     const stopPreparing = whenNearViewport(scene, () => {
       Promise.resolve()
@@ -226,6 +257,7 @@ export default function ParticleScene({
       cancelled = true;
       stopPreparing?.();
       observer?.disconnect();
+      scrollTarget.removeEventListener("scroll", revealPastScene);
       cancelAnimationFrame(frame);
       delete canvas.dataset.ready;
       button.disabled = true;

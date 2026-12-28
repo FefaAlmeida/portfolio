@@ -203,14 +203,15 @@ test("uploaded experience photos form a carousel for that activity", async ({
 test("the timeline summarizes all extracurricular projects in both languages", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [path, heading, highlights] of [
     [
       "/",
       defaults["pt-BR"].experienceIntro,
       [
-        "4 exposições",
+        "melhorar a convivência",
         "conversei em inglês",
-        "mais de 50 alunos",
+        "16 a 25 alunos",
         "3 edições",
         "12 artigos",
       ],
@@ -219,9 +220,9 @@ test("the timeline summarizes all extracurricular projects in both languages", a
       "/en",
       defaults["en-US"].experienceIntro,
       [
-        "4 school exhibitions",
+        "help students get along",
         "spoke English",
-        "more than 50 public school students",
+        "16 to 25 students",
         "3 issues",
         "12 articles",
       ],
@@ -243,7 +244,7 @@ test("the timeline summarizes all extracurricular projects in both languages", a
     await expect(section).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     const title = section.getByRole("heading", { level: 2 });
     await expect(title).toHaveAccessibleName(heading);
-    await expect(title).toHaveCSS("text-align", "justify");
+    await expect(title).toHaveCSS("text-align", "center");
     await expect(section.getByRole("heading", { level: 3 })).toHaveCount(5);
     for (const title of await section.getByRole("heading").all()) {
       await expect(title).toHaveCSS("background-image", "none");
@@ -263,7 +264,7 @@ test("the timeline summarizes all extracurricular projects in both languages", a
       );
       await expect(
         project.locator(".experience-context p, .experience-body p"),
-      ).toHaveCount(2);
+      ).toHaveCount(id === "exp-03" ? 3 : 2);
       if (id === "exp-01") {
         await expect(project.locator(".experience-context li")).toHaveCount(2);
       }
@@ -276,12 +277,18 @@ test("the timeline summarizes all extracurricular projects in both languages", a
   }
 });
 
-test("the desktop timeline reveals each project when the line reaches its date", async ({
+test("the timeline reveals each project when the line reaches its date", async ({
   page,
-}, testInfo) => {
-  test.skip(testInfo.project.name === "mobile", "Mobile uses date connectors.");
+}) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
+  await page.goto("/#experiencias", { waitUntil: "domcontentloaded" });
+  await page.locator(".experience-intro").evaluate((intro) => {
+    intro.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  await expect(page.locator(".experience-stories")).not.toHaveAttribute(
+    "data-experience-intro-pending",
+    { timeout: 20000 },
+  );
   const timeline = page.locator(".experience-timeline");
   const axes = timeline.locator(".experience-timeline-axis");
   const stories = page.locator(".experience-story");
@@ -312,12 +319,16 @@ test("the desktop timeline reveals each project when the line reaches its date",
       "data-experience-sequence",
       "playing",
     );
+    await expect(timeline).toBeVisible();
 
     const nextStory = stories.nth(index + 1);
     await expect(nextStory).toHaveAttribute(
       "data-experience-sequence",
       "pending",
     );
+    const heading = nextStory.locator(".experience-story-heading");
+    const firstLetter = heading.getByRole("heading").locator("span").first();
+    await expect(firstLetter).toHaveCSS("opacity", "0");
     await nextStory.locator(".experience-date").evaluate((date) => {
       const { top, height } = date.getBoundingClientRect();
       window.scrollBy({
@@ -329,12 +340,56 @@ test("the desktop timeline reveals each project when the line reaches its date",
       "data-experience-sequence",
       "playing",
     );
+    await expect(firstLetter).toHaveCSS("opacity", "1");
   }
+});
+
+test("experience buttons appear in order after the story finishes typing", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#experiencias", { waitUntil: "domcontentloaded" });
+
+  const story = page.locator("#experiencia-exp-02");
+  const links = story.locator(".experience-links");
+  const lastLetter = story
+    .locator("[data-experience-typewriting] span[style*='--char-index']")
+    .last();
+  await story.locator(".experience-date").evaluate((date) => {
+    date.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+
+  await expect(story).toHaveAttribute("data-experience-sequence", "playing");
+  await expect(lastLetter).toHaveCSS("opacity", "0");
+  await expect(links.getByRole("link")).toHaveCount(0);
+  await page.waitForFunction(
+    () => {
+      const [site, instagram] = document.querySelectorAll(
+        "#experiencia-exp-02 .experience-links > a",
+      );
+      return (
+        getComputedStyle(site).visibility === "visible" &&
+        getComputedStyle(instagram).visibility === "hidden"
+      );
+    },
+    undefined,
+    { timeout: 10000 },
+  );
+  await expect(lastLetter).toHaveCSS("opacity", "1", { timeout: 10000 });
+  await expect(links.getByRole("link")).toHaveCount(2);
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(story).toHaveAttribute("data-experience-sequence", "pending");
+  await expect(links.getByRole("link")).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(links.getByRole("link")).toHaveCount(2);
 });
 
 test("a pending photo does not hold back the timeline heading", async ({
   page,
-}, info) => {
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   let releaseImages;
   const imageGate = new Promise((resolve) => {
     releaseImages = resolve;
@@ -345,23 +400,25 @@ test("a pending photo does not hold back the timeline heading", async ({
   });
 
   try {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/#experiencias", { waitUntil: "domcontentloaded" });
     const story = page.locator(".experience-story").first();
-    if (info.project.name === "desktop") {
-      await expect(story).toHaveAttribute(
-        "data-experience-sequence",
-        "pending",
-      );
-    }
+    const writing = page.locator(".experience-intro [data-typewriting]");
+    await writing.locator("../..").evaluate((scene) => {
+      scene.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    await expect(writing).toHaveAttribute("data-typewriting-complete", "", {
+      timeout: 10000,
+    });
+    await expect(page.locator(".experience-stories")).not.toHaveAttribute(
+      "data-experience-intro-pending",
+    );
     const heading = story.locator(".experience-story-heading");
     await heading.scrollIntoViewIfNeeded();
     await expect(heading.getByRole("heading").locator("span").last()).toHaveCSS(
       "opacity",
       "1",
     );
-    if (info.project.name === "mobile") {
-      await expect(story).not.toHaveAttribute("data-experience-sequence");
-    }
+    await expect(story).toHaveAttribute("data-experience-sequence", "playing");
     const image = story.locator(".experience-figure img").first();
     expect(await image.evaluate((element) => element.complete)).toBe(false);
   } finally {
@@ -430,11 +487,11 @@ test("the portrait and transition typing replay together", async ({ page }) => {
   expect(await portraitPixels()).toBe(stillFrame);
 });
 
-test("the portrait tilts on hover and ripples when activated", async ({
+test("the portrait moves without warping on hover and ripples when activated", async ({
   page,
 }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#experiencias");
+  await page.goto("/");
   await expect(page.locator("[data-portfolio-opening]")).toBeHidden();
   const intro = page.locator(".experience-intro");
   const scene = intro.locator("..");
@@ -446,7 +503,7 @@ test("the portrait tilts on hover and ripples when activated", async ({
     element.scrollIntoView({ block: "center", behavior: "instant" });
   });
   await expect(scene).toBeInViewport({ ratio: 0.25 });
-  await expect(control).toBeEnabled();
+  await expect(control).toBeEnabled({ timeout: 15000 });
   await expect(intro.locator("[data-typewriting]")).toHaveAttribute(
     "data-typewriting",
     "playing",
@@ -457,19 +514,24 @@ test("the portrait tilts on hover and ripples when activated", async ({
   });
   const bounds = await control.boundingBox();
   const position = { x: bounds.width * 0.55, y: bounds.height * 0.4 };
+  const pixels = () => portrait.evaluate((canvas) => canvas.toDataURL());
+  const restingFrame = await pixels();
 
   if (testInfo.project.name === "desktop") {
-    const restingTilt = await portrait.evaluate(
+    const restingTransform = await portrait.evaluate(
       (canvas) => getComputedStyle(canvas).transform,
     );
     await control.hover({ position });
-    await expect(portrait).not.toHaveCSS("transform", restingTilt);
+    await expect(portrait).not.toHaveCSS("transform", restingTransform);
+    const { a, b, c, d, is2D } = await portrait.evaluate((canvas) =>
+      new DOMMatrixReadOnly(getComputedStyle(canvas).transform).toJSON(),
+    );
+    expect([a, b, c, d, is2D]).toEqual([1, 0, 0, 1, true]);
+    expect(await pixels()).toBe(restingFrame);
     await page.mouse.move(0, 0);
-    await expect(portrait).toHaveCSS("transform", restingTilt);
+    await expect(portrait).toHaveCSS("transform", restingTransform);
   }
 
-  const pixels = () => portrait.evaluate((canvas) => canvas.toDataURL());
-  const restingFrame = await pixels();
   await Promise.all([
     page.waitForFunction(
       (frame) =>
@@ -481,7 +543,7 @@ test("the portrait tilts on hover and ripples when activated", async ({
     ),
     testInfo.project.name === "mobile"
       ? control.tap({ position })
-      : control.click({ position }),
+      : control.press("Enter"),
   ]);
   await expect.poll(pixels).toBe(restingFrame);
 

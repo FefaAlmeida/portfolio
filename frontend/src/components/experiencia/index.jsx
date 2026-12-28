@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, CalendarDays } from "lucide-react";
-import { useId } from "react";
+import { useId, useState } from "react";
 import RoomBackground from "@/components/portfolio/room-background";
 import { Container, Section } from "@/components/portfolio/section";
 import { TypewritingLetters } from "@/components/portfolio/typewritten-text";
@@ -16,7 +16,7 @@ import ExperienceIntro from "./intro";
 import ExperienceTimeline from "./timeline";
 
 const copyClass =
-  "text-sm leading-[1.85] text-muted-foreground [&_li+li]:mt-3 [&_strong]:font-semibold [&_strong]:text-highlight";
+  "text-justify text-sm leading-[1.85] text-muted-foreground [&_li+li]:mt-3 [&_strong]:font-semibold [&_strong]:text-highlight";
 
 function renderLetters(letters, start) {
   return <TypewritingLetters letters={letters} start={start} />;
@@ -93,6 +93,8 @@ export default function Experiencias({
 }) {
   const { locale, ui } = useI18n();
   const instance = useId();
+  const [introComplete, setIntroComplete] = useState(false);
+  const introText = intro ?? defaults[locale].experienceIntro;
   if (!experiencias.length && !previewIntro) return null;
   const anchor = (item) =>
     `experiencia-${item.id === "preview" ? instance : item.id}`;
@@ -101,7 +103,7 @@ export default function Experiencias({
         ["exp-04", "3", ui("Colaboradores supervisionados no VAF")],
         ["exp-04", "12", ui("Textos publicados no VAF")],
         ["exp-05", "4", ui("Integrantes do Jornal Sesi 222")],
-        ["exp-03", "50+", ui("Alunos atendidos em aulas do MatMov")],
+        ["exp-03", "16–25", ui("Alunos por turma no MatMov")],
       ].filter(([id]) => experiencias.some((item) => item.id === id))
     : [];
 
@@ -119,7 +121,8 @@ export default function Experiencias({
           <ExperienceIntro
             id={`experience-title-${instance}`}
             locale={locale}
-            text={intro ?? defaults[locale].experienceIntro}
+            text={introText}
+            onCompletionChange={setIntroComplete}
             emphasis={
               locale === "en-US"
                 ? /(volunteer work|why|lives easier|fit together)/i
@@ -146,7 +149,12 @@ export default function Experiencias({
             ))}
           </ul>
         )}
-        <div className="experience-stories relative mt-8 md:mt-12">
+        <div
+          className="experience-stories relative mt-8 md:mt-12"
+          data-experience-intro-pending={
+            showIntro && introText.trim() && !introComplete ? "" : undefined
+          }
+        >
           {experiencias.length > 0 && (
             <ExperienceTimeline key={experiencias.map(anchor).join(",")} />
           )}
@@ -259,7 +267,13 @@ export default function Experiencias({
                       renderText={renderLetters}
                     />
                     {!!links.length && (
-                      <div className="experience-links mt-6 flex flex-wrap gap-2.5">
+                      <div
+                        className="experience-links mt-6 flex flex-wrap gap-2.5"
+                        style={{
+                          "--experience-description-length":
+                            contextLength + textLength(contribution),
+                        }}
+                      >
                         {links.map(([url, label, Icon], linkIndex) => (
                           <Button
                             asChild

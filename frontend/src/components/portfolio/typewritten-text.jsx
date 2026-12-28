@@ -32,6 +32,7 @@ export default function TypewrittenText({
   decorateEmphasis,
   revealOnScroll = false,
   trackCompletion = false,
+  onTypingComplete,
   playing,
   letterInterval = typewritingLetterInterval,
   letterDelays,
@@ -49,6 +50,7 @@ export default function TypewrittenText({
       target.style?.getPropertyValue("--char-index") === String(lastLetterIndex)
     ) {
       currentTarget.dataset.typewritingComplete = "";
+      onTypingComplete?.();
     }
   }
 
@@ -155,7 +157,9 @@ export default function TypewrittenText({
         aria-hidden="true"
         className={styles.visual}
         ref={visualRef}
-        onAnimationEnd={trackCompletion ? finishTyping : undefined}
+        onAnimationEnd={
+          trackCompletion || onTypingComplete ? finishTyping : undefined
+        }
         data-typewriting={
           playing === undefined ? undefined : playing ? "playing" : "pending"
         }

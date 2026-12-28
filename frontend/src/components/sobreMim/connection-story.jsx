@@ -325,6 +325,7 @@ export default function ConnectionStory({
         </div>
         {showProjectsArrow && visible && active === stepCount - 1 && (
           <ProjectsArrow
+            english={english}
             railRef={railRef}
             storyRef={storyRef}
             viewportRef={viewportRef}

@@ -2830,5 +2830,617 @@
     "sourceHash": "82ce992816d3e4b45f744f1eea2e19c5e5c7727324e4365b92860360270ee84b",
     "targetHash": "19daa4110c8fa00900576c55d5de8a888cc5a0e22490f1656e39e36885f6f009",
     "manual": false
+  },
+  "Ver projeto": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "5ebe24fe66edf2a0fa7132a9100130bc9c5ba24121a35c478656771ffa447cb8",
+    "targetHash": "9779968c41f816eef13517fd0c068449227d43bcb53b3aee4c021e309af42bbc",
+    "manual": false
+  },
+  "A mesma vontade de resolver problemas que me levou à tecnologia também me aproximou de projetos de educação, comunicação e voluntariado.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "83cff537af609b7625224ef4b52db5ccd269d0652457d8abc2d2688b3c81cbfc",
+    "targetHash": "97b54c25ce2365402d30d313313b9bbdb1dd6d8762a0d9f961e128de6e12a5f0",
+    "manual": false
+  },
+  "Conheça minhas experiências": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "427c4951c7de6d14246760a403bb88686e22d2bdab8e081d968e5e1520d353ab",
+    "targetHash": "35a12951a1cad8184d2dfad7f729d199ea70a1b6ac8c7b2bac85d6095f6851e5",
+    "manual": false
+  },
+  "Currículo em PDF": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "9107ef866f37c665c7b474d6dd7a585a54bede98785cbd28e3fba693dadadce6",
+    "targetHash": "b88c29124d747879a0bd118415a61eb770a6ddfe466e3f5e6bcdde37ddb753e1",
+    "manual": false
+  },
+  "Contato": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "8b15604c675321c85d733b526c8e82a7c4d3c63223bea53f6e5c9ecb284944b1",
+    "targetHash": "3d9bbb6461c76edc552c4a3a1adbccea7dd6a760e128088effceec92f11f3295",
+    "manual": false
+  },
+  "Competências": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "531f71bee8187053628008ea9965a165e0ce84cd54f3f9a29b760a1c0ae835ed",
+    "targetHash": "9ef55360356880caebb49be5ba400713dd0eeac2508bc992f99f869a3a07255d",
+    "manual": false
+  },
+  "Comunicação e pesquisa": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "4f2013ec4988c588a3a649f068448f62358f4d1072eba8f3b5688e43b6d9581e",
+    "targetHash": "9de0391d1931f43c1376204fce6542210166aed7237de3c6289ac551a3230b9d",
+    "manual": false
+  },
+  "Pesquisa e análise de informações": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "7a0db55b38db840f6c60c347c7dd8582ecd63c46a5e12a422b6e8e6fce3e5baa",
+    "targetHash": "4e83f4e815d1649741acfba10b0ec58afb9f5f86fb27ac25a4d69c4fbdebc5d9",
+    "manual": false
+  },
+  "Produção e revisão de textos": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "37b3118bfb644a8c57f404e76fdaa1a1527f1274ffda88e301ea0fa90c603b8e",
+    "targetHash": "1292b321e3806d207e9e0573db539b742bee7e5ec26ceba4be90a99acf0076d9",
+    "manual": false
+  },
+  "Didática e elaboração de apresentações": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "4efe7d3b5090ce9cda097df85defd399f268a1c9494643b84e8e5a6516c7044e",
+    "targetHash": "2d7c04bf2b7bc85666528a39bdcfb3c8b3bc20f70b8d42116f6842d3777fb2af",
+    "manual": false
+  },
+  "Gestão e organização": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "3b41b8f2f7edfe8630abb08e3866bd1e3d90e717182f828517cc45b543d85053",
+    "targetHash": "bc9e279bc59d75174b2aa3a0a97e314a4c14b56024b2d6a135b544c379fc4c41",
+    "manual": false
+  },
+  "Planejamento de projetos e trabalho em equipe": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "7f8193dd4309daa6a07f6a09ffeac2091bc74032d9712cd19b2bd7d536202d64",
+    "targetHash": "5ef2c140e7f57e8998bbeea853b57e0f843e9068ea23cf5906dcbb04a878116b",
+    "manual": false
+  },
+  "Distribuição de tarefas e acompanhamento de prazos": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "3b8e425fbf344b3031df0d1c015c11872e0d7e929ae04ba2a2aeeafe0627b453",
+    "targetHash": "fe0a3b400358786d6dc9b0d5d32c1de94b1cafe3c3f62cf95d868af4942bd1bf",
+    "manual": false
+  },
+  "Organização de documentos e planilhas": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "327ca966bf5b481eb4dc85f2100f3b16deee3cd6b991b2c6ff18b5accdaf489e",
+    "targetHash": "87b0e376a0dd206ffaa36c98b950edb2fba56916f0358b3c6aaf83e63891a823",
+    "manual": false
+  },
+  "Tecnologia e ferramentas": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "af9a3355baad9088bb94767aa1acd6bd8b6ebe23d8eb18e8f345196b3bc79daf",
+    "targetHash": "23ace906440a84e10dbe93a420b97eabcb924073e605b9647870caaf89db0b7f",
+    "manual": false
+  },
+  "Front-end": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "8ba6ac8159b90e6fe38f5bff305ae89e8491dc41340f73270c09c668c0030c83",
+    "targetHash": "88710512f1efcbee2993064ccf228de14e42ca990e0252a2765117f36e4c22f1",
+    "manual": false
+  },
+  "Back-end": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "bb91a8d426a9b2acbbb04110cbb58aeb98b50a66a86aa4c6ce28a3de5c96b462",
+    "targetHash": "93302b8d8a95e9d7a92e1239422db3ea0c538bc32083d5ed0d1e0f132a15e202",
+    "manual": false
+  },
+  "Banco de dados": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "8c44b7795bb0a4a4559b1430efd403e623967d94a8ad11054cd53c430ab43843",
+    "targetHash": "de2c709a8760d5261aff1b4ed26e0d7f2e7eda3c098fa8728bb2d553f663762a",
+    "manual": false
+  },
+  "Canva e OneDrive": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "1bff6b62b773b0c33f66f12c32c546caafcc19393857bd96474d4f3b380ae555",
+    "targetHash": "5bf2e8ea4c4d03fe7a0e4b2552fb3fec0625c1ad44de62b9becd9cf481ddefe4",
+    "manual": false
+  },
+  "Git e GitHub": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "9d33f108627caf69793ee499b4df7ca8bfe7bdac7932e59c40614a8940284aa2",
+    "targetHash": "7a33dd9e28276cf5f0e122f3171894804dac320aac9e8d2ead0cde1f6684e3b1",
+    "manual": false
+  },
+  "Fundamentos de sistemas e bancos de dados": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "5c82e0c7745244a1b4b1acdbbc19a45e26300a097ebdceeb13f553f1db136450",
+    "targetHash": "5e5820b8c140ec2d34caecea16a650092e1c3382a5e1803157957980c16b1634",
+    "manual": false
+  },
+  "Idiomas": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "9c30eabd3ccacf7abe003f9887cb06986c00385a4e2446a33a929376c416ba4a",
+    "targetHash": "e6140fcdf1d779687a15bb955998d688b3a56e2cad339c674aff6da848c32cab",
+    "manual": false
+  },
+  "Conheça meus projetos": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "0a00ccc00605be283b4fa1ae152ce6656c9b5bfa8816293d438cd91f6bfb3e8e",
+    "targetHash": "aa3f2632f1376f55d3f9d49875de350e3f1582d1915fb2528c04439557e1a637",
+    "manual": false
+  },
+  "Ferramentas": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "b0cf3819c9db5424e665594ab5d6998d601b3c7ba5d9767ac0af9da8c42ed32f",
+    "targetHash": "98fb1c874b1e57464d694fb8d4ccbfc12f8390019f62acd6a4f949a5f4f5b01b",
+    "manual": false
+  },
+  "Ferramentas e tecnologias": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "be150de087ed9488c9ddc7145fcd060197d340f0c2d17597514b90422143a949",
+    "targetHash": "be55367f6246e4f1857323e446609255932f815046458f932f44f48fb6b72dab",
+    "manual": false
+  },
+  "Ensino médio concluído": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "067d69d2e263a8d06cf04ec94ca3dcc838260178de518a62593b2baac925424d",
+    "targetHash": "381e5743b220551db27127b54f44413ff0028f83cbc2965a4619b969e7d982a4",
+    "manual": false
+  },
+  "Voluntariado": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "979a2d2bd942185c1160d2e3c46c1e23a4a79d95cdec5c583726b25325359fd0",
+    "targetHash": "98235ef8ca2effe2174e7716c6b32ec598d5e0a97669e2763cafb170c42819dd",
+    "manual": false
+  },
+  "Português (Brasil)": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "cfee6e7152a025bacdd929af0de7fe6319bbea364431e05c42d25670aa8b6f1f",
+    "targetHash": "02aaa1c3b13744b773b29c7331741871622097e1ecfdbbac7cf8a7ce06103fcf",
+    "manual": false
+  },
+  "Inglês (B2)": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "d1786df18921f97f69e04b9c84ed3009c44f771341471d059f75839af91eda9b",
+    "targetHash": "f3d6142f0bcab3debdf713d812c13ea22cc27df1cb589d0e9aaf88867aea1b47",
+    "manual": false
+  },
+  "Espanhol (A1)": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "4eccf1f8d53236caec4ce3be7bd083c67c0befdd039b7142db73a930982f2548",
+    "targetHash": "9ae8666b7cdd5acd118d75c2c37d6d1593720976e719ba263004882c9fcd1226",
+    "manual": false
+  },
+  "Estou aberta a oportunidades de jovem aprendiz e a conversar sobre projetos e experiências.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "350d354aeac01c0927b687f617e0863fc5cc633a8e858a01018d8678fa259738",
+    "targetHash": "37a2faa48f4be6c4167d4872e1998bd6e7a817016cc29c88a157612ebeca5622",
+    "manual": false
+  },
+  "LinkedIn": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "3e5a1e1951411874952bf63fdbfb2073cf457d4c31629aeeede5e811a32c95e1",
+    "targetHash": "3e5a1e1951411874952bf63fdbfb2073cf457d4c31629aeeede5e811a32c95e1",
+    "manual": false
+  },
+  "WhatsApp": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "675da64781cfdb4124754957e601e377cda66e631c4466adf30fe85b609822cc",
+    "targetHash": "675da64781cfdb4124754957e601e377cda66e631c4466adf30fe85b609822cc",
+    "manual": false
+  },
+  "Vamos construir algo juntos?": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "7df77a9f21e8ac535d4f9b7144378ac633ee4f2bea1714281928ee90acea5d20",
+    "targetHash": "00a85f052dc31db5644e7a32f530e6fa57671f36750848189fa21fa5392de880",
+    "manual": false
+  },
+  "Formação": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "4698410a4a14af03182ae0620dd474b21fe6354e8b1b5fec5ca53e162752846c",
+    "targetHash": "5563536fe27ab5aced23a0f97116d30035e5c182628302d2bcb5eb839017d75d",
+    "manual": false
+  },
+  "Formação e idiomas": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "87834d9a6b0fe7453d3e15de0ea382d59c3968f524aa53fa80b8580bba447aeb",
+    "targetHash": "337ec8f7e2bf7c76a168f71138b5496b9941aae9745728dcf4c50ca5a612afd7",
+    "manual": false
+  },
+  "Ensino médio": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "b52bd4d73ee129c0228ae880235214aa0dc5f954f2088d5546d9f408dc957776",
+    "targetHash": "dd488f3442c0b9d5dfaa40ae520d100f95ce5c665f4f3e3aa34855813944a50d",
+    "manual": false
+  },
+  "SESI 222": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "5d6f02a18fbdbfe48d020ac70b034daed602846557cbbb4c327c5ced2d350495",
+    "targetHash": "5d6f02a18fbdbfe48d020ac70b034daed602846557cbbb4c327c5ced2d350495",
+    "manual": false
+  },
+  "Colaboradores supervisionados no VAF": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "84d5d7a19b9322909305a95c70488548ff10b20d80582424e4be2941b679b13d",
+    "targetHash": "123433c710d2c65449fdf87699811c3f508292848a14850fe90c8eb125651b1a",
+    "manual": false
+  },
+  "Textos publicados no VAF": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "183e5c5d9668dbdc37c9c1ef397ed635ae42481e2a0f7db21f9bd5fc09e39ef3",
+    "targetHash": "efc28b658fb838f305265dcc01a85e6b43913b307b1a66159cf46171c90c3bd1",
+    "manual": false
+  },
+  "Alunos atendidos em aulas do MatMov": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "c09c393101e489ffae68e2f7fc5d6641979f96c2305ceb787b41cb40eaef5a3c",
+    "targetHash": "cca6fae6db3899e9fa8cafe4e542c355a00fa42d018741e17360b48c3f52ee53",
+    "manual": false
+  },
+  "Alunos por turma no MatMov": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "20a29322e24e94cb372b6f03ac4bb82af13b5dc6dab137a089053cc968c9ff0a",
+    "targetHash": "1c28a25fd8e56d14721e9c1618a3b6586608ff110da06454a1ca500f32f5cff4",
+    "manual": false
+  },
+  "Jornal escolar": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "8d515fea8569d7fdf8dd9e287ae3d88955af13aac5cc94b4de035467e4ab4cb0",
+    "targetHash": "7e6188ac884a36f771170b31498432c2d0b520259e8c7b04c371569da66537eb",
+    "manual": false
+  },
+  "Criei o jornal para aproximar alunos, famílias e funcionários do que acontecia na escola. Coordenei pautas e revisões e diagramei no Canva a primeira edição, publicada em 2026 com 10 colaboradores.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "988d3511756de50d085722ed0b7bf806104afd3abbde72d2d145c7ff161e51a4",
+    "targetHash": "fa4cd8bb0f7ef7b20dcf2373c07fa8e5321b88c703d94d5ce737d5e615b88a21",
+    "manual": false
+  },
+  "Reportagens e conteúdo editorial": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "1020b6fd703f8684b742a561633bee49cb18503ffe7475064acb0a1053d9b222",
+    "targetHash": "d66b1ca281eb9b9717b027b9f191deb8fb8f3a3f2a3b84a9f2be87f4a7f74565",
+    "manual": false
+  },
+  "Pesquisei temas como migração e desigualdade educacional para produzir conteúdo acessível. Escrevi e revisei reportagens e roteiros, com mais de 15 textos publicados e dois vídeos produzidos.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "256057218cb3b33bcbb89365365bead8b0092a9b66f037d8dcbef14bfe03044b",
+    "targetHash": "8e273a5cb757a05c95fbc44db4efb7d4c7bffd8491b49dc4501c25123bef4745",
+    "manual": false
+  },
+  "Aulas e materiais didáticos": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "0109856efd83c3fc0d84ec81fc2a769896705d6b798d62a30932f969832d2792",
+    "targetHash": "96be664f985248fd0dce526e2c55f796d3d5ad08e09403f39aeb84bea1eff65c",
+    "manual": false
+  },
+  "Preparei slides e atividades de atualidades, pensamento crítico e projeto de vida para alunos de escolas públicas. Dei aulas on-line para mais de 50 alunos e colaborei em um workshop com cerca de 50 participantes.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "38186f944f8ffde07889c5b8a04ffa00c029587700c62f5096bb42e39944a56f",
+    "targetHash": "110650114ddc97e92977a9afa0fe973e000c4819757b8fa9019f51e579e450a9",
+    "manual": false
+  },
+  "Minha atuação em {0}": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "b4ef4cbf13723b543da1058c42389ecf52835bea2f3934556bb7f441394c9a65",
+    "targetHash": "16d23b53d8d400b80843f158fbf998fcf86c15f4bc46fcf38d113f5a8d7b3cf6",
+    "manual": false
+  },
+  "Projetos de tecnologia": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "537cd418872f5a49dc29408327cc00bbf8f0bfee1d0a8895ccf5052eed94e879",
+    "targetHash": "0a2322837bc4f66e0ae57f4f934798e26529d647b2ab176b379a50247e203eae",
+    "manual": false
+  },
+  "Levo essa curiosidade para os meus projetos. Antes de pensar no que construir, procuro entender quem vai usar e o que posso facilitar no dia a dia dessas pessoas.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "002df3c8bfd9b8e70af2f2f2135461c6ac9deb311a6f89b09681ed373d6f0eb1",
+    "targetHash": "b41cbbf2b6e3a58313e0e597e90c32c40f1f6141590f6f604a4209a76d477fe0",
+    "manual": false
+  },
+  "Projetos selecionados": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "c88c99fb94eaea84d1a448bcd8e01f25a69705e571436c7fdd21343b9d687304",
+    "targetHash": "2fa0da7476e7d4ee5f0b3928768cb1e289481e14c77ccc79a19fbaec7fc0c224",
+    "manual": false
+  },
+  "Trabalhos em comunicação, educação e tecnologia, com minha contribuição em cada projeto.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "b4e671086d491ddf2ff43f0ac5d302b1052b8ac71912701d2a66e70d8188a413",
+    "targetHash": "f36d4ac86c8433614ebe0ef47916f4b97502720069b99e4bc52d3046b6c9e943",
+    "manual": false
+  },
+  "Portfólio de Fernanda Gabriela, com formação técnica no SENAI e experiência em comunicação, liderança e gestão de projetos.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "4014b696664a48f8487ec63db2e51969d6cb945d2085ee0ef4173c14b2f09174",
+    "targetHash": "5ed435f4c9eff447660e86df83c0d6e47d2983c57914bf5125293ee248547697",
+    "manual": false
+  },
+  "Editar apresentação": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "48879108b3ce886c98bb45fff9e71b0fe17ecddb04c6a702f907cf9e40abe84f",
+    "targetHash": "ddc21ec855984171701a1ecf3319955defa22409bd6b06c6459ebe5ef2f6c526",
+    "manual": false
+  },
+  "Apresentação dos projetos": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "14d425da91a8ed56ac96c56cff69145233ab80670c5c8c69354de350fff8b40c",
+    "targetHash": "1f9cf71016cbacea9640e3ad5de0e3eb2133180ece291756d653517a288c471e",
+    "manual": false
+  },
+  "Apresentação da experiência": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "e3438238c1bd997c2b2a321aa7e2c9d8f84fc5e6a18d61f41d42f6cc5ae017cf",
+    "targetHash": "eb9b00083c327f2b63219d954020805c5c480c06f1b0f101c53eea95a6bb16a1",
+    "manual": false
+  },
+  "Cada parágrafo do texto aparece em uma etapa da história.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "879bd510e489c077f679043e0fc92029c3f432f59a584b595b40e249cd54ec55",
+    "targetHash": "a23626d9318d6ddbca5684a3d77ffc5a0533da28e68ff5ac15c14d06794a2a65",
+    "manual": false
+  },
+  "Arquivo de reconhecimentos das versões anteriores do portfólio.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "936f9aea6734ed7dc40e1c63d439cfeb7c69c03a7ed09922b811e8b644dba465",
+    "targetHash": "3c48d7404ef5dd8710637f510be0ef8a6428419974bda3b701d523c54cecef74",
+    "manual": false
+  },
+  "Título da seção": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "af931b778fdfce31248abeb7ae4acc60227121086429c2995de2ddeba851154b",
+    "targetHash": "84917b4e6d438cb7a09e3c972fb5c9db7fcf34358fd84aac0946e65e31c68c6a",
+    "manual": false
+  },
+  "Curso técnico": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "c53e3d3ec778b9d7e73ca0483902684aba7880b3b22f74b6fdcdac85891ebb52",
+    "targetHash": "18e3a13a00db2007359cc02fc42c4926dd93687b65a8f62014d246b570a5028a",
+    "manual": false
+  },
+  "Instituição do curso técnico": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "e930aa98b2f79b352ca57f4ce7ecb8c316aa0572305d778a988f2ff0a7d75255",
+    "targetHash": "14e77f720bdb456fa6b90a081928dff9433ba9a7af7a85cbfd285e1f16e94d8b",
+    "manual": false
+  },
+  "Início do curso técnico": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "f96c6f2cf820a9427bc882269f9e6bcd4d40dd1f9829cea166a6f512214e3ad5",
+    "targetHash": "d6884b95f60ce4fee1e9ea559eb080b94884f1d0ee6d11919c5076b88e5f3bd6",
+    "manual": false
+  },
+  "Fim do curso técnico": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "bf74958832afebf1efa43a0de50f09398bbb54770408f554830b73b9088a1313",
+    "targetHash": "ae6c6f4d81c2d2daeb6d187d5f04bb52e27a90eae402546cedb021292f62fc2a",
+    "manual": false
+  },
+  "Instituição do ensino médio": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "4957ac04db24639301dafb170c4d0c314148a32877a06c160bbe2098e6de9326",
+    "targetHash": "872e8bceede69bfe2178a36b5212791f79463d874fd45f43d7781c14ebd73fe5",
+    "manual": false
+  },
+  "Ano de conclusão do ensino médio": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "e6246bbe4182376ce892ce48965808dd4b3610a67dae494e6002bfe723e1e189",
+    "targetHash": "90c4c3d9f2d6db0ea71e4f14ccfb6edf45cfdf3b3275e236327507880230a5fa",
+    "manual": false
+  },
+  "WhatsApp com código do país": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "2c3a86f423fa780b5cd46f0f7e27b0183f1aecf3d819846c8708d72c65e9a75a",
+    "targetHash": "e7e79a845c411eee52dcf02bf579eb7d084389d67d83a05d175be683951eb84e",
+    "manual": false
+  },
+  "Link do LinkedIn": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "8c64a8f2e2914db43a32544ea4d0e90c843af2d31e23f087610aee5d192abd64",
+    "targetHash": "dc50f1b4a58dfb7675c42427b78e0c56680644284ef9b801ea0cbef90086c7f3",
+    "manual": false
+  },
+  "Link do currículo em português": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "4a0256f698e6193a6f175baececf90180810a5dd7b235549c211842f20519ef1",
+    "targetHash": "3ba663e027b2fc1d952bcc1afcbf4294f38e208cdec4cf63046f2c03bea2ec5b",
+    "manual": false
+  },
+  "Link do currículo em inglês": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "e2fc9dd4c4655b7da302ef543d1d163d3553eebf3d8f9bc4158c5c9b38579155",
+    "targetHash": "7273cbb5c38a6cb516b1a09f2d70926918f2b1daf3a1521c5ac28f762bcfe869",
+    "manual": false
+  },
+  "Selecione um arquivo no formato indicado.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "3c3305d9b3bacd92038de0939dc7e2643759d04a879184e2bb6e2658b0838469",
+    "targetHash": "416f6435485140a97d48e2fa6e14549f482e2904dc3c0c22113098f713c636ee",
+    "manual": false
+  },
+  "Texto alternativo do retrato": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "96dea05454f150c7aab024baf6d8e05f2dd44656b4a0081d13b3f2fb87a56b28",
+    "targetHash": "4562c2b627f8813e4b502d30a9f1d71bda1ebe21ec667ee4f8ae537f4fdea00f",
+    "manual": false
+  },
+  "Texto alternativo da foto": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "e6e36b9031f2b15db66f72be6a1b514153d4c470ed277e93353f4313fa471a29",
+    "targetHash": "8eb594531639d0ecdb1290f7ac8bc360644e47439574931edb7f6ee486a15e18",
+    "manual": false
+  },
+  "Exibir o logo original do MatMov": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "ee362d193f5f834025d8284db4d28aa12cc22fb1077ff1d025f12ac933d9a0ec",
+    "targetHash": "0425799b5ddc72591ff95e20a1241fba5e08072b5d04380f87d21bc5b0e42910",
+    "manual": false
+  },
+  "Resumo no card": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "110449bc9fb57cbbdae42685ce1cbecd61839c6a2b2230b4cd59917c2f86990c",
+    "targetHash": "299efc0bc7aa058efc859061bfa979470e23c98f4f527cfb0ba4f5f824091c0a",
+    "manual": false
+  },
+  "{0} — voltar ao início": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "fb970f9b273ae33dc8969aa40b7dd6615b2d20612dfad837d973bf3aa571f736",
+    "targetHash": "5ad377fd851a87f4d28c2c2956a263374cc805fc213a5171ccc24caa3e3ad865",
+    "manual": false
+  },
+  "Portfólio": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "c4eb36a1737ed6d900dd8f8a1f5bd4ff53d8a0285f683f8ade8abc2fa75ec5ee",
+    "targetHash": "d69d2f0355c412d3b1d7f695d5980da4429dab5b894c5800df4cb7f14de0d993",
+    "manual": false
+  },
+  "Nome, apresentação e retrato exibidos no início do portfólio.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "bf6793430e39f41d48204a862447fa475e30eff249933d6611f9efce35875dd4",
+    "targetHash": "c3e39ef8b60de34d06ad1c920258f08679723a6c015170ffbb72d99f0a9e09cb",
+    "manual": false
+  },
+  "Retrato de apresentação": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "2dde77d5e9959503de5fc28baa2f42337ae04a74e63179c9564139531fc6a978",
+    "targetHash": "1f218a8ce8f442cd0288fa5a13d36af89f27c77cb67a72db4839a0d1da317ad3",
+    "manual": false
+  },
+  "Foto da formação": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "720b09e3bf8d832b1b351b3bb62187d07de020ff859ef3e94f4796049b4fe089",
+    "targetHash": "3150181012efb40faf2aad90e0f6d8348dfc85ace33d79b4c43f9a0d73223510",
+    "manual": false
+  },
+  "Currículos em PDF": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "449af3ebe13e7ac68bb335628107e519b17cc5902e19c3edaca9d1c72e287fb9",
+    "targetHash": "0d1c88015f192846059cae654110940abf713ae30977df141f2e9115402bbf88",
+    "manual": false
+  },
+  "Estes arquivos aparecem no início e no contato. Você pode enviar um PDF ou informar um link.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "30a54dca066df8b645773f6e43647fe1e39e8eb11056c432c54e09f18e9ae0ff",
+    "targetHash": "3ab4c6a921e498f65d0e3cd0fbab7182578dcb412bbb576df6c5d9184eefe671",
+    "manual": false
+  },
+  "PDF do currículo em português": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "ef23ef5affc7d244883bf71f898fa1e979f91dc84764ce18d9ecf42311363636",
+    "targetHash": "75a55b8ed490b83b487299b7adde968ef66fdfc165c80fa9319eacfbd94a8cb1",
+    "manual": false
+  },
+  "PDF do currículo em inglês": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "704df532829128ec8b43ad7d90e1ebd572815a01c52071ee7ca7a518022671e1",
+    "targetHash": "0f4b6610a6cfb85d6b2584c1d0a5b5d6c1bb57c16aac5db8244fdc63c051bcc1",
+    "manual": false
+  },
+  "Posição vertical do recorte": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "4054553044da70549a06a830d1e724df2ee1fa7dd7231a9f1cf80c4090d0ce36",
+    "targetHash": "6ae470de53e9d081204d4ba3bf235e1f910fd94d909ea4434b7f69559902eaee",
+    "manual": false
+  },
+  "O subtítulo aparece no card quando o resumo está vazio.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "080774ffb5de9dbe86d9a499bfc5308d98602f7b39aacddf15de51c571cae1d1",
+    "targetHash": "4d7f9fdcb07686f472242447ba9d74e820cc178d171617552689e4ed20038fff",
+    "manual": false
+  },
+  "Não foi possível carregar os itens publicados neste idioma.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "3075e76b70b3ed67e9676039bfd87827d0a882e16dab6c070c349fa7f7bc8b95",
+    "targetHash": "4d33c4db2d50065216b7ddda10c5a1b4ebec91b89494e4a9c22777a6fbcf9075",
+    "manual": false
+  },
+  "Carregando itens publicados…": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "21fde3716cb9a52d98c9af0d621e513e132e86b6cf9ca68de398df9b9d30c136",
+    "targetHash": "3989a493c14fc007e4237d0fa875d0ca01b2679f70e69549a4a3dece8794a464",
+    "manual": false
+  },
+  "Card {0}": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "e0ef8cb396de0f9d2e29feed3339b1165606a245d8ffe36489ef9d93b07ad61c",
+    "targetHash": "e0ef8cb396de0f9d2e29feed3339b1165606a245d8ffe36489ef9d93b07ad61c",
+    "manual": false
+  },
+  "Frase do card {0}": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "561cda81016cec5c85c06585bb16d87b266078dd1247693ba139345a9bf08d50",
+    "targetHash": "24284cde4e926ce5747fe7c551e5adc76b838e146756556115f022229f6f282d",
+    "manual": false
+  },
+  "Remover card {0}": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "fa0d637140f56910076c8bee6342c8587352e05a9696401e4413144d0bc6fc65",
+    "targetHash": "86f4949c6bb6a04809f3171f529030d6b5acd4663aa39b89c2fc7c7f60b25c90",
+    "manual": false
+  },
+  "Remover card": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "da13ef1ac91e98609b9045852dea1039cfa079323b1525cbfd535643248f5450",
+    "targetHash": "fe7d0d2d436bee4531700c3babe472880456f608e4d55bac932d47cf74df9798",
+    "manual": false
+  },
+  "Adicionar card": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "0306b75c2d60504cc5eb5ed9e619331574a744c39c1ab858e1e8d6ae7bf7d22c",
+    "targetHash": "33fc45422b1ad9123d530289d4ed359637a589643ef2e434294c5ac29f3cf2b9",
+    "manual": false
+  },
+  "Edite os textos e as imagens de cada item da linha do tempo.": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "a61c6c36035d9a583347ded096c78e5ddf76ff6a7d08c83a6cb916ecd1702adc",
+    "targetHash": "e7f6e17615a67f7ee1dacceb8ef0d17667c816f854ea6a4d04e75141dc5dbff1",
+    "manual": false
+  },
+  "Imagem do card {0}": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "8117c19a5a7d0a871d89781f660e85317bdcfcdc87912d492bc92cb4160c83b0",
+    "targetHash": "d299310043e6a45fc9e67053cef2500d2ec381b545f5fa5251b5389f0dbdc1df",
+    "manual": false
+  },
+  "Restaurar imagem original": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "7bb6e2779b4ae13c5f0c37a4bf4b77ec40587e8083d63996018dee2546c85226",
+    "targetHash": "dbaf5325a84ae4a6676224cb5d14ab1617fc890ca10b4091f7d711c25a8fed97",
+    "manual": false
+  },
+  "Título do grupo de front-end": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "f3c8ea2830fd99361f2399e6a8ff5e1d11ea448dd6584c5f2c727055b34946e0",
+    "targetHash": "be75dd0ad28a8639074232e7c0587a838580a21db10c79f459d4ea18e3891fc8",
+    "manual": false
+  },
+  "Título do grupo de back-end": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "a94a5e9be4133c4aaf4716cc35cf617f64a2565c46b5795976c850af59b2cde1",
+    "targetHash": "e617a943c30ecf3d1b86c89e2d1ded280824e75a182433d52b1b65c46d4ca54c",
+    "manual": false
+  },
+  "Título do grupo de bancos de dados": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "6a5082c13502ce0c5f711959f170a93896f72b5621ed51950f5a1ece64d2dc0e",
+    "targetHash": "b95a4c4dec04a43d6443a9005c000dafb4f52b40bb5d84bc0ba216069c9e35ad",
+    "manual": false
+  },
+  "Título do grupo de ferramentas": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "61b17a7e4fb324ef1e7dd521eb077f4c1d55f021ab044456beed4cb42f6ad515",
+    "targetHash": "0bc589bdb6072dec63180940841603f1e8e68d1a6d292b4c25dbf1b9ee7cadc9",
+    "manual": false
+  },
+  "Subtítulo de formação": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "fb2c00a8e5d16b5dbeb961c595e9c6b3b2a5dd8d216abcced31ac0b82d5e661f",
+    "targetHash": "4ff0692fa35c7ba45358b12764cd235ed4c9bd59ca814f01628ae72253ffb9a8",
+    "manual": false
+  },
+  "Subtítulo de idiomas": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "9e70985d5ac75266f4ec944581a4ca7a251988bf8ce86d77c27352f4ee9018ff",
+    "targetHash": "1c91d4291fec5773f5efeef5a905f2ee6682fd2c5801f012ab7ff778fdf35e7b",
+    "manual": false
   }
 }

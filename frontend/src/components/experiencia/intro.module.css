@@ -6,9 +6,13 @@
   display: block;
   width: 100%;
   height: auto;
-  transform: perspective(640px) rotateX(var(--portrait-pitch, 0deg))
-    rotateY(var(--portrait-yaw, 0deg));
-  transition: transform 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait canvas {
+    transform: translate(var(--portrait-x, 0px), var(--portrait-y, 0px));
+    transition: transform 200ms ease-out;
+  }
 }
 
 .control {
@@ -25,11 +29,4 @@
 
 .control:disabled {
   visibility: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .portrait canvas {
-    transform: none;
-    transition: none;
-  }
 }

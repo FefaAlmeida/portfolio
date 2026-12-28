@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Award } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import layout from "@/components/portfolio/particle-intro.module.css";
 import RoomBackground from "@/components/portfolio/room-background";
 import { Container, Section } from "@/components/portfolio/section";
@@ -48,14 +48,20 @@ export default function Premios({
   const { ui } = useI18n();
   const m = t(locale);
   const title = ui("Reconhecimentos");
-  const sectionRef = useSectionReveal(premiosData);
+  const gridRef = useSectionReveal(premiosData, {
+    pendingAttribute: "data-awards-intro-pending",
+  });
   const sceneRef = useRef(null);
   const [playing, setPlaying] = useState();
+  const [introComplete, setIntroComplete] = useState(false);
+  const changeFormation = useCallback((next) => {
+    setPlaying(next);
+    if (next !== true) setIntroComplete(next === undefined);
+  }, []);
 
   if (!premiosData.length && !previewIntro) return null;
   return (
     <Section
-      ref={sectionRef}
       id="premios"
       className="pb-12 outline-none md:pb-20"
       aria-labelledby="awards-title"
@@ -71,8 +77,8 @@ export default function Premios({
             as="p"
             className={layout.copy}
             text={intro}
-            letterInterval={8}
             playing={playing}
+            onTypingComplete={() => setIntroComplete(true)}
             italic={
               locale === "en-US"
                 ? /I received the awards[^.!?]*[.!?]?/i
@@ -87,16 +93,25 @@ export default function Premios({
           <ParticleTrophy
             locale={locale}
             sceneRef={sceneRef}
-            onFormationChange={setPlaying}
+            onFormationChange={changeFormation}
           />
         </Container>
       </div>
       <Container className="pt-6 md:pt-8">
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          ref={gridRef}
+          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          data-awards-intro-pending={
+            intro.trimEnd() && !introComplete ? "" : undefined
+          }
+        >
           {premiosData.map((item) => {
             const logo = awardLogo(item);
             return (
-              <li key={item.id} className="section-reveal-card min-w-0">
+              <li
+                key={item.id}
+                className="section-reveal-card relative isolate min-w-0"
+              >
                 <Card className="h-full gap-5 rounded-md border border-border bg-card p-5 text-foreground ring-0 transition-colors focus-within:border-primary/60 hover:border-primary/60 has-data-[slot=card-footer]:pb-5 motion-reduce:transition-none">
                   <CardHeader className="flex items-start justify-between gap-4 p-0">
                     <div className="flex h-14 w-28 min-w-0 items-center">

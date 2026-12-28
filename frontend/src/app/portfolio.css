@@ -102,14 +102,18 @@
   display: block;
 }
 
-.awards-intro [data-typewriting-italic] {
+.experience-journal .experience-intro {
+  justify-self: center;
+  text-align: center;
+}
+
+.awards-intro p {
   text-align: center;
 }
 
 @media (width < 48rem) {
   .awards-intro p {
     justify-self: center;
-    text-align: center;
   }
 }
 
@@ -134,15 +138,11 @@
   }
 
   .section-reveal-card[data-reveal="playing"] {
-    animation: section-card-enter 620ms cubic-bezier(.2, .7, .25, 1) backwards;
-  }
-
-  .projects-section .section-reveal-card[data-reveal="playing"] {
     animation: project-card-enter var(--project-reveal-duration) linear
       var(--project-reveal-delay, 0ms) backwards;
   }
 
-  .projects-section .section-reveal-card[data-reveal="playing"]::after {
+  .section-reveal-card[data-reveal="playing"]::after {
     content: "";
     position: absolute;
     inset: -6px;
@@ -165,42 +165,14 @@
       [data-projects-intro] [data-typewriting]:not([data-typewriting-complete])
     )
     .section-reveal-card,
-  .projects-section .section-reveal-card[data-reveal="pending"] {
+  .section-reveal-card[data-reveal="pending"] {
     visibility: hidden;
     animation: none;
-  }
-
-  @media (40rem <= width < 64rem) {
-    #premios .section-reveal-card[data-reveal="playing"]:nth-child(even) {
-      animation-delay: 70ms;
-    }
-  }
-
-  @media (width >= 64rem) {
-    #premios .section-reveal-card[data-reveal="playing"]:nth-child(3n + 2) {
-      animation-delay: 70ms;
-    }
-
-    #premios .section-reveal-card[data-reveal="playing"]:nth-child(3n) {
-      animation-delay: 140ms;
-    }
   }
 }
 
 @keyframes section-letter-enter {
   from { opacity: 0; }
-}
-
-@keyframes section-card-enter {
-  from {
-    opacity: .78;
-    transform: perspective(900px) translateZ(-86px) translateY(22px) rotateX(4deg);
-  }
-
-  to {
-    opacity: 1;
-    transform: perspective(900px) translateZ(0) translateY(0) rotateX(0);
-  }
 }
 
 @keyframes project-card-enter {

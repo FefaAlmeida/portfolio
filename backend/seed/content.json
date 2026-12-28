@@ -460,11 +460,11 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Criei cartazes interativos e materiais visuais para "
+                        "text": "Propus ideias de projetos para "
                       },
                       {
                         "type": "text",
-                        "text": "4 exposições",
+                        "text": "melhorar a convivência",
                         "marks": [
                           {
                             "type": "bold"
@@ -473,7 +473,20 @@
                       },
                       {
                         "type": "text",
-                        "text": " na escola, duas sobre descarte de resíduos e duas sobre saúde mental durante a campanha Setembro Amarelo."
+                        "text": " entre os alunos e fortalecer a relação deles com a escola. Produzi "
+                      },
+                      {
+                        "type": "text",
+                        "text": "cartazes manuais e interativos",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " e preparei slides para exposições e conversas com as turmas."
                       }
                     ]
                   }
@@ -487,11 +500,11 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Facilitei conversas com "
+                        "text": "Trabalhei "
                       },
                       {
                         "type": "text",
-                        "text": "4 turmas do Fundamental II",
+                        "text": "em equipe",
                         "marks": [
                           {
                             "type": "bold"
@@ -500,7 +513,20 @@
                       },
                       {
                         "type": "text",
-                        "text": " e dinâmicas com alunos do 1º ano do Fundamental I sobre convivência, meio ambiente e saúde mental."
+                        "text": " na produção dos projetos e desenvolvi minha "
+                      },
+                      {
+                        "type": "text",
+                        "text": "oratória",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " ao conversar com turmas do Fundamental I e II sobre convivência, meio ambiente e saúde mental."
                       }
                     ]
                   }
@@ -731,20 +757,7 @@
                       },
                       {
                         "type": "text",
-                        "text": ", planejando a cobertura e convidando participantes. Escrevi "
-                      },
-                      {
-                        "type": "text",
-                        "text": "roteiros para vídeos",
-                        "marks": [
-                          {
-                            "type": "bold"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "text",
-                        "text": " apresentados por outros integrantes da equipe e divulguei as publicações."
+                        "text": ", planejando a cobertura e convidando participantes."
                       }
                     ]
                   }
@@ -796,20 +809,7 @@
                       },
                       {
                         "type": "text",
-                        "text": " para aproximar a escola das famílias, reunindo em cada edição notícias sobre eventos, projetos escolares, comunicados e iniciativas dos estudantes. Cada edição trazia a seção "
-                      },
-                      {
-                        "type": "text",
-                        "text": "Aluno Destaque",
-                        "marks": [
-                          {
-                            "type": "bold"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "text",
-                        "text": ", espaço dedicado a homenagear estudantes pelo desempenho escolar."
+                        "text": " para aproximar a escola das famílias, reunindo em cada edição notícias sobre eventos, projetos escolares, comunicados e iniciativas dos estudantes."
                       }
                     ]
                   }
@@ -918,11 +918,11 @@
                       },
                       {
                         "type": "text",
-                        "text": " de ensino sociocultural para "
+                        "text": " de ensino sociocultural para turmas de "
                       },
                       {
                         "type": "text",
-                        "text": "mais de 50 alunos",
+                        "text": "16 a 25 alunos",
                         "marks": [
                           {
                             "type": "bold"
@@ -931,7 +931,7 @@
                       },
                       {
                         "type": "text",
-                        "text": " de escolas públicas, em turmas de 16 a 25 estudantes. Planejei as aulas, preparei os materiais e corrigi as atividades."
+                        "text": " de escolas públicas. Planejei as aulas, preparei os materiais e corrigi as atividades."
                       }
                     ]
                   }
@@ -949,7 +949,7 @@
                       },
                       {
                         "type": "text",
-                        "text": "workshop Construindo Sonhos",
+                        "text": "workshop Descobrindo Sonhos",
                         "marks": [
                           {
                             "type": "bold"
@@ -958,11 +958,25 @@
                       },
                       {
                         "type": "text",
-                        "text": ", que reuniu cerca de 50 participantes em atividades sobre seus planos para o futuro. Também organizei o "
+                        "text": ", que reuniu cerca de 50 participantes em atividades sobre seus planos para o futuro."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Usei o "
                       },
                       {
                         "type": "text",
-                        "text": "acervo digital de materiais das aulas",
+                        "text": "Excel",
                         "marks": [
                           {
                             "type": "bold"
@@ -971,7 +985,7 @@
                       },
                       {
                         "type": "text",
-                        "text": "."
+                        "text": " e aprendi a organizar melhor o trabalho em equipe e a usar aplicativos para gerenciar tarefas coletivas."
                       }
                     ]
                   }

@@ -1,0 +1,196 @@
+{
+  "experiencias": {
+    "exp-01": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "b7b2a99aa63fcac76c1cbbbf132e1f9b9fdbac4d304a9c485abd496ef3e0215c",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Propus ideias de projetos para "
+                          },
+                          {
+                            "type": "text",
+                            "text": "melhorar a convivência",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " entre os alunos e fortalecer a relação deles com a escola. Produzi "
+                          },
+                          {
+                            "type": "text",
+                            "text": "cartazes manuais e interativos",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " e preparei slides para exposições e conversas com as turmas."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Trabalhei "
+                          },
+                          {
+                            "type": "text",
+                            "text": "em equipe",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " na produção dos projetos e desenvolvi minha "
+                          },
+                          {
+                            "type": "text",
+                            "text": "oratória",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " ao conversar com turmas do Fundamental I e II sobre convivência, meio ambiente e saúde mental."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "3a931e0d311a6c595b7a402d24d2682555f01d5ea7b1132d7b6c63dd20c08362",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I contributed project ideas to "
+                          },
+                          {
+                            "type": "text",
+                            "text": "help students get along",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " and feel more connected to their school. I made "
+                          },
+                          {
+                            "type": "text",
+                            "text": "handmade and interactive posters",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " and prepared slides for exhibitions and classroom discussions."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I worked "
+                          },
+                          {
+                            "type": "text",
+                            "text": "as part of a team",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " to develop the projects and built my "
+                          },
+                          {
+                            "type": "text",
+                            "text": "public speaking skills",
+                            "marks": [
+                              {
+                                "type": "bold"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "text": " by talking with elementary and middle school classes about respectful relationships, the environment, and mental health."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

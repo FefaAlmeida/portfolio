@@ -223,6 +223,26 @@
   }
 }
 
+@keyframes experience-list-marker {
+  to {
+    color: currentColor;
+  }
+}
+
+@keyframes experience-links-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .experience-stories[data-experience-intro-pending],
+  [data-awards-intro-pending] .section-reveal-card {
+    visibility: hidden;
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .experience-stories {
     --experience-photo-duration: 320ms;
@@ -253,6 +273,12 @@
       view-timeline: --experience-axis block calc(100% - 1px) 0px;
       animation: experience-timeline-draw linear both;
       animation-timeline: --experience-axis;
+    }
+  }
+
+  @supports not (view-timeline: --experience-axis block calc(100% - 1px) 0px) {
+    .experience-timeline {
+      clip-path: inset(0 0 var(--experience-timeline-hidden, 100%));
     }
   }
 
@@ -298,28 +324,87 @@
     );
   }
 
+  [data-experience-sequence]:not(:has(:focus-visible)) .experience-links > a {
+    visibility: hidden;
+  }
+
+  [data-experience-sequence="playing"] .experience-links > a {
+    animation: experience-links-reveal 1ms step-start
+      calc(
+        var(--experience-description-delay) +
+          var(--experience-description-length) * var(--letter-interval) +
+          var(--experience-letter-fade) + var(--experience-link-delay, 0ms)
+      )
+      forwards;
+  }
+
+  .experience-links > a + a {
+    --experience-link-delay: 280ms;
+  }
+
+  [data-experience-typewriting][data-typewriting] li::marker {
+    color: transparent;
+  }
+
+  [data-experience-typewriting][data-typewriting="playing"] li::marker {
+    animation: experience-list-marker 1ms step-start forwards;
+    animation-delay: calc(
+      var(--write-start) + var(--char-index) * var(--letter-interval) - 24ms
+    );
+  }
+
+  [data-experience-sequence]:has(:focus-visible)
+    [data-experience-typewriting][data-typewriting] li::marker {
+    color: currentColor;
+    animation: none;
+  }
+
   .experience-story[data-experience-sequence]:has(:focus-visible) .experience-figure {
     opacity: 1;
     animation: none;
   }
 
-  @media (min-width: 768px) {
-    [data-experience-sequence] .experience-date {
-      opacity: 0;
-    }
+  [data-experience-sequence] .experience-date {
+    opacity: 0;
+  }
 
-    [data-experience-sequence="playing"] .experience-date {
-      animation: experience-fade-in 1ms step-end var(--experience-photo-duration) forwards;
-    }
+  [data-experience-sequence="playing"] .experience-date {
+    animation: experience-fade-in 1ms step-end var(--experience-photo-duration) forwards;
+  }
 
-    [data-experience-sequence]:has(:focus-visible) .experience-date {
-      opacity: 1;
-      animation: none;
-    }
+  [data-experience-sequence]:has(:focus-visible) .experience-date {
+    opacity: 1;
+    animation: none;
   }
 }
 
 @media (width < 48rem) {
+  .experience-timeline {
+    left: calc(0.25rem - 0.5px);
+    width: 2px;
+  }
+
+  .experience-timeline-axis {
+    stroke-width: 1px;
+  }
+
+  .experience-timeline-branch {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .experience-timeline {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .experience-stories:has(.experience-timeline-axis)
+      .experience-story::before {
+      content: none;
+    }
+  }
+
   .experience-story,
   .experience-story:last-of-type {
     --experience-marker-offset: 0.875rem;
@@ -345,7 +430,7 @@
   .experience-date::before {
     content: "";
     position: absolute;
-    inset-block-start: var(--experience-marker-offset);
+    inset-block-start: 50%;
     inset-inline-start: calc(-1rem + 0.5px);
     width: 0.5rem;
     height: 0.5rem;

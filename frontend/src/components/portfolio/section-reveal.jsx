@@ -3,27 +3,32 @@
 import { useEffect, useRef } from "react";
 
 const cardRevealThreshold = 0.15;
-const projectRevealInterval = 280;
+const cardRevealInterval = 280;
 
-export function useSectionReveal(items, titleText, introText, typingSelector) {
+export function useSectionReveal(
+  items,
+  { introText, typingSelector, pendingAttribute } = {},
+) {
   const sectionRef = useRef(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Content updates can replace observed elements.
   useEffect(() => {
-    const section = sectionRef.current;
+    const container = sectionRef.current;
+    const section = container?.closest("section");
     if (!section || typeof IntersectionObserver !== "function") return;
 
-    const title = section.querySelector(".section-reveal-heading > h2");
+    const title = container.querySelector(".section-reveal-heading > h2");
     const typedIntro = typingSelector && section.querySelector(typingSelector);
-    const cards = section.querySelectorAll(".section-reveal-card");
+    const cards = container.querySelectorAll(".section-reveal-card");
     const targets = [title, ...cards].filter(Boolean);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let nextProjectReveal = 0;
+    let nextCardReveal = 0;
 
-    function waitingForTyping() {
+    function waitingForIntro() {
+      if (motion.matches) return false;
+      if (pendingAttribute) return container.hasAttribute(pendingAttribute);
       return (
         typedIntro &&
-        !motion.matches &&
         typedIntro.hasAttribute("data-typewriting") &&
         !typedIntro.hasAttribute("data-typewriting-complete")
       );
@@ -31,7 +36,7 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const visibleProjects = new Set();
+        const visibleCards = new Set();
         for (const entry of entries) {
           const { target, isIntersecting, rootBounds } = entry;
           if (target === section) {
@@ -41,8 +46,8 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
               rootBounds &&
               section.getBoundingClientRect().top >= rootBounds.bottom
             ) {
-              nextProjectReveal = 0;
-              visibleProjects.clear();
+              nextCardReveal = 0;
+              visibleCards.clear();
               if (typedIntro?.hasAttribute("data-typewriting")) {
                 typedIntro.dataset.typewriting = "pending";
                 delete typedIntro.dataset.typewritingComplete;
@@ -71,37 +76,34 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
               typedIntro.dataset.typewriting = "playing";
             }
             if (
-              waitingForTyping() ||
+              waitingForIntro() ||
               entry.intersectionRatio < cardRevealThreshold
             ) {
               continue;
             }
-            if (typedIntro) {
-              visibleProjects.add(target);
-              continue;
-            }
-            target.dataset.reveal = "playing";
+            visibleCards.add(target);
+            continue;
           }
           observer.unobserve(target);
         }
 
-        if (visibleProjects.size) {
+        if (visibleCards.size) {
           const now = performance.now();
-          nextProjectReveal = Math.max(nextProjectReveal, now);
+          nextCardReveal = Math.max(nextCardReveal, now);
           // Schedule cards in grid order, even if intersections arrive out of order.
           for (const card of cards) {
-            if (!visibleProjects.has(card)) continue;
+            if (!visibleCards.has(card)) continue;
             card.style.setProperty(
               "--project-reveal-delay",
-              `${Math.round(nextProjectReveal - now)}ms`,
+              `${Math.round(nextCardReveal - now)}ms`,
             );
             card.style.setProperty(
               "--project-reveal-duration",
-              `${projectRevealInterval}ms`,
+              `${cardRevealInterval}ms`,
             );
             card.dataset.reveal = "playing";
             observer.unobserve(card);
-            nextProjectReveal += projectRevealInterval;
+            nextCardReveal += cardRevealInterval;
           }
         }
       },
@@ -109,7 +111,7 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
     );
 
     function observePendingCards() {
-      if (waitingForTyping()) return;
+      if (waitingForIntro()) return;
       for (const card of cards) {
         if (card.dataset.reveal !== "pending") continue;
         // Cards already on screen need a new intersection entry after typing.
@@ -119,13 +121,19 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
     }
 
     const typingObserver =
-      typedIntro && new MutationObserver(observePendingCards);
-    if (typingObserver) {
+      (typedIntro || pendingAttribute) &&
+      new MutationObserver(observePendingCards);
+    if (typedIntro) {
       typingObserver.observe(typedIntro, {
         attributeFilter: ["data-typewriting-complete"],
       });
-      motion.addEventListener("change", observePendingCards);
     }
+    if (pendingAttribute) {
+      typingObserver.observe(container, {
+        attributeFilter: [pendingAttribute],
+      });
+    }
+    if (typingObserver) motion.addEventListener("change", observePendingCards);
 
     for (const element of targets) {
       element.dataset.reveal ??= "pending";
@@ -139,7 +147,7 @@ export function useSectionReveal(items, titleText, introText, typingSelector) {
       }
       observer.disconnect();
     };
-  }, [items, titleText, introText, typingSelector]);
+  }, [items, introText, typingSelector, pendingAttribute]);
 
   return sectionRef;
 }

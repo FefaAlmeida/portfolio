@@ -5,12 +5,16 @@ import styles from "./connection-story.module.css";
 
 const arrowTipToIntroGap = 54;
 
-function getArrowPaths(width, height, loopWidth, tipScale) {
+function getArrowPaths(width, height, loopWidth, tipScale, tail) {
   const loopHeight = Math.min(height * 0.68, 245);
   const crossing = `${loopWidth * 0.53} ${loopHeight * 0.5}`;
+  const start = tail ? `${tail.x} ${tail.y}` : "0 0";
+  const firstControl = tail
+    ? `${tail.x} ${tail.y + Math.min(24, loopHeight * 0.3)}`
+    : `${loopWidth * 0.31} ${-3 * tipScale}`;
   const shaft = [
-    "M 0 0",
-    `C ${loopWidth * 0.31} ${-3 * tipScale}, ${loopWidth * 0.61} ${loopHeight * 0.25}, ${crossing}`,
+    `M ${start}`,
+    `C ${firstControl}, ${loopWidth * 0.61} ${loopHeight * 0.25}, ${crossing}`,
     `C ${loopWidth * 0.45} ${loopHeight * 0.75}, ${loopWidth * 0.15} ${loopHeight * 0.82}, ${loopWidth * 0.07} ${loopHeight * 0.68}`,
     `S ${loopWidth * 0.25} ${loopHeight * 0.38}, ${crossing}`,
     `S ${width * 0.94} ${height * 0.78}, ${width} ${height}`,
@@ -21,6 +25,7 @@ function getArrowPaths(width, height, loopWidth, tipScale) {
 }
 
 export default function ProjectsArrow({
+  english,
   railRef,
   storyRef,
   viewportRef,
@@ -37,7 +42,7 @@ export default function ProjectsArrow({
     const main = preview ?? story.closest("main");
     const origin = viewport.querySelector(
       'article[aria-hidden="false"] [data-projects-arrow-origin]',
-    )?.parentElement;
+    );
     if (!main || !origin) return;
 
     const observer = new ResizeObserver(updateLine);
@@ -57,7 +62,7 @@ export default function ProjectsArrow({
 
       const frame = story.getBoundingClientRect();
       const releasedBottom = rail.getBoundingClientRect().bottom;
-      const source = origin.getBoundingClientRect();
+      const source = origin.parentElement.getBoundingClientRect();
       const destination = intro.getBoundingClientRect();
       const windowRect = viewport.getBoundingClientRect();
       const track = viewport.firstElementChild.getBoundingClientRect();
@@ -66,6 +71,21 @@ export default function ProjectsArrow({
       const stacked = stackedLayout.matches;
       const left = Math.round(source.right + 7 - remainingSlide - frame.left);
       const top = Math.round(source.top + source.height * 0.55 - frame.top);
+      let tail = null;
+      if (english) {
+        // Start on the lower stroke of the circle so the shaft clears "begin."
+        const circle = origin.getBoundingClientRect();
+        tail = {
+          x: Math.round(
+            circle.left +
+              circle.width * 0.63 -
+              remainingSlide -
+              frame.left -
+              left,
+          ),
+          y: Math.round(circle.top + circle.height * 0.79 - frame.top - top),
+        };
+      }
       // Anchor the drawing to the story's released position below the sticky range.
       const releasedTop = releasedBottom - frame.height;
       const height = Math.round(
@@ -93,9 +113,20 @@ export default function ProjectsArrow({
         previous.height === height &&
         previous.stacked === stacked &&
         previous.loopWidth === loopWidth &&
+        previous.tail?.x === tail?.x &&
+        previous.tail?.y === tail?.y &&
         previous.awaitingRelease === awaitingRelease
           ? previous
-          : { left, top, width, height, stacked, loopWidth, awaitingRelease },
+          : {
+              left,
+              top,
+              width,
+              height,
+              stacked,
+              loopWidth,
+              tail,
+              awaitingRelease,
+            },
       );
     }
 
@@ -113,13 +144,27 @@ export default function ProjectsArrow({
       document.fonts?.removeEventListener("loadingdone", updateLine);
       observer.disconnect();
     };
-  }, [railRef, step, storyRef, viewportRef]);
+  }, [english, railRef, step, storyRef, viewportRef]);
 
   if (!line || line.height < 20) return null;
-  const { left, top, width, height, stacked, loopWidth, awaitingRelease } =
-    line;
+  const {
+    left,
+    top,
+    width,
+    height,
+    stacked,
+    loopWidth,
+    tail,
+    awaitingRelease,
+  } = line;
   const tipScale = stacked ? Math.min(0.7, Math.max(0.45, height / 125)) : 1;
-  const { shaft, tip } = getArrowPaths(width, height, loopWidth, tipScale);
+  const { shaft, tip } = getArrowPaths(
+    width,
+    height,
+    loopWidth,
+    tipScale,
+    tail,
+  );
 
   return (
     <svg
