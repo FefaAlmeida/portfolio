@@ -2824,5 +2824,11 @@
     "sourceHash": "4dd8a59ef5945f9d4d470a631dd658b5d93a42f29eb0cbd52e5b5cca4b9a6af0",
     "targetHash": "258fee1725a505abfa2ad9805c37205358eca9ac6068850fa471687c43884f2a",
     "manual": false
+  },
+  "Integrantes do Jornal Sesi 222": {
+    "sourceLocale": "pt-BR",
+    "sourceHash": "82ce992816d3e4b45f744f1eea2e19c5e5c7727324e4365b92860360270ee84b",
+    "targetHash": "19daa4110c8fa00900576c55d5de8a888cc5a0e22490f1656e39e36885f6f009",
+    "manual": false
   }
 }

@@ -20,7 +20,33 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "I taught online sociocultural studies classes every other week to more than 50 public school students, in groups of 16 to 25. I planned lessons, prepared materials, and graded assignments."
+                      "text": "I taught "
+                    },
+                    {
+                      "type": "text",
+                      "text": "online sociocultural studies classes every other week",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " to "
+                    },
+                    {
+                      "type": "text",
+                      "text": "more than 50 public school students",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " in groups of 16 to 25. I planned lessons, prepared materials, and graded assignments."
                     }
                   ]
                 }
@@ -34,7 +60,33 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "I helped plan the Construindo Sonhos workshop, which brought together about 50 participants for activities about their plans for the future. I also organized the digital archive of class materials."
+                      "text": "I helped plan the "
+                    },
+                    {
+                      "type": "text",
+                      "text": "Construindo Sonhos workshop",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", where around 50 participants took part in activities about their plans for the future. I also organized the "
+                    },
+                    {
+                      "type": "text",
+                      "text": "digital archive of teaching materials",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "."
                     }
                   ]
                 }
@@ -77,7 +129,46 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "I coordinated a team of 3, assigning stories and tracking deliverables. I published 12 articles on social issues, including youth political participation, educational inequality, and public safety, as well as 2 explainer videos that drew a combined 1,379 views."
+                      "text": "I coordinated a "
+                    },
+                    {
+                      "type": "text",
+                      "text": "team of 3",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " by assigning stories and tracking deliverables. I published "
+                    },
+                    {
+                      "type": "text",
+                      "text": "12 articles",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " on social issues such as youth political participation, educational inequality, and public safety, along with 2 explainer videos that received "
+                    },
+                    {
+                      "type": "text",
+                      "text": "1,379 views",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " combined."
                     }
                   ]
                 }
@@ -91,7 +182,33 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "I organized interviews and workshops, planned coverage, and invited participants. I wrote scripts for videos presented by other team members and promoted the publications."
+                      "text": "I organized "
+                    },
+                    {
+                      "type": "text",
+                      "text": "interviews and workshops",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", planned coverage, and invited participants. I wrote "
+                    },
+                    {
+                      "type": "text",
+                      "text": "video scripts",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " for other team members to present and promoted the published work."
                     }
                   ]
                 }
@@ -115,7 +232,7 @@
   },
   {
     "id": "exp-05",
-    "titulo": "Jornal SESI 222",
+    "titulo": "Jornal Sesi 222",
     "categoria": "FOUNDER-LED PROJECT · COMMUNICATION",
     "periodo": "July 2025 — present",
     "papel": "Founder and Editorial Designer",
@@ -134,7 +251,33 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "I conceived and founded Jornal SESI 222 to bring the school and families closer together. Each issue covered events, school projects, announcements, and student initiatives, and featured an Aluno Destaque section honoring students for their academic performance."
+                      "text": "I came up with the idea for and "
+                    },
+                    {
+                      "type": "text",
+                      "text": "founded Jornal Sesi 222",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " to connect the school with families. Each issue covered events, school projects, announcements, and student initiatives. It also featured an "
+                    },
+                    {
+                      "type": "text",
+                      "text": "Aluno Destaque",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " section recognizing students for their academic performance."
                     }
                   ]
                 }
@@ -148,7 +291,46 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "I published 3 issues on the school app and led a team of 4, coordinating story assignments and deliverables. The newspaper reached about 400 people, received praise from families, and earned recognition from the school administration."
+                      "text": "I published "
+                    },
+                    {
+                      "type": "text",
+                      "text": "3 issues",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " in the school app and led a "
+                    },
+                    {
+                      "type": "text",
+                      "text": "team of 4",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", coordinating story assignments and deliverables. The newspaper reached "
+                    },
+                    {
+                      "type": "text",
+                      "text": "around 400 people",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", received praise from families, and was recognized by the school administration."
                     }
                   ]
                 }
@@ -162,8 +344,8 @@
     "fim": "present",
     "resultados": [],
     "imagemAjuste": "natural",
-    "imagemLegenda": "Jornal SESI 222",
-    "imagemAlt": "Image from Jornal SESI 222",
+    "imagemLegenda": "Jornal Sesi 222",
+    "imagemAlt": "Image from Jornal Sesi 222",
     "siteUrl": "",
     "instagramUrl": "",
     "imagemDupla": false,
@@ -172,7 +354,7 @@
   },
   {
     "id": "exp-02",
-    "titulo": "Nossa Casinha (UFABC)",
+    "titulo": "Nossa Casinha",
     "categoria": "VOLUNTEERING",
     "periodo": "July to December 2025",
     "papel": "Baby and Child Caregiver",
@@ -191,7 +373,46 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "I worked in the UFABC nursery, which welcomed about 10 babies from refugee and migrant families each Saturday while their caregivers attended Portuguese classes. I set up the spaces, cared for the children, and spoke English with families when needed."
+                      "text": "I worked in the "
+                    },
+                    {
+                      "type": "text",
+                      "text": "UFABC nursery",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", which looked after "
+                    },
+                    {
+                      "type": "text",
+                      "text": "about 10 babies",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " from refugee and migrant families each Saturday while their caregivers attended Portuguese classes. I prepared the spaces, cared for the children, and "
+                    },
+                    {
+                      "type": "text",
+                      "text": "spoke English",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " with families when needed."
                     }
                   ]
                 }
@@ -205,7 +426,33 @@
                   "content": [
                     {
                       "type": "text",
-                      "text": "I helped organize the Children’s Day program, which included painting workshops and a magic show, and prepared keepsake albums for families. In 2026, I helped with project registration by organizing information about the children and their caregivers in Excel."
+                      "text": "I helped organize the "
+                    },
+                    {
+                      "type": "text",
+                      "text": "Children’s Day program",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": ", including painting workshops and a magic show, and prepared keepsake albums for families. In 2026, I supported project registration by organizing information about the children and their caregivers "
+                    },
+                    {
+                      "type": "text",
+                      "text": "in Excel",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "."
                     }
                   ]
                 }

@@ -496,7 +496,7 @@
     },
     {
       "id": "exp-02",
-      "titulo": "Nossa Casinha (UFABC)",
+      "titulo": "Nossa Casinha",
       "categoria": "VOLUNTARIADO",
       "periodo": "julho a dezembro de 2025",
       "papel": "Cuidadora de Bebês e Crianças",
@@ -515,7 +515,46 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Atuei no berçário da UFABC, que recebia cerca de 10 bebês de famílias refugiadas e migrantes por sábado enquanto seus responsáveis frequentavam aulas de português. Preparei os espaços, cuidei das crianças e conversei em inglês com as famílias quando necessário."
+                        "text": "Atuei no "
+                      },
+                      {
+                        "type": "text",
+                        "text": "berçário da UFABC",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", que recebia "
+                      },
+                      {
+                        "type": "text",
+                        "text": "cerca de 10 bebês",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " de famílias refugiadas e migrantes por sábado enquanto seus responsáveis frequentavam aulas de português. Preparei os espaços, cuidei das crianças e "
+                      },
+                      {
+                        "type": "text",
+                        "text": "conversei em inglês",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " com as famílias quando necessário."
                       }
                     ]
                   }
@@ -529,7 +568,33 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Ajudei a organizar a programação do Dia das Crianças, com oficinas de pintura e uma apresentação de mágica, e preparei álbuns de recordação para as famílias. Em 2026, apoiei as inscrições do projeto, organizando no Excel os dados das crianças e dos responsáveis."
+                        "text": "Ajudei a organizar a "
+                      },
+                      {
+                        "type": "text",
+                        "text": "programação do Dia das Crianças",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", com oficinas de pintura e uma apresentação de mágica, e preparei álbuns de recordação para as famílias. Em 2026, apoiei as inscrições do projeto, "
+                      },
+                      {
+                        "type": "text",
+                        "text": "organizando no Excel",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " os dados das crianças e dos responsáveis."
                       }
                     ]
                   }
@@ -572,7 +637,46 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Coordenei uma equipe de 3 integrantes, distribuindo pautas e acompanhando as entregas. Publiquei 12 artigos sobre questões sociais, incluindo participação política de jovens, desigualdade educacional e segurança pública, além de 2 vídeos explicativos que somaram 1.379 visualizações."
+                        "text": "Coordenei uma "
+                      },
+                      {
+                        "type": "text",
+                        "text": "equipe de 3 integrantes",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", distribuindo pautas e acompanhando as entregas. Publiquei "
+                      },
+                      {
+                        "type": "text",
+                        "text": "12 artigos",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " sobre questões sociais, incluindo participação política de jovens, desigualdade educacional e segurança pública, além de 2 vídeos explicativos que somaram "
+                      },
+                      {
+                        "type": "text",
+                        "text": "1.379 visualizações",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": "."
                       }
                     ]
                   }
@@ -586,7 +690,33 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Organizei entrevistas e workshops, planejando a cobertura e convidando participantes. Escrevi roteiros para vídeos apresentados por outros integrantes da equipe e divulguei as publicações."
+                        "text": "Organizei "
+                      },
+                      {
+                        "type": "text",
+                        "text": "entrevistas e workshops",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", planejando a cobertura e convidando participantes. Escrevi "
+                      },
+                      {
+                        "type": "text",
+                        "text": "roteiros para vídeos",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " apresentados por outros integrantes da equipe e divulguei as publicações."
                       }
                     ]
                   }
@@ -610,7 +740,7 @@
     },
     {
       "id": "exp-05",
-      "titulo": "Jornal SESI 222",
+      "titulo": "Jornal Sesi 222",
       "categoria": "PROJETO AUTORAL · COMUNICAÇÃO",
       "periodo": "julho de 2025 — presente",
       "papel": "Idealizadora, fundadora e designer editorial",
@@ -629,7 +759,29 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Idealizei e fundei o Jornal SESI 222 para aproximar a escola das famílias, reunindo em cada edição notícias sobre eventos, projetos escolares, comunicados e iniciativas dos estudantes. Cada edição trazia a seção Aluno Destaque, espaço dedicado a homenagear estudantes pelo desempenho escolar."
+                        "text": "Idealizei e fundei o Jornal Sesi 222",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " para aproximar a escola das famílias, reunindo em cada edição notícias sobre eventos, projetos escolares, comunicados e iniciativas dos estudantes. Cada edição trazia a seção "
+                      },
+                      {
+                        "type": "text",
+                        "text": "Aluno Destaque",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", espaço dedicado a homenagear estudantes pelo desempenho escolar."
                       }
                     ]
                   }
@@ -643,7 +795,46 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Publiquei 3 edições no aplicativo escolar e liderei uma equipe de 4 integrantes, organizando pautas e entregas. O jornal alcançou cerca de 400 pessoas, recebeu elogios das famílias e foi reconhecido pela direção."
+                        "text": "Publiquei "
+                      },
+                      {
+                        "type": "text",
+                        "text": "3 edições",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " no aplicativo escolar e liderei uma "
+                      },
+                      {
+                        "type": "text",
+                        "text": "equipe de 4 integrantes",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", organizando pautas e entregas. O jornal alcançou "
+                      },
+                      {
+                        "type": "text",
+                        "text": "cerca de 400 pessoas",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", recebeu elogios das famílias e foi reconhecido pela direção."
                       }
                     ]
                   }
@@ -657,8 +848,8 @@
       "fim": "present",
       "resultados": [],
       "imagemAjuste": "natural",
-      "imagemLegenda": "Jornal SESI 222",
-      "imagemAlt": "Registro do projeto Jornal SESI 222",
+      "imagemLegenda": "Jornal Sesi 222",
+      "imagemAlt": "Registro do projeto Jornal Sesi 222",
       "siteUrl": "",
       "instagramUrl": "",
       "imagemDupla": false,
@@ -686,7 +877,33 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Ministrei aulas online quinzenais de ensino sociocultural para mais de 50 alunos de escolas públicas, em turmas de 16 a 25 estudantes. Planejei as aulas, preparei os materiais e corrigi as atividades."
+                        "text": "Ministrei "
+                      },
+                      {
+                        "type": "text",
+                        "text": "aulas online quinzenais",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " de ensino sociocultural para "
+                      },
+                      {
+                        "type": "text",
+                        "text": "mais de 50 alunos",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " de escolas públicas, em turmas de 16 a 25 estudantes. Planejei as aulas, preparei os materiais e corrigi as atividades."
                       }
                     ]
                   }
@@ -700,7 +917,33 @@
                     "content": [
                       {
                         "type": "text",
-                        "text": "Colaborei no planejamento do workshop Construindo Sonhos, que reuniu cerca de 50 participantes em atividades sobre seus planos para o futuro. Também organizei o acervo digital de materiais das aulas."
+                        "text": "Colaborei no planejamento do "
+                      },
+                      {
+                        "type": "text",
+                        "text": "workshop Construindo Sonhos",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", que reuniu cerca de 50 participantes em atividades sobre seus planos para o futuro. Também organizei o "
+                      },
+                      {
+                        "type": "text",
+                        "text": "acervo digital de materiais das aulas",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": "."
                       }
                     ]
                   }

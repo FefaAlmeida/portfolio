@@ -71,12 +71,14 @@ export default function ArticlePreviewCard({ projeto, locale = "pt-BR" }) {
           aria-label={ui("Ver detalhes de {0}", { 0: projeto.titulo })}
         >
           <Card className="work-card-content w-full flex-1 gap-0 rounded-sm md:rounded-2xl border p-0 ring-0 transition-colors duration-300 motion-reduce:transition-none">
-            <Badge
-              variant={development ? "development" : "completed"}
-              className="absolute top-4 left-4 z-10 max-w-[calc(100%-2rem)] text-[9px]"
-            >
-              {ui(development ? "Em desenvolvimento" : "Concluído")}
-            </Badge>
+            {development && (
+              <Badge
+                variant="development"
+                className="absolute top-4 left-4 z-10 max-w-[calc(100%-2rem)] text-[9px]"
+              >
+                {ui("Em desenvolvimento")}
+              </Badge>
+            )}
             <div
               className="work-cover relative flex aspect-video w-full items-center justify-center overflow-hidden"
               style={{ backgroundColor: luminarLogo ? "#f4eee1" : cover.color }}

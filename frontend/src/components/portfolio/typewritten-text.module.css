@@ -57,6 +57,11 @@
       step-start forwards;
   }
 
+  [data-experience-typewriting][data-typewriting="playing"] .letter {
+    animation-duration: var(--experience-letter-fade);
+    animation-timing-function: ease-out;
+  }
+
   [data-experience-sequence]:has(:focus-visible)
     [data-experience-typewriting]
     .letter {

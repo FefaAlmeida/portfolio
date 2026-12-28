@@ -1,0 +1,116 @@
+{
+  "experiencias": {
+    "exp-05": {
+      "pt-BR": {
+        "titulo": {
+          "previous": "75c6667c19db8ae46b7919f2c1bef4957634265e981f0041951e8739fa1b4914",
+          "value": "Jornal Sesi 222"
+        },
+        "descricao": {
+          "previous": "ad2d2b45a3eb051043d6c3089c8712ae2099a58906d8ce40c6c8aeecc863cb00",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Idealizei e fundei o Jornal Sesi 222 para aproximar a escola das famílias, reunindo em cada edição notícias sobre eventos, projetos escolares, comunicados e iniciativas dos estudantes. Cada edição trazia a seção Aluno Destaque, espaço dedicado a homenagear estudantes pelo desempenho escolar."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Publiquei 3 edições no aplicativo escolar e liderei uma equipe de 4 integrantes, organizando pautas e entregas. O jornal alcançou cerca de 400 pessoas, recebeu elogios das famílias e foi reconhecido pela direção."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "imagemLegenda": {
+          "previous": "75c6667c19db8ae46b7919f2c1bef4957634265e981f0041951e8739fa1b4914",
+          "value": "Jornal Sesi 222"
+        },
+        "imagemAlt": {
+          "previous": "a3e06fe4f869c5a345285b53a277ef713a590bbf432a6e982da29ace5c28912e",
+          "value": "Registro do projeto Jornal Sesi 222"
+        }
+      },
+      "en-US": {
+        "titulo": {
+          "previous": "75c6667c19db8ae46b7919f2c1bef4957634265e981f0041951e8739fa1b4914",
+          "value": "Jornal Sesi 222"
+        },
+        "descricao": {
+          "previous": "a56005e07aec37d5edbc0ca77cb53bcb99b3ca9d22adbe9cfec6d5a2dd0befc2",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I conceived and founded Jornal Sesi 222 to bring the school and families closer together. Each issue covered events, school projects, announcements, and student initiatives, and featured an Aluno Destaque section honoring students for their academic performance."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I published 3 issues on the school app and led a team of 4, coordinating story assignments and deliverables. The newspaper reached about 400 people, received praise from families, and earned recognition from the school administration."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "imagemLegenda": {
+          "previous": "75c6667c19db8ae46b7919f2c1bef4957634265e981f0041951e8739fa1b4914",
+          "value": "Jornal Sesi 222"
+        },
+        "imagemAlt": {
+          "previous": "214b75c6a944ac7ae82dbc56bc171eb5ebdadc1ed75641c5739cb49db7d5ee99",
+          "value": "Image from Jornal Sesi 222"
+        }
+      }
+    }
+  }
+}

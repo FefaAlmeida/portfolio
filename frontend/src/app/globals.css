@@ -224,19 +224,17 @@
     --experience-photo-duration: 320ms;
     --experience-branch-duration: 320ms;
     --experience-marker-duration: 80ms;
-    --experience-heading-interval: 20ms;
-    --letter-interval: 9ms;
+    --experience-heading-interval: 9ms;
+    --experience-letter-fade: 64ms;
+    --letter-interval: 3ms;
   }
 
   .experience-story {
-    --experience-heading-delay: calc(
-      var(--experience-photo-duration) + var(--experience-branch-duration) +
-        var(--experience-marker-duration)
-    );
+    --experience-heading-delay: var(--experience-photo-duration);
     --experience-description-delay: calc(
       var(--experience-heading-delay) +
         var(--experience-heading-length) * var(--experience-heading-interval) +
-        100ms
+        40ms
     );
   }
 
@@ -274,7 +272,7 @@
       forwards;
   }
 
-  .experience-story[data-experience-sequence] :is(.experience-figure, .experience-links) {
+  .experience-story[data-experience-sequence] .experience-figure {
     opacity: 0;
   }
 
@@ -296,15 +294,7 @@
     );
   }
 
-  [data-experience-sequence="playing"] .experience-links {
-    animation: experience-fade-in 1ms step-end
-      calc(
-        var(--experience-description-delay) +
-          var(--experience-description-length) * var(--letter-interval)
-      ) forwards;
-  }
-
-  .experience-story[data-experience-sequence]:has(:focus-visible) :is(.experience-figure, .experience-links) {
+  .experience-story[data-experience-sequence]:has(:focus-visible) .experience-figure {
     opacity: 1;
     animation: none;
   }

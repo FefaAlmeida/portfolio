@@ -4,8 +4,11 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { addNossaCasinhaSite, addWisenPaymentIntegration, alignPublishedPortfolio, correctNossaCasinhaDates, restoreProjectSummaries, updatePortfolioContent, updatePublishedCopy } from "./portfolio-content-update.js";
 import experienceBullets from "../seed/experience-bullets-2026-12.json" with { type: "json" };
+import jornalSesiName from "../seed/jornal-sesi-name.json" with { type: "json" };
+import nossaCasinhaName from "../seed/nossa-casinha-name.json" with { type: "json" };
+import experienceHighlights from "../seed/experience-bullet-highlights.json" with { type: "json" };
 import { restoreLegacyAboutCopy } from "./site-i18n.js";
-export const databaseVersion = 18;
+export const databaseVersion = 21;
 
 export function openDatabase(filename) {
   if (filename !== ":memory:")
@@ -207,6 +210,24 @@ export function openDatabase(filename) {
     db.transaction(() => {
       updatePublishedCopy(db, experienceBullets);
       db.prepare("INSERT INTO migrations(version) VALUES(18)").run();
+    })();
+  }
+  if (!db.prepare("SELECT 1 FROM migrations WHERE version = 19").get()) {
+    db.transaction(() => {
+      updatePublishedCopy(db, jornalSesiName);
+      db.prepare("INSERT INTO migrations(version) VALUES(19)").run();
+    })();
+  }
+  if (!db.prepare("SELECT 1 FROM migrations WHERE version = 20").get()) {
+    db.transaction(() => {
+      updatePublishedCopy(db, nossaCasinhaName);
+      db.prepare("INSERT INTO migrations(version) VALUES(20)").run();
+    })();
+  }
+  if (!db.prepare("SELECT 1 FROM migrations WHERE version = 21").get()) {
+    db.transaction(() => {
+      updatePublishedCopy(db, experienceHighlights);
+      db.prepare("INSERT INTO migrations(version) VALUES(21)").run();
     })();
   }
   return db;

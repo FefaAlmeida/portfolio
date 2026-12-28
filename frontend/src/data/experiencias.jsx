@@ -50,12 +50,12 @@ export const EXPERIENCIAS = [
   },
   {
     id: "exp-05",
-    titulo: "Jornal SESI 222",
+    titulo: "Jornal Sesi 222",
     categoria: "PROJETO AUTORAL · COMUNICAÇÃO",
     periodo: "2025 — Presente",
     papel: "Idealizadora, Líder & Designer",
     paragrafos: [
-      <>Idealizei e fundei o <strong>Jornal SESI 222</strong> com apoio da biblioteca para conectar pais, alunos e funcionários e divulgar as conquistas e os eventos da escola. Lidero o projeto, seleciono as pautas do mês e faço o design editorial no Canva.</>,
+      <>Idealizei e fundei o <strong>Jornal Sesi 222</strong> com apoio da biblioteca para conectar pais, alunos e funcionários e divulgar as conquistas e os eventos da escola. Lidero o projeto, seleciono as pautas do mês e faço o design editorial no Canva.</>,
       <>No lançamento, a distribuição pela agenda oficial alcançou <strong>100% da comunidade escolar</strong>. Também comecei a planejar a expansão do jornal para um <strong>portal web</strong>.</>,
     ],
     imagemUrl: "/jornal_sesi.jpeg",

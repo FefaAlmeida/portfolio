@@ -100,7 +100,7 @@ export default function Experiencias({
     ? [
         ["exp-04", "3", ui("Colaboradores supervisionados no VAF")],
         ["exp-04", "12", ui("Textos publicados no VAF")],
-        ["exp-05", "4", ui("Integrantes do Jornal SESI 222")],
+        ["exp-05", "4", ui("Integrantes do Jornal Sesi 222")],
         ["exp-03", "50+", ui("Alunos atendidos em aulas do MatMov")],
       ].filter(([id]) => experiencias.some((item) => item.id === id))
     : [];
@@ -246,8 +246,6 @@ export default function Experiencias({
                   <div
                     style={{
                       "--experience-context-length": contextLength,
-                      "--experience-description-length":
-                        contextLength + textLength(contribution),
                     }}
                     className={cn(
                       "experience-body md:row-start-4",
