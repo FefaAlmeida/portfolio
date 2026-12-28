@@ -3,8 +3,9 @@ import { migrateProjectPayload, migrateProjectDescription, migrateProjectRole, m
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { addNossaCasinhaSite, addWisenPaymentIntegration, alignPublishedPortfolio, correctNossaCasinhaDates, restoreProjectSummaries, updatePortfolioContent, updatePublishedCopy } from "./portfolio-content-update.js";
+import experienceBullets from "../seed/experience-bullets-2026-12.json" with { type: "json" };
 import { restoreLegacyAboutCopy } from "./site-i18n.js";
-export const databaseVersion = 17;
+export const databaseVersion = 18;
 
 export function openDatabase(filename) {
   if (filename !== ":memory:")
@@ -200,6 +201,12 @@ export function openDatabase(filename) {
     db.transaction(() => {
       correctNossaCasinhaDates(db);
       db.prepare("INSERT INTO migrations(version) VALUES(17)").run();
+    })();
+  }
+  if (!db.prepare("SELECT 1 FROM migrations WHERE version = 18").get()) {
+    db.transaction(() => {
+      updatePublishedCopy(db, experienceBullets);
+      db.prepare("INSERT INTO migrations(version) VALUES(18)").run();
     })();
   }
   return db;

@@ -2,54 +2,43 @@
   {
     "id": "exp-03",
     "titulo": "MatMov",
-    "categoria": "VOLUNTEER TEACHING · NGO",
+    "categoria": "VOLUNTEERING",
     "periodo": "January to November 2026",
-    "papel": "Volunteer Sociocultural Studies Teacher",
+    "papel": "Sociocultural Studies Teacher",
     "imageFile": "/mat_mov.jpeg",
     "descricao": {
       "type": "doc",
       "content": [
         {
-          "type": "paragraph",
+          "type": "bulletList",
           "content": [
             {
-              "type": "text",
-              "text": "I taught sociocultural studies to public school students and graded homework."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "content": [
-            {
-              "type": "text",
-              "text": "I strengthened my "
-            },
-            {
-              "type": "text",
-              "text": "teaching and conversation skills",
-              "marks": [
+              "type": "listItem",
+              "content": [
                 {
-                  "type": "bold"
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I taught online sociocultural studies classes every other week to more than 50 public school students, in groups of 16 to 25. I planned lessons, prepared materials, and graded assignments."
+                    }
+                  ]
                 }
               ]
             },
             {
-              "type": "text",
-              "text": " through my work with students. I also prepared slides and lesson scripts, worked with "
-            },
-            {
-              "type": "text",
-              "text": "Excel",
-              "marks": [
+              "type": "listItem",
+              "content": [
                 {
-                  "type": "bold"
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I helped plan the Construindo Sonhos workshop, which brought together about 50 participants for activities about their plans for the future. I also organized the digital archive of class materials."
+                    }
+                  ]
                 }
               ]
-            },
-            {
-              "type": "text",
-              "text": " spreadsheets and helped develop plans for the NGO’s internal operations."
             }
           ]
         }
@@ -70,7 +59,7 @@
   {
     "id": "exp-04",
     "titulo": "Vozes Além das Fronteiras",
-    "categoria": "YOUTH MEDIA · RESEARCH AND WRITING",
+    "categoria": "VOLUNTEERING",
     "periodo": "October 2025 — present",
     "papel": "Correspondent Journalism Director and Writer",
     "imageFile": "/logo_vaf.jpeg",
@@ -78,33 +67,35 @@
       "type": "doc",
       "content": [
         {
-          "type": "paragraph",
+          "type": "bulletList",
           "content": [
             {
-              "type": "text",
-              "text": "I work as a writer and Correspondent Journalism Director for a youth media project."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "content": [
-            {
-              "type": "text",
-              "text": "I developed skills in "
-            },
-            {
-              "type": "text",
-              "text": "reading, organization and article writing",
-              "marks": [
+              "type": "listItem",
+              "content": [
                 {
-                  "type": "bold"
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I coordinated a team of 3, assigning stories and tracking deliverables. I published 12 articles on social issues, including youth political participation, educational inequality, and public safety, as well as 2 explainer videos that drew a combined 1,379 views."
+                    }
+                  ]
                 }
               ]
             },
             {
-              "type": "text",
-              "text": " and gained experience writing scripts and recording videos."
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I organized interviews and workshops, planned coverage, and invited participants. I wrote scripts for videos presented by other team members and promoted the publications."
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -133,46 +124,35 @@
       "type": "doc",
       "content": [
         {
-          "type": "paragraph",
+          "type": "bulletList",
           "content": [
             {
-              "type": "text",
-              "text": "I founded the school newspaper and later took on the role of team lead."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "content": [
-            {
-              "type": "text",
-              "text": "I developed "
-            },
-            {
-              "type": "text",
-              "text": "writing and editorial design skills",
-              "marks": [
+              "type": "listItem",
+              "content": [
                 {
-                  "type": "bold"
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I conceived and founded Jornal SESI 222 to bring the school and families closer together. Each issue covered events, school projects, announcements, and student initiatives, and featured an Aluno Destaque section honoring students for their academic performance."
+                    }
+                  ]
                 }
               ]
             },
             {
-              "type": "text",
-              "text": " by producing stories and regularly using "
-            },
-            {
-              "type": "text",
-              "text": "Canva",
-              "marks": [
+              "type": "listItem",
+              "content": [
                 {
-                  "type": "bold"
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I published 3 issues on the school app and led a team of 4, coordinating story assignments and deliverables. The newspaper reached about 400 people, received praise from families, and earned recognition from the school administration."
+                    }
+                  ]
                 }
               ]
-            },
-            {
-              "type": "text",
-              "text": " to lay out the newspaper."
             }
           ]
         }
@@ -192,55 +172,44 @@
   },
   {
     "id": "exp-02",
-    "titulo": "Nossa Casinha",
-    "categoria": "VOLUNTEERING · UFABC",
+    "titulo": "Nossa Casinha (UFABC)",
+    "categoria": "VOLUNTEERING",
     "periodo": "July to December 2025",
-    "papel": "Nursery Volunteer and Organizational Support",
+    "papel": "Baby and Child Caregiver",
     "imageFile": "/nossa_casinha.jpeg",
     "descricao": {
       "type": "doc",
       "content": [
         {
-          "type": "paragraph",
+          "type": "bulletList",
           "content": [
             {
-              "type": "text",
-              "text": "I volunteered in the nursery at UFABC while the children’s caregivers attended Portuguese classes."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "content": [
-            {
-              "type": "text",
-              "text": "I sometimes "
-            },
-            {
-              "type": "text",
-              "text": "spoke English with immigrant families",
-              "marks": [
+              "type": "listItem",
+              "content": [
                 {
-                  "type": "bold"
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I worked in the UFABC nursery, which welcomed about 10 babies from refugee and migrant families each Saturday while their caregivers attended Portuguese classes. I set up the spaces, cared for the children, and spoke English with families when needed."
+                    }
+                  ]
                 }
               ]
             },
             {
-              "type": "text",
-              "text": ". I used "
-            },
-            {
-              "type": "text",
-              "text": "Excel",
-              "marks": [
+              "type": "listItem",
+              "content": [
                 {
-                  "type": "bold"
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "I helped organize the Children’s Day program, which included painting workshops and a magic show, and prepared keepsake albums for families. In 2026, I helped with project registration by organizing information about the children and their caregivers in Excel."
+                    }
+                  ]
                 }
               ]
-            },
-            {
-              "type": "text",
-              "text": " to organize registrations and developed social and emotional skills to handle different situations in the nursery."
             }
           ]
         }

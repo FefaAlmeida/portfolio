@@ -496,55 +496,44 @@
     },
     {
       "id": "exp-02",
-      "titulo": "Nossa Casinha",
-      "categoria": "VOLUNTARIADO · UFABC",
+      "titulo": "Nossa Casinha (UFABC)",
+      "categoria": "VOLUNTARIADO",
       "periodo": "julho a dezembro de 2025",
-      "papel": "Voluntária no berçário e apoio à organização",
+      "papel": "Cuidadora de Bebês e Crianças",
       "imageFile": "/nossa_casinha.jpeg",
       "descricao": {
         "type": "doc",
         "content": [
           {
-            "type": "paragraph",
+            "type": "bulletList",
             "content": [
               {
-                "type": "text",
-                "text": "Fui voluntária no berçário da UFABC enquanto os responsáveis pelas crianças frequentavam aulas de português."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Em algumas ocasiões, me comuniquei "
-              },
-              {
-                "type": "text",
-                "text": "em inglês com famílias imigrantes",
-                "marks": [
+                "type": "listItem",
+                "content": [
                   {
-                    "type": "bold"
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Atuei no berçário da UFABC, que recebia cerca de 10 bebês de famílias refugiadas e migrantes por sábado enquanto seus responsáveis frequentavam aulas de português. Preparei os espaços, cuidei das crianças e conversei em inglês com as famílias quando necessário."
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "type": "text",
-                "text": ". Usei "
-              },
-              {
-                "type": "text",
-                "text": "Excel",
-                "marks": [
+                "type": "listItem",
+                "content": [
                   {
-                    "type": "bold"
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ajudei a organizar a programação do Dia das Crianças, com oficinas de pintura e uma apresentação de mágica, e preparei álbuns de recordação para as famílias. Em 2026, apoiei as inscrições do projeto, organizando no Excel os dados das crianças e dos responsáveis."
+                      }
+                    ]
                   }
                 ]
-              },
-              {
-                "type": "text",
-                "text": " para organizar inscrições e desenvolvi habilidades socioemocionais para lidar com diferentes situações no berçário."
               }
             ]
           }
@@ -565,41 +554,43 @@
     {
       "id": "exp-04",
       "titulo": "Vozes Além das Fronteiras",
-      "categoria": "MÍDIA JOVEM · PESQUISA E REDAÇÃO",
+      "categoria": "VOLUNTARIADO",
       "periodo": "outubro de 2025 — presente",
-      "papel": "Diretora de Jornalismo Correspondente e redatora",
+      "papel": "Diretora de Jornalismo Correspondente e Redatora",
       "imageFile": "/logo_vaf.jpeg",
       "descricao": {
         "type": "doc",
         "content": [
           {
-            "type": "paragraph",
+            "type": "bulletList",
             "content": [
               {
-                "type": "text",
-                "text": "Atuo como redatora e diretora de Jornalismo Correspondente em um projeto de mídia jovem."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Desenvolvi habilidades de "
-              },
-              {
-                "type": "text",
-                "text": "leitura, organização e escrita de artigos",
-                "marks": [
+                "type": "listItem",
+                "content": [
                   {
-                    "type": "bold"
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Coordenei uma equipe de 3 integrantes, distribuindo pautas e acompanhando as entregas. Publiquei 12 artigos sobre questões sociais, incluindo participação política de jovens, desigualdade educacional e segurança pública, além de 2 vídeos explicativos que somaram 1.379 visualizações."
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "type": "text",
-                "text": ", além de criar roteiros e gravar vídeos."
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Organizei entrevistas e workshops, planejando a cobertura e convidando participantes. Escrevi roteiros para vídeos apresentados por outros integrantes da equipe e divulguei as publicações."
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -628,46 +619,35 @@
         "type": "doc",
         "content": [
           {
-            "type": "paragraph",
+            "type": "bulletList",
             "content": [
               {
-                "type": "text",
-                "text": "Fundei o jornal da escola e, posteriormente, passei a liderar a equipe."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Desenvolvi habilidades de "
-              },
-              {
-                "type": "text",
-                "text": "escrita e design editorial",
-                "marks": [
+                "type": "listItem",
+                "content": [
                   {
-                    "type": "bold"
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Idealizei e fundei o Jornal SESI 222 para aproximar a escola das famílias, reunindo em cada edição notícias sobre eventos, projetos escolares, comunicados e iniciativas dos estudantes. Cada edição trazia a seção Aluno Destaque, espaço dedicado a homenagear estudantes pelo desempenho escolar."
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "type": "text",
-                "text": " ao produzir matérias e diagramar o jornal no "
-              },
-              {
-                "type": "text",
-                "text": "Canva",
-                "marks": [
+                "type": "listItem",
+                "content": [
                   {
-                    "type": "bold"
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Publiquei 3 edições no aplicativo escolar e liderei uma equipe de 4 integrantes, organizando pautas e entregas. O jornal alcançou cerca de 400 pessoas, recebeu elogios das famílias e foi reconhecido pela direção."
+                      }
+                    ]
                   }
                 ]
-              },
-              {
-                "type": "text",
-                "text": ", que usei com frequência."
               }
             ]
           }
@@ -688,54 +668,43 @@
     {
       "id": "exp-03",
       "titulo": "MatMov",
-      "categoria": "DOCÊNCIA VOLUNTÁRIA · ONG",
+      "categoria": "VOLUNTARIADO",
       "periodo": "janeiro a novembro de 2026",
-      "papel": "Professora voluntária de ensino sociocultural",
+      "papel": "Professora de Ensino Sociocultural",
       "imageFile": "/mat_mov.jpeg",
       "descricao": {
         "type": "doc",
         "content": [
           {
-            "type": "paragraph",
+            "type": "bulletList",
             "content": [
               {
-                "type": "text",
-                "text": "Dei aulas de ensino sociocultural a estudantes de escolas públicas e corrigi atividades de casa."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Desenvolvi minha "
-              },
-              {
-                "type": "text",
-                "text": "didática e capacidade de dialogar com os alunos",
-                "marks": [
+                "type": "listItem",
+                "content": [
                   {
-                    "type": "bold"
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Ministrei aulas online quinzenais de ensino sociocultural para mais de 50 alunos de escolas públicas, em turmas de 16 a 25 estudantes. Planejei as aulas, preparei os materiais e corrigi as atividades."
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "type": "text",
-                "text": ". Também preparei slides e roteiros de aula, trabalhei com planilhas de "
-              },
-              {
-                "type": "text",
-                "text": "Excel",
-                "marks": [
+                "type": "listItem",
+                "content": [
                   {
-                    "type": "bold"
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Colaborei no planejamento do workshop Construindo Sonhos, que reuniu cerca de 50 participantes em atividades sobre seus planos para o futuro. Também organizei o acervo digital de materiais das aulas."
+                      }
+                    ]
                   }
                 ]
-              },
-              {
-                "type": "text",
-                "text": " e ajudei a elaborar planos para a organização interna da ONG."
               }
             ]
           }

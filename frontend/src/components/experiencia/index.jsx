@@ -16,7 +16,7 @@ import ExperienceIntro from "./intro";
 import ExperienceTimeline from "./timeline";
 
 const copyClass =
-  "text-sm leading-[1.85] text-muted-foreground [&_strong]:font-semibold [&_strong]:text-highlight";
+  "text-sm leading-[1.85] text-muted-foreground [&_li+li]:mt-3 [&_strong]:font-semibold [&_strong]:text-highlight";
 
 function renderLetters(letters, start) {
   return <TypewritingLetters letters={letters} start={start} />;
@@ -98,9 +98,9 @@ export default function Experiencias({
     `experiencia-${item.id === "preview" ? instance : item.id}`;
   const metrics = highlights
     ? [
-        ["exp-04", "6", ui("Colaboradores supervisionados no VAF")],
-        ["exp-04", "15+", ui("Textos publicados no VAF")],
-        ["exp-05", "10", ui("Integrantes do Jornal SESI 222")],
+        ["exp-04", "3", ui("Colaboradores supervisionados no VAF")],
+        ["exp-04", "12", ui("Textos publicados no VAF")],
+        ["exp-05", "4", ui("Integrantes do Jornal SESI 222")],
         ["exp-03", "50+", ui("Alunos atendidos em aulas do MatMov")],
       ].filter(([id]) => experiencias.some((item) => item.id === id))
     : [];

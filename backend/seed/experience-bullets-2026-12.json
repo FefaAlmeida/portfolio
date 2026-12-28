@@ -1,0 +1,408 @@
+{
+  "experiencias": {
+    "exp-04": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "8cbf534f0d8b7150677ef8bc7eb110202d4753035086280d9c9a482020c3ed37",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Coordenei uma equipe de 3 integrantes, distribuindo pautas e acompanhando as entregas. Publiquei 12 artigos sobre questões sociais, incluindo participação política de jovens, desigualdade educacional e segurança pública, além de 2 vídeos explicativos que somaram 1.379 visualizações."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Organizei entrevistas e workshops, planejando a cobertura e convidando participantes. Escrevi roteiros para vídeos apresentados por outros integrantes da equipe e divulguei as publicações."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "papel": {
+          "previous": "84f0164b15a964022f20b37cb5c9915ef183751cfd96a4a85e7c3196b16984ba",
+          "value": "Diretora de Jornalismo Correspondente e Redatora"
+        },
+        "categoria": {
+          "previous": "cca35843869fedbb9929e89f5d039a33f932211a7661b273f4be6e39a37fe0ed",
+          "value": "VOLUNTARIADO"
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "e6ca10f3c4dbdedce7a748fa93bda46e2b123e3cd67fe52f8576dfc9d8d66545",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I coordinated a team of 3, assigning stories and tracking deliverables. I published 12 articles on social issues, including youth political participation, educational inequality, and public safety, as well as 2 explainer videos that drew a combined 1,379 views."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I organized interviews and workshops, planned coverage, and invited participants. I wrote scripts for videos presented by other team members and promoted the publications."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "categoria": {
+          "previous": "43edd6fca26f07daa7c215680a7afc71bef09b3cfe7637aed24700bdd13baec0",
+          "value": "VOLUNTEERING"
+        }
+      }
+    },
+    "exp-03": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "57415268f712b93709defa2db6a9a4090cf3a30484b98c3710933776f789ca02",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Ministrei aulas online quinzenais de ensino sociocultural para mais de 50 alunos de escolas públicas, em turmas de 16 a 25 estudantes. Planejei as aulas, preparei os materiais e corrigi as atividades."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Colaborei no planejamento do workshop Construindo Sonhos, que reuniu cerca de 50 participantes em atividades sobre seus planos para o futuro. Também organizei o acervo digital de materiais das aulas."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "papel": {
+          "previous": "9beb8d146a56d0a9f571039f90f3a32b40e5dd40ff3104de9b240b7d163c08f2",
+          "value": "Professora de Ensino Sociocultural"
+        },
+        "categoria": {
+          "previous": "ec576ef9f5ea554350bb80cd3f5d2e33710b6bd417174e22c6f8beb74ec3e872",
+          "value": "VOLUNTARIADO"
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "50ddd748780961fa75d65c0d356c7f7f2be4186ee0ed463fa7a8648b7bf41fee",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I taught online sociocultural studies classes every other week to more than 50 public school students, in groups of 16 to 25. I planned lessons, prepared materials, and graded assignments."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I helped plan the Construindo Sonhos workshop, which brought together about 50 participants for activities about their plans for the future. I also organized the digital archive of class materials."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "papel": {
+          "previous": "f01a855208cf0972e11ca3ff08b88c5143950f0d3f248be721d41b3395aca26a",
+          "value": "Sociocultural Studies Teacher"
+        },
+        "categoria": {
+          "previous": "988afb8cb5d9258b9eb253f2a5e41902382a28f04e9b0618d998f2e7f8e3097f",
+          "value": "VOLUNTEERING"
+        }
+      }
+    },
+    "exp-02": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "1d7fb8db880bf034ba93f6544c2fa1d16b349d62b5507d5dfae5d4e513a4dc47",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Atuei no berçário da UFABC, que recebia cerca de 10 bebês de famílias refugiadas e migrantes por sábado enquanto seus responsáveis frequentavam aulas de português. Preparei os espaços, cuidei das crianças e conversei em inglês com as famílias quando necessário."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Ajudei a organizar a programação do Dia das Crianças, com oficinas de pintura e uma apresentação de mágica, e preparei álbuns de recordação para as famílias. Em 2026, apoiei as inscrições do projeto, organizando no Excel os dados das crianças e dos responsáveis."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "titulo": {
+          "previous": "31d551b0fbe2541e205073d6b64296e3fca1c6daa973e487d2ae959736588f22",
+          "value": "Nossa Casinha (UFABC)"
+        },
+        "papel": {
+          "previous": "b5a79b42043174268fc325c3b3e7e7d6e79603515b3fdbbd9405d778403b7163",
+          "value": "Cuidadora de Bebês e Crianças"
+        },
+        "categoria": {
+          "previous": "20d1e62975ddff46bd309d626a74afea2ab3254d20da95f57ec303d3d3787a4e",
+          "value": "VOLUNTARIADO"
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "622379e28c6ff9ade1b14f6afc06ec6e14698caba07d73d7cfffaa3f4285db7e",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I worked in the UFABC nursery, which welcomed about 10 babies from refugee and migrant families each Saturday while their caregivers attended Portuguese classes. I set up the spaces, cared for the children, and spoke English with families when needed."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I helped organize the Children’s Day program, which included painting workshops and a magic show, and prepared keepsake albums for families. In 2026, I helped with project registration by organizing information about the children and their caregivers in Excel."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "titulo": {
+          "previous": "31d551b0fbe2541e205073d6b64296e3fca1c6daa973e487d2ae959736588f22",
+          "value": "Nossa Casinha (UFABC)"
+        },
+        "papel": {
+          "previous": "899cf38d8beabc769564010ed2287d341979524874810bda73c42dd09aa069fc",
+          "value": "Baby and Child Caregiver"
+        },
+        "categoria": {
+          "previous": "3bdb4f2c2bf8f37f763b3c7f8479570f4cc47eb0967efb777f0159b3d0a4cdec",
+          "value": "VOLUNTEERING"
+        }
+      }
+    },
+    "exp-05": {
+      "pt-BR": {
+        "descricao": {
+          "previous": "cde6be2c2d6b3f5a47549bf42980fda6b0b1ed6c875e2c5c1c2e4dd5e58087a5",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Idealizei e fundei o Jornal SESI 222 para aproximar a escola das famílias, reunindo em cada edição notícias sobre eventos, projetos escolares, comunicados e iniciativas dos estudantes. Cada edição trazia a seção Aluno Destaque, espaço dedicado a homenagear estudantes pelo desempenho escolar."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Publiquei 3 edições no aplicativo escolar e liderei uma equipe de 4 integrantes, organizando pautas e entregas. O jornal alcançou cerca de 400 pessoas, recebeu elogios das famílias e foi reconhecido pela direção."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "en-US": {
+        "descricao": {
+          "previous": "1af05ec7f5f83491c67afff59ab11e103fe005168a96e4ca0f58dda17131a30c",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I conceived and founded Jornal SESI 222 to bring the school and families closer together. Each issue covered events, school projects, announcements, and student initiatives, and featured an Aluno Destaque section honoring students for their academic performance."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "I published 3 issues on the school app and led a team of 4, coordinating story assignments and deliverables. The newspaper reached about 400 people, received praise from families, and earned recognition from the school administration."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
