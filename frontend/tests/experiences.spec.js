@@ -644,7 +644,10 @@ test("editor bold persists as an inline pink highlight in previews and the publi
   if ((await bold.getAttribute("aria-pressed")) === "true") await bold.click();
   await bold.click();
   await expect(editor.locator("strong")).toHaveText(text);
-  await expect(editor.locator("strong")).toHaveCSS("color", "rgb(164, 62, 89)");
+  await expect(editor.locator("strong")).toHaveCSS(
+    "color",
+    "rgb(255, 195, 224)",
+  );
   await page.getByRole("button", { name: "Salvar", exact: true }).click();
   const review = page.getByRole("dialog", {
     name: "Revisar traduções",
