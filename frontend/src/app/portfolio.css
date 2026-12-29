@@ -514,17 +514,12 @@
   border-radius: 0;
 }
 
-.site-logo-name,
 .site-nav-desktop .nav-link,
 .site-header-actions a {
   font-family: var(--font-geist-mono), monospace;
   font-weight: 600;
   letter-spacing: 0.045em;
   text-transform: uppercase;
-}
-
-.site-logo-name {
-  font-size: 1rem;
 }
 
 .site-nav-desktop .nav-link {

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 const jointColor = "var(--experience-timeline-joint)";
 const centerColor = "var(--experience-timeline-center)";
+const markerRadius = 6;
 
 export default function ExperienceTimeline() {
   const ref = useRef(null);
@@ -39,7 +40,6 @@ export default function ExperienceTimeline() {
         const textOnLeft = date.left - origin.left < axis;
         return {
           itemId: item.id,
-          hasImage: !item.classList.contains("experience-story-no-image"),
           axis,
           x: textOnLeft
             ? date.right - origin.left + 24
@@ -94,7 +94,7 @@ export default function ExperienceTimeline() {
         // Keep the sequence running while the date is still partly visible.
         const reached = wasPlaying
           ? top < bottom
-          : top + height / 2 <= bottom - 1;
+          : top + height / 2 + markerRadius <= bottom - 1;
         const shouldPlay = introComplete && reached;
         if (shouldPlay === wasPlaying) return;
 
@@ -155,7 +155,7 @@ export default function ExperienceTimeline() {
       style={{ height: segments.at(-1)?.next.y ?? "100%" }}
     >
       {segments.map((segment, index) => {
-        const { itemId, hasImage, x, y, axis, next } = segment;
+        const { itemId, x, y, axis, next } = segment;
         const gradient = `${id}-${index}`;
         const hasNextDate = index < segments.length - 1;
         return (
@@ -197,7 +197,6 @@ export default function ExperienceTimeline() {
             <g
               className="experience-timeline-branch"
               data-drawn={drawnBranches.has(itemId)}
-              data-no-image={!hasImage || undefined}
             >
               <path
                 d={`M ${axis} ${y} H ${x}`}
@@ -209,7 +208,7 @@ export default function ExperienceTimeline() {
               <circle
                 cx={x}
                 cy={y}
-                r="6"
+                r={markerRadius}
                 fill="var(--background)"
                 stroke="var(--primary)"
               />

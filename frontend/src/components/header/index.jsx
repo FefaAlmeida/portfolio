@@ -11,7 +11,7 @@ import { portfolioNavigation as links } from "@/lib/sections";
 import { cn } from "@/lib/utils";
 
 const iconClass =
-  "site-icon-button size-11 min-[1001px]:size-[38px] cursor-pointer rounded-full border-transparent bg-transparent p-0 text-muted-foreground shadow-none hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary";
+  "site-icon-button size-11 min-[1240px]:size-[38px] cursor-pointer rounded-full border-transparent bg-transparent p-0 text-muted-foreground shadow-none hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary";
 
 function scrollToDestination(section) {
   const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -77,7 +77,7 @@ export default function Header({
         first?.focus();
       }
     };
-    const desktop = window.matchMedia("(min-width: 1001px)");
+    const desktop = window.matchMedia("(min-width: 1240px)");
     const closeOnDesktop = () => {
       if (desktop.matches) setMenuOpen(false);
     };
@@ -279,17 +279,17 @@ export default function Header({
         <Container className="flex items-center justify-between gap-2">
           <button
             type="button"
-            className="site-logo relative inline-flex h-11 min-w-0 cursor-pointer items-center justify-center rounded-full border border-transparent px-1 text-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary"
+            className="site-logo inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary motion-reduce:transition-none"
             aria-label={ui("{0} — voltar ao início", { 0: name })}
             onClick={() => scrollToSection("inicio")}
           >
-            <span
-              className="site-logo-name block truncate leading-none"
+            <svg
+              viewBox="7 7 50 50"
+              className="size-10 fill-current"
               aria-hidden="true"
             >
-              {name}
-              <span className="text-primary">.</span>
-            </span>
+              <use href="/portfolio-monogram.svg#monogram" />
+            </svg>
           </button>
 
           <div className="site-header-actions flex shrink-0 items-center">
@@ -299,7 +299,7 @@ export default function Header({
               variant="ghost"
               className={cn(
                 iconClass,
-                "site-menu-button aria-expanded:bg-transparent dark:hover:bg-transparent min-[1001px]:hidden",
+                "site-menu-button aria-expanded:bg-transparent dark:hover:bg-transparent min-[1240px]:hidden",
               )}
               ref={menuButtonRef}
               aria-label={menuOpen ? ui("Fechar menu") : ui("Abrir menu")}
@@ -333,7 +333,7 @@ export default function Header({
       </div>
 
       <nav
-        className="site-nav-desktop fixed left-1/2 z-20 hidden -translate-x-1/2 items-center rounded-full border p-0.5 whitespace-nowrap transition-colors min-[1001px]:flex motion-reduce:transition-none"
+        className="site-nav-desktop fixed left-1/2 z-20 hidden -translate-x-1/2 items-center rounded-full border p-0.5 whitespace-nowrap transition-colors min-[1240px]:flex motion-reduce:transition-none"
         aria-label={ui("Seções do portfólio")}
       >
         <div className="site-nav-links flex min-w-0 items-center gap-1">
@@ -353,7 +353,7 @@ export default function Header({
               duration: reduceMotion ? 0 : 0.28,
               ease: "easeInOut",
             }}
-            className="site-nav-mobile fixed inset-x-0 bottom-0 flex flex-col overflow-y-auto overscroll-contain px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] backdrop-blur-[20px] min-[1001px]:hidden"
+            className="site-nav-mobile fixed inset-x-0 bottom-0 flex flex-col overflow-y-auto overscroll-contain px-4 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] backdrop-blur-[20px] min-[1240px]:hidden"
             aria-label={ui("Seções do portfólio")}
           >
             <motion.div

@@ -33,6 +33,7 @@ export default function TypewrittenText({
   revealOnScroll = false,
   trackCompletion = false,
   onTypingComplete,
+  typingMilestone,
   playing,
   letterInterval = typewritingLetterInterval,
   letterDelays,
@@ -42,13 +43,19 @@ export default function TypewrittenText({
 }) {
   const visualRef = useRef(null);
   const lastLetterIndex = Array.from(text.trimEnd()).length - 1;
+  const milestoneIndex =
+    typingMilestone &&
+    Math.max(0, lastLetterIndex - typingMilestone.remainingCharacters);
   const italicMatch = italic && text.match(italic);
 
   function finishTyping({ currentTarget, target, pseudoElement }) {
-    if (
-      !pseudoElement &&
-      target.style?.getPropertyValue("--char-index") === String(lastLetterIndex)
-    ) {
+    if (pseudoElement) return;
+    const characterIndex = target.style?.getPropertyValue("--char-index");
+
+    if (typingMilestone && characterIndex === String(milestoneIndex)) {
+      typingMilestone.onReach();
+    }
+    if (characterIndex === String(lastLetterIndex)) {
       currentTarget.dataset.typewritingComplete = "";
       onTypingComplete?.();
     }
@@ -158,7 +165,9 @@ export default function TypewrittenText({
         className={styles.visual}
         ref={visualRef}
         onAnimationEnd={
-          trackCompletion || onTypingComplete ? finishTyping : undefined
+          trackCompletion || onTypingComplete || typingMilestone
+            ? finishTyping
+            : undefined
         }
         data-typewriting={
           playing === undefined ? undefined : playing ? "playing" : "pending"

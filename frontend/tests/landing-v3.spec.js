@@ -43,7 +43,7 @@ test("the portfolio stays black in both languages with a previously saved light 
   }
 });
 
-test("the timeline and award cards wait for their introductory text", async ({
+test("the timeline waits for its intro and award cards enter during the final letters", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -62,7 +62,11 @@ test("the timeline and award cards wait for their introductory text", async ({
     await expect(writing).toHaveAttribute("data-typewriting", "pending", {
       timeout: 10000,
     });
-    await expect(writing).toHaveCSS("--letter-interval", projectInterval);
+    if (introSelector === ".awards-intro") {
+      await expect(writing).toHaveCSS("--letter-interval", "12ms");
+    } else {
+      await expect(writing).toHaveCSS("--letter-interval", projectInterval);
+    }
     await writing.locator("../..").evaluate((scene) => {
       scene.scrollIntoView({ block: "center", behavior: "instant" });
     });
@@ -80,6 +84,24 @@ test("the timeline and award cards wait for their introductory text", async ({
     await expect(item).toHaveCSS("visibility", "hidden");
     if (introSelector === ".experience-intro") {
       await expect(item).toHaveAttribute("data-experience-sequence", "pending");
+    } else {
+      const typingCompleteAtReveal = await item.evaluate(
+        (card) =>
+          new Promise((resolve) => {
+            const intro = card
+              .closest("section")
+              .querySelector(".awards-intro [data-typewriting]");
+            const observer = new MutationObserver(checkReveal);
+            function checkReveal() {
+              if (card.dataset.reveal !== "playing") return;
+              observer.disconnect();
+              resolve(intro.hasAttribute("data-typewriting-complete"));
+            }
+            observer.observe(card, { attributeFilter: ["data-reveal"] });
+            checkReveal();
+          }),
+      );
+      expect(typingCompleteAtReveal).toBe(false);
     }
     await expect(writing).toHaveAttribute("data-typewriting-complete", "", {
       timeout: 10000,

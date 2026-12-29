@@ -296,6 +296,7 @@ async function openExperienceTimeline(page) {
 
 test("the timeline reveals each project when the line reaches its date", async ({
   page,
+  isMobile,
 }) => {
   await openExperienceTimeline(page);
   const timeline = page.locator(".experience-timeline");
@@ -341,7 +342,7 @@ test("the timeline reveals each project when the line reaches its date", async (
     await nextStory.locator(".experience-date").evaluate((date) => {
       const { top, height } = date.getBoundingClientRect();
       window.scrollBy({
-        top: top + height / 2 - window.innerHeight + 4,
+        top: top + height / 2 - window.innerHeight + 12,
         behavior: "instant",
       });
     });
@@ -349,6 +350,46 @@ test("the timeline reveals each project when the line reaches its date", async (
       "data-experience-sequence",
       "playing",
     );
+    await expect(
+      timeline.locator(".experience-timeline-branch").nth(index + 1),
+    ).toHaveAttribute("data-drawn", "true");
+    const { lineEnd, dotStart, dotEnd, dateStart, dateEnd, headingStart } =
+      await nextStory.evaluate(
+        (story, { index, isMobile }) => {
+          const date = story.querySelector(".experience-date");
+          const branch = story.parentElement.querySelectorAll(
+            ".experience-timeline-branch",
+          )[index];
+          function timing(element, pseudo) {
+            const { animationDelay, animationDuration } = getComputedStyle(
+              element,
+              pseudo,
+            );
+            const start = Number.parseFloat(animationDelay);
+            return { start, end: start + Number.parseFloat(animationDuration) };
+          }
+          const line = isMobile ? null : timing(branch.querySelector("path"));
+          const dot = isMobile
+            ? timing(date, "::before")
+            : timing(branch.querySelector("circle"));
+          const dateText = timing(
+            isMobile ? date.querySelector(".experience-date-label") : date,
+          );
+          const heading = timing(story.querySelector("h3 span"));
+          return {
+            lineEnd: line?.end ?? 0,
+            dotStart: dot.start,
+            dotEnd: dot.end,
+            dateStart: dateText.start,
+            dateEnd: dateText.end,
+            headingStart: heading.start,
+          };
+        },
+        { index: index + 1, isMobile },
+      );
+    expect(dotStart).toBeCloseTo(lineEnd);
+    expect(dateStart).toBeCloseTo(dotEnd);
+    expect(headingStart).toBeGreaterThanOrEqual(dateEnd - 0.001);
     await expect(firstLetter).toHaveCSS("opacity", "1");
   }
 });

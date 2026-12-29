@@ -53,10 +53,10 @@ export default function Premios({
   });
   const sceneRef = useRef(null);
   const [playing, setPlaying] = useState();
-  const [introComplete, setIntroComplete] = useState(false);
+  const [cardsReady, setCardsReady] = useState(false);
   const changeFormation = useCallback((next) => {
     setPlaying(next);
-    if (next !== true) setIntroComplete(next === undefined);
+    if (next !== true) setCardsReady(next === undefined);
   }, []);
 
   if (!premiosData.length && !previewIntro) return null;
@@ -78,7 +78,11 @@ export default function Premios({
             className={layout.copy}
             text={intro}
             playing={playing}
-            onTypingComplete={() => setIntroComplete(true)}
+            letterInterval={12}
+            typingMilestone={{
+              remainingCharacters: 30,
+              onReach: () => setCardsReady(true),
+            }}
             italic={
               locale === "en-US"
                 ? /I received the awards[^.!?]*[.!?]?/i
@@ -102,7 +106,7 @@ export default function Premios({
           ref={gridRef}
           className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
           data-awards-intro-pending={
-            intro.trimEnd() && !introComplete ? "" : undefined
+            intro.trimEnd() && !cardsReady ? "" : undefined
           }
         >
           {premiosData.map((item) => {

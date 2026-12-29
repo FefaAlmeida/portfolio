@@ -14,5 +14,7 @@ export const portfolioNavigation = [
   { id: "projetos", label: "Projetos" },
   { id: "experiencias", label: "Experiência" },
   { id: "premios", label: "Prêmios" },
+  { id: "competencias", label: "Ferramentas" },
+  { id: "educacao", label: "Educação" },
   { id: "contato", label: "Contato" },
 ];
