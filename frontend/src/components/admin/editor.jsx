@@ -209,7 +209,7 @@ export default function TextEditor({
             <DropdownMenu.Content
               align="start"
               sideOffset={6}
-              className="z-[80] min-w-48 rounded-xl border border-[#e7d9d0] bg-white p-1.5 text-sm text-[#3d302b] shadow-lg"
+              className="z-[80] min-w-48 rounded-xl border bg-card p-1.5 text-sm text-card-foreground shadow-lg"
               onCloseAutoFocus={(event) => event.preventDefault()}
             >
               <DropdownMenu.RadioGroup
@@ -226,7 +226,7 @@ export default function TextEditor({
                   <DropdownMenu.RadioItem
                     key={value}
                     value={value}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-[#f8ede7] data-[state=checked]:bg-[#f8ede7] data-[state=checked]:text-[#a94158]"
+                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-primary/10 data-[state=checked]:bg-primary/15 data-[state=checked]:text-primary"
                   >
                     <Icon aria-hidden="true" className="size-4" />
                     {ui(title)}

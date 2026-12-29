@@ -35,6 +35,13 @@ test("replaces the résumé PDFs from Início and shares them with Contato", asy
   );
   await expect(page.locator("#introGreeting")).toHaveCount(0);
   const resumes = page.getByRole("group", { name: "Currículos em PDF" });
+  await expect(resumes.locator(".field-grid")).toHaveCSS("margin-top", "16px");
+  for (const id of ["resumePtId", "resumeEnId"]) {
+    await expect(resumes.locator(`label[for="${id}"]`)).toHaveCSS(
+      "font-weight",
+      "700",
+    );
+  }
   const current = resumes.getByRole("link", { name: "Ver PDF atual ↗" });
   await expect(current).toHaveCount(2);
   const portuguese = resumes.getByLabel("PDF do currículo em português");
@@ -366,6 +373,10 @@ test("current site sections preview and publish through the admin", async ({
   const preview = page.getByRole("button", { name: "Preview", exact: true });
   const closePreview = page.getByRole("button", { name: "Fechar prévia" });
 
+  await clickAdminNavigation(
+    page,
+    tabs.getByRole("button", { name: "Projetos", exact: true }),
+  );
   await page.getByRole("button", { name: "Editar apresentação" }).click();
   await page.getByRole("button", { name: "English", exact: true }).click();
   await page

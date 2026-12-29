@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clickAdminNavigation } from "./admin-navigation";
+import { clickAdminNavigation, openAdminProjects } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
 async function projectStep(page, index) {
@@ -15,6 +15,7 @@ async function login(page) {
   await page.getByLabel("E-mail", { exact: true }).fill("editor@example.com");
   await page.getByLabel("Senha", { exact: true }).fill("browser-test-password");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await openAdminProjects(page);
   await expect(
     page.getByRole("heading", { name: "Projetos", exact: true }),
   ).toBeVisible();
@@ -401,6 +402,7 @@ test("visual editor, preview, unified saving, visibility and deletion", async ({
     "Uma descrição com edição visual.",
   );
   await page.goto("/admin");
+  await openAdminProjects(page);
   await page
     .getByRole("button", { name: new RegExp(`${title} Privado`) })
     .click();
@@ -648,6 +650,7 @@ test("technology chips appear below the input and preserve saved order", async (
   await completeReview(page);
   await expect(page.getByText("Item salvo.", { exact: true })).toBeVisible();
   await page.reload();
+  await openAdminProjects(page);
   await page
     .getByRole("button", { name: new RegExp(`${title} Privado`) })
     .click();
@@ -699,6 +702,7 @@ test("handle-only sorting and list deletion in every section", async ({
     ["experiencias", "Experiência"],
     ["premios", "Prêmios"],
   ]) {
+    const title = `Excluir teste ${kind} ${info.project.name}`;
     await clickAdminNavigation(
       page,
       page.getByRole("button", { name: label, exact: true }),
@@ -769,7 +773,7 @@ test("handle-only sorting and list deletion in every section", async ({
     ).toBeVisible();
     await page
       .getByRole("textbox", { name: "Título", exact: true })
-      .fill(`Excluir teste ${kind}`);
+      .fill(title);
     await projectStep(page, 2);
     await page.getByRole("button", { name: "Salvar", exact: true }).click();
     await completeReview(page);
@@ -781,20 +785,20 @@ test("handle-only sorting and list deletion in every section", async ({
       page.getByRole("button", { name: "Excluir", exact: true }),
     ).toHaveCount(0);
     await page.getByRole("button", { name: "Voltar", exact: true }).click();
-    const created = rows.filter({ hasText: `Excluir teste ${kind}` });
+    const created = rows.filter({ hasText: title });
     await expect(created.getByRole("button", { name: /^Editar / })).toHaveCSS(
       "color",
-      "rgb(104, 104, 104)",
+      "rgb(192, 177, 187)",
     );
     await expect(created.getByRole("button", { name: /^Deletar / })).toHaveCSS(
       "color",
-      "rgb(192, 47, 53)",
+      "rgb(255, 156, 156)",
     );
     await created.getByRole("button", { name: /^Deletar / }).click();
     const deletion = page.getByRole("alertdialog", {
       name: "Excluir este item?",
     });
-    await expect(deletion).toContainText(`Excluir teste ${kind}`);
+    await expect(deletion).toContainText(title);
     await expect(
       deletion.getByRole("button", { name: "Cancelar" }),
     ).toBeFocused();
@@ -891,6 +895,7 @@ test("project month dates persist and prevent reversed ranges", async ({
   await completeReview(page);
   await expect(page.getByText("Item salvo.", { exact: true })).toBeVisible();
   await page.reload();
+  await openAdminProjects(page);
   await page
     .getByRole("button", { name: new RegExp(`${title} Privado`) })
     .click();
@@ -915,6 +920,7 @@ test("project month dates persist and prevent reversed ranges", async ({
   await completeReview(page);
   await expect(page.getByText("Item salvo.", { exact: true })).toBeVisible();
   await page.reload();
+  await openAdminProjects(page);
   await page
     .getByRole("button", { name: new RegExp(`${title} Privado`) })
     .click();
@@ -1033,6 +1039,7 @@ test("visibility is a saved field with history and the editor has four top actio
   await completeReview(page);
   await expect(page.getByText("Item salvo.", { exact: true })).toBeVisible();
   await page.reload();
+  await openAdminProjects(page);
   await page
     .locator(".admin-list .item-title")
     .getByText(title, { exact: true })

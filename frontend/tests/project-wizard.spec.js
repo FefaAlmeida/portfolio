@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openAdminProjects } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
 async function login(page) {
@@ -6,6 +7,7 @@ async function login(page) {
   await page.getByLabel("E-mail", { exact: true }).fill("editor@example.com");
   await page.getByLabel("Senha", { exact: true }).fill("browser-test-password");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await openAdminProjects(page);
   await expect(
     page.getByRole("button", { name: "Novo projeto", exact: true }),
   ).toBeVisible();
@@ -247,6 +249,7 @@ test("wizard preserves profiles through navigation, selection, undo, save and re
     .selectOption("publico");
   await save(page);
   await page.reload();
+  await openAdminProjects(page);
   await page
     .locator(".admin-list .item-title")
     .getByText(title, { exact: true })

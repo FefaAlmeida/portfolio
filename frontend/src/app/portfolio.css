@@ -3,10 +3,8 @@
   --site-header-height: calc(4.5rem + 1px);
 }
 
-[data-portfolio] {
+:is([data-portfolio], [data-portfolio-admin]) {
   color-scheme: dark;
-  scroll-padding-top: var(--site-header-height);
-  --portfolio-type: var(--font-geist-sans);
   --background: #000;
   --foreground: #f6f3fa;
   --card: #101014;
@@ -15,14 +13,19 @@
   --secondary: #110d10;
   --muted-foreground: #c0b1bb;
   --border: #372a32;
+  --highlight: var(--primary);
+  --radius: 0.375rem;
+}
+
+[data-portfolio] {
+  scroll-padding-top: var(--site-header-height);
+  --portfolio-type: var(--font-geist-sans);
   --action: var(--primary);
   --recognition: var(--secondary);
   --recognition-card: #171116;
   --recognition-border: var(--border);
   --timeline: #4a3542;
-  --highlight: var(--primary);
   --bubble: #c991ad;
-  --radius: 0.375rem;
 }
 
 .portfolio-hero {

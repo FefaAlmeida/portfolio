@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Award,
   BriefcaseBusiness,
+  ChevronDown,
   Code2,
   Eye,
   FileUp,
@@ -178,7 +179,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
     setLocale: setInterfaceLocale,
   } = useI18n();
   const [session, setSession] = useState(null),
-    [kind, setKind] = useState("projetos");
+    [kind, setKind] = useState("inicio");
   const isSite = !Object.hasOwn(itemLabels, kind);
   const parentSection = Object.keys(listSections).find(
     (section) => listSections[section] === kind,
@@ -823,6 +824,13 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
   if (!session.authenticated)
     return (
       <main className="admin-login">
+        <svg
+          className="admin-brand-logo"
+          viewBox="7 7 50 50"
+          aria-hidden="true"
+        >
+          <use href="/portfolio-monogram.svg#monogram" />
+        </svg>
         <h1>{ui("Bem-vinda de volta")}</h1>
         <p>{ui("Entre para cuidar do seu portfólio.")}</p>
         {messages}
@@ -881,6 +889,10 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
   const publishedCount = items.filter(
     (row) => row.visibilidade === "publico",
   ).length;
+  function formatCount(count) {
+    if (loading) return "—";
+    return count === 0 ? "0" : String(count).padStart(2, "0");
+  }
   const publicSection = parentSection || kind;
   const publicHref =
     publicUrl.replace(/\/$/, "") +
@@ -982,10 +994,14 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
       >
         <aside className="admin-sidebar" aria-label={ui("Painel de Fernanda")}>
           <div className="admin-sidebar-brand">
-            <span className="admin-brand-logo">
-              {ui("Portfólio")}
-              <span>.</span>
-            </span>
+            <svg
+              className="admin-brand-logo"
+              viewBox="7 7 50 50"
+              role="img"
+              aria-label={ui("Portfólio")}
+            >
+              <use href="/portfolio-monogram.svg#monogram" />
+            </svg>
             <button
               ref={navigationToggle}
               className="admin-menu-toggle"
@@ -1031,17 +1047,22 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
             <div className="admin-sidebar-bottom">
               <LocalizationSettings request={request} mutation={mutation} />
               <label className="admin-field">
-                {ui("Idioma da interface")}
-                <select
-                  value={interfaceLocale}
-                  onChange={(event) => {
-                    setInterfaceLocale(event.target.value);
-                    closeNavigation();
-                  }}
-                >
-                  <option value="pt-BR">Português</option>
-                  <option value="en-US">English</option>
-                </select>
+                <span className="admin-language-label">
+                  {ui("Idioma da interface")}
+                </span>
+                <span className="admin-language-select">
+                  <select
+                    value={interfaceLocale}
+                    onChange={(event) => {
+                      setInterfaceLocale(event.target.value);
+                      closeNavigation();
+                    }}
+                  >
+                    <option value="pt-BR">Português</option>
+                    <option value="en-US">English</option>
+                  </select>
+                  <ChevronDown aria-hidden="true" />
+                </span>
               </label>
               <div className="admin-actions">
                 <Link href={publicHref} target="_blank">
@@ -1061,6 +1082,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                         setDraft(null);
                         setBaseline(null);
                         setSession(await request("/auth/session"));
+                        setKind("inicio");
                       });
                   }}
                 >
@@ -1197,7 +1219,7 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
                 })}
               </span>
               {selected?.review && (
-                <div aria-live="polite" className="text-sm text-[#a94158]">
+                <div aria-live="polite" className="text-sm text-primary">
                   <p>
                     {ui("{0} trecho(s) exigem revisão antes de publicar.", {
                       0: selected.review.units.length,
@@ -1239,31 +1261,21 @@ export default function AdminPanel({ publicUrl = "/", contactDefaults = {} }) {
               >
                 <div>
                   <span>{ui("Total de itens")}</span>
-                  <strong>
-                    {loading ? "—" : items.length.toString().padStart(2, "0")}
-                  </strong>
+                  <strong>{formatCount(items.length)}</strong>
                 </div>
                 <div>
                   <span>
                     <i className="status-dot published" />
                     {ui("Públicos")}
                   </span>
-                  <strong>
-                    {loading ? "—" : publishedCount.toString().padStart(2, "0")}
-                  </strong>
+                  <strong>{formatCount(publishedCount)}</strong>
                 </div>
                 <div>
                   <span>
                     <i className="status-dot" />
                     {ui("Privados")}
                   </span>
-                  <strong>
-                    {loading
-                      ? "—"
-                      : (items.length - publishedCount)
-                          .toString()
-                          .padStart(2, "0")}
-                  </strong>
+                  <strong>{formatCount(items.length - publishedCount)}</strong>
                 </div>
               </section>
               <section className="admin-list" aria-label={ui("Itens")}>

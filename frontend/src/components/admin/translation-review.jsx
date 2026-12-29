@@ -139,14 +139,14 @@ function Proposal({ unit, index, busy, decide, generate }) {
   );
   const [instruction, setInstruction] = useState("");
   return (
-    <section className="rounded-2xl border border-[#a38f7e]/30 p-4 sm:p-5">
+    <section className="rounded-xl border p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">
           {ui(labels[unit.key.split(".")[0]] || "Texto")} ·{" "}
           {ui("Trecho {0}", { 0: index + 1 })}
         </h3>
         <span
-          className={`rounded-full px-3 py-1 text-xs ${unit.status === "approved" ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "bg-[#c85266]/10"}`}
+          className={`rounded-full px-3 py-1 text-xs ${unit.status === "approved" ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "bg-primary/10"}`}
         >
           {ui(
             unit.status === "approved"
@@ -201,7 +201,7 @@ function Proposal({ unit, index, busy, decide, generate }) {
                     0: index + 1,
                     1: i + 1,
                   })}
-                  className="min-h-24 w-full min-w-0 rounded-lg border border-[#a38f7e]/40 bg-transparent p-3 text-base sm:text-sm"
+                  className="min-h-24 w-full min-w-0 rounded-lg border bg-transparent p-3 text-base sm:text-sm"
                   value={value}
                   disabled={busy}
                   onChange={(event) =>
@@ -298,7 +298,7 @@ function Proposal({ unit, index, busy, decide, generate }) {
       {unit.source !== null && (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <input
-            className="w-full min-w-0 flex-1 rounded-lg border border-[#a38f7e]/40 bg-transparent px-3 py-2 text-base sm:w-auto sm:text-sm"
+            className="w-full min-w-0 flex-1 rounded-lg border bg-transparent px-3 py-2 text-base sm:w-auto sm:text-sm"
             maxLength={1000}
             aria-label={ui("Orientação para outra tradução")}
             placeholder={ui(
@@ -382,9 +382,9 @@ export default function TranslationReview({
           if (busy) event.preventDefault();
         }}
         onPointerDownOutside={(event) => event.preventDefault()}
-        className="max-h-[92dvh] w-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto overscroll-contain rounded-3xl bg-[#fcfaf6] p-4 wrap-anywhere text-[#302729] [&_button:not([data-slot=dialog-close])]:h-auto [&_button:not([data-slot=dialog-close])]:min-h-11 [&_button:not([data-slot=dialog-close])]:max-w-full [&_button:not([data-slot=dialog-close])]:whitespace-normal sm:max-w-[1180px] sm:p-8 dark:bg-[#231c20] dark:text-[#f5ede6]"
+        className="max-h-[92dvh] w-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto overscroll-contain rounded-xl bg-card p-4 wrap-anywhere text-card-foreground [&_button:not([data-slot=dialog-close])]:h-auto [&_button:not([data-slot=dialog-close])]:min-h-11 [&_button:not([data-slot=dialog-close])]:max-w-full [&_button:not([data-slot=dialog-close])]:whitespace-normal sm:max-w-[1180px] sm:p-8"
       >
-        <DialogTitle className="pr-10 font-serif text-2xl font-normal sm:text-3xl">
+        <DialogTitle className="pr-10 text-2xl font-semibold sm:text-3xl">
           {ui("Revisar traduções")}
         </DialogTitle>
         <DialogDescription>
@@ -437,7 +437,7 @@ export default function TranslationReview({
             />
           ))}
         </div>
-        <footer className="flex flex-wrap justify-end gap-3 border-t border-[#a38f7e]/20 bg-[#fcfaf6] py-4 sm:sticky sm:-bottom-8 dark:bg-[#231c20]">
+        <footer className="flex flex-wrap justify-end gap-3 border-t bg-card py-4 sm:sticky sm:-bottom-8">
           <Button
             variant="outline"
             disabled={busy}

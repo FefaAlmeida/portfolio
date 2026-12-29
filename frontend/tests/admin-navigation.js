@@ -11,3 +11,13 @@ export async function clickAdminNavigation(page, control) {
   await openAdminNavigation(page);
   await control.click();
 }
+
+export async function openAdminProjects(page) {
+  await clickAdminNavigation(
+    page,
+    page.locator(".admin-tabs").getByRole("button", {
+      name: "Projetos",
+      exact: true,
+    }),
+  );
+}

@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { openAdminProjects } from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
 let directory, photos, video;
@@ -56,6 +57,7 @@ async function createProject(page, title) {
   await page.getByLabel("E-mail", { exact: true }).fill("editor@example.com");
   await page.getByLabel("Senha", { exact: true }).fill("browser-test-password");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await openAdminProjects(page);
   await page.getByRole("button", { name: "Novo projeto", exact: true }).click();
   await page.getByRole("textbox", { name: "Título", exact: true }).fill(title);
   await page.getByRole("button", { name: "Próximo", exact: true }).click();
@@ -120,6 +122,7 @@ test("photos: upload, independent cover, reorder, color, undo, persistence and s
   await expect(rows.last().locator(".media-cover-badge")).toHaveText("Capa");
   await save(page);
   await page.reload();
+  await openAdminProjects(page);
   await page
     .locator(".admin-list .item-title")
     .getByText(title, { exact: true })

@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { clickAdminNavigation, openAdminNavigation } from "./admin-navigation";
+import {
+  clickAdminNavigation,
+  openAdminNavigation,
+  openAdminProjects,
+} from "./admin-navigation";
 import { completeReview } from "./review-helper";
 
 async function login(page) {
@@ -8,7 +12,7 @@ async function login(page) {
   await page.getByLabel("Senha", { exact: true }).fill("browser-test-password");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Projetos", exact: true }),
+    page.getByRole("heading", { name: "Início", exact: true }),
   ).toBeVisible();
 }
 test("English public route and admin interface keep their language after reload", async ({
@@ -26,12 +30,12 @@ test("English public route and admin interface keep their language after reload"
   await openAdminNavigation(page);
   await page.getByLabel("Idioma da interface").selectOption("en-US");
   await expect(
-    page.getByRole("heading", { name: "Projects", exact: true }),
+    page.getByRole("heading", { name: "Home", exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
   await expect(
-    page.getByRole("heading", { name: "Projects", exact: true }),
+    page.getByRole("heading", { name: "Home", exact: true }),
   ).toBeVisible();
   const settings = page.getByRole("button", {
     name: "Translations and budget",
@@ -172,6 +176,7 @@ test("translation failure keeps the editor contents and allows retry", async ({
   page,
 }) => {
   await login(page);
+  await openAdminProjects(page);
   await page.locator(".admin-list .item-title").first().click();
   await page
     .getByRole("textbox", { name: "Título", exact: true })

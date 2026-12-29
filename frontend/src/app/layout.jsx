@@ -57,8 +57,9 @@ export default async function RootLayout({ children }) {
       lang={locale}
       suppressHydrationWarning
       data-portfolio={admin ? undefined : ""}
+      data-portfolio-admin={admin ? "" : undefined}
       data-play-portfolio-opening={admin ? undefined : ""}
-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${signature.variable} h-full antialiased ${admin ? "" : "dark"}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${signature.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col">
         {!admin && <PortfolioOpening />}
