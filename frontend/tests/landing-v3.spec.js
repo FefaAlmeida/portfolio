@@ -55,7 +55,7 @@ test("editorial landing retains published copy and responsive layout", async ({
     "Fernanda Gabriela.",
   );
   await expect(page.locator("#sobre")).toHaveAccessibleName("Sobre mim");
-  await expect(page.locator("#sobre h2")).toHaveCount(0);
+  await expect(page.locator("#sobre h2")).toHaveText("Projetos de tecnologia");
   await expect(
     page.locator("#inicio").getByText(site.heroTitle, { exact: true }),
   ).toBeVisible();
@@ -65,13 +65,14 @@ test("editorial landing retains published copy and responsive layout", async ({
   await expect(projects).toHaveAttribute("href", "#projetos");
   await expect(projects).toHaveCSS("background-color", "rgb(255, 195, 224)");
   const sections = page.locator("main section[id]");
-  await expect(sections).toHaveCount(8);
+  await expect(sections).toHaveCount(9);
   expect(
     await sections.evaluateAll((sections) => sections.map(({ id }) => id)),
   ).toEqual([
     "inicio",
     "sobre",
     "projetos",
+    "introducao-experiencia",
     "experiencias",
     "premios",
     "competencias",
@@ -107,7 +108,7 @@ test("editorial landing retains published copy and responsive layout", async ({
     await expect(page).toHaveURL(/#sobre$/);
     await page.locator('.site-nav-desktop a[href="#premios"]').click();
     await expect(page).toHaveURL(/#premios$/);
-    await expect(page.locator("#awards-title")).toBeInViewport();
+    await expect(page.locator("#premios .awards-copy")).toBeInViewport();
   }
   await expect(page.locator("#educacao")).toContainText(
     "SENAI São Caetano do Sul",
@@ -137,7 +138,7 @@ test("editorial landing retains published copy and responsive layout", async ({
       .click();
     await expect(page).toHaveURL(/#premios$/);
     await expect(page.locator("#premios")).toBeFocused();
-    await expect(page.locator("#awards-title")).toBeInViewport();
+    await expect(page.locator("#premios .awards-copy")).toBeInViewport();
   }
   for (const width of info.project.name === "mobile"
     ? [320, 390]
@@ -286,14 +287,13 @@ test("the About slides advance one step per vertical swipe", async ({
   test.skip(info.project.name !== "mobile", "Requires Chromium touch input");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await expect(page.locator("#projetos .work-card").first()).toBeEnabled();
   const about = page.locator("#sobre");
   const slide = about.locator('article[aria-hidden="false"]');
-  await scrollToAboutStep(about, 0);
-  await expect(slide).toContainText("A minha ambição");
   const client = await page.context().newCDPSession(page);
   async function swipe(dy) {
-    const { x, y, width, height } = await slide.boundingBox();
-    const start = { x: x + width * 0.75, y: y + height * 0.5 };
+    const { width, height } = page.viewportSize();
+    const start = { x: width * 0.75, y: height * 0.5 };
     await client.send("Input.dispatchTouchEvent", {
       type: "touchStart",
       touchPoints: [start],
@@ -311,9 +311,217 @@ test("the About slides advance one step per vertical swipe", async ({
   }
 
   await swipe(-135);
+  await expect(slide).toContainText("A minha ambição");
+  await expect(slide).toBeInViewport({ ratio: 0.98 });
+  await swipe(-135);
   await expect(slide).toContainText("Ao observar as partes");
   await swipe(-135);
   await expect(slide).toContainText("soluções");
+  await expect(slide.locator("[data-projects-intro]")).toBeInViewport();
+  await swipe(-135);
+  await expect(page.locator("#projetos .work-card").nth(3)).toBeInViewport({
+    ratio: 0.99,
+  });
+  await swipe(135);
+  await expect(slide).toContainText("soluções");
+  await expect(slide).toBeInViewport({ ratio: 0.98 });
+});
+
+test("one wheel gesture moves from the hero to About and the project panel", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "Requires mouse wheel input");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1912, height: 905 });
+  await page.goto("/");
+  await expect(page.locator("[data-portfolio-opening]")).toBeHidden();
+  await page.evaluate(() => {
+    window.portfolioScrollSamples = new Set();
+    window.addEventListener(
+      "scroll",
+      () => {
+        window.portfolioScrollSamples.add(window.scrollY);
+      },
+      { passive: true },
+    );
+  });
+
+  const root = page.locator("html");
+  const scenes = page.locator("#sobre article");
+  const cards = page.locator("#projetos .work-card");
+  await page.mouse.move(600, 360);
+  for (const delta of [64, 75, 35]) await page.mouse.wheel(0, delta);
+  await expect(scenes.first()).toBeInViewport({ ratio: 0.99 });
+  await expect(root).not.toHaveAttribute("data-portfolio-scrolling");
+  expect(
+    await page.evaluate(() => window.portfolioScrollSamples.size),
+  ).toBeGreaterThan(4);
+  await expect(scenes.nth(1)).not.toBeInViewport();
+
+  await page.keyboard.press("ArrowDown");
+  await expect(scenes.nth(1)).toBeInViewport({ ratio: 0.99 });
+  await page.keyboard.press("ArrowDown");
+  await expect(scenes.nth(2)).toBeInViewport({ ratio: 0.99 });
+  await expect(scenes.nth(2).locator("[data-projects-arrow]")).toHaveAttribute(
+    "data-projects-arrow",
+    "drawn",
+  );
+  await expect(scenes.nth(2).locator("[data-projects-intro]")).toBeInViewport({
+    ratio: 0.99,
+  });
+
+  await page.mouse.wheel(0, 120);
+  await expect(cards.nth(3)).toBeInViewport({ ratio: 0.99 });
+  await expect(root).not.toHaveAttribute("data-portfolio-scrolling");
+  await page.mouse.wheel(0, -120);
+  await expect(scenes.nth(2)).toBeInViewport({ ratio: 0.99 });
+  await expect(root).not.toHaveAttribute("data-portfolio-scrolling");
+  await page.keyboard.press("ArrowUp");
+  await expect(scenes.nth(1)).toBeInViewport({ ratio: 0.99 });
+  await page.keyboard.press("ArrowUp");
+  await expect(scenes.first()).toBeInViewport({ ratio: 0.99 });
+  await page.keyboard.press("ArrowUp");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("Tools and Education still align below the navbar", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({
+    width: info.project.name === "mobile" ? 393 : 1440,
+    height: 1100,
+  });
+  await page.goto("/en#competencias");
+  const panelTop = (id) =>
+    page
+      .locator(id)
+      .evaluate((panel) =>
+        Math.abs(
+          panel.getBoundingClientRect().top -
+            Number.parseFloat(
+              getComputedStyle(document.documentElement).scrollPaddingTop,
+            ),
+        ),
+      );
+  await expect.poll(() => panelTop("#competencias")).toBeLessThan(2);
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => panelTop("#educacao")).toBeLessThan(2);
+  await page.keyboard.press("PageUp");
+  await expect.poll(() => panelTop("#competencias")).toBeLessThan(2);
+});
+
+test("the experience introduction gets a panel after the projects", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en#projetos");
+  await expect(page.locator("#projetos .work-card").first()).toBeEnabled();
+  await page.keyboard.press("PageDown");
+  const intro = page.locator("#introducao-experiencia");
+  await expect(intro).toBeInViewport({ ratio: 0.98 });
+  await expect(intro.locator(".experience-intro")).toContainText(
+    "volunteer work",
+  );
+  await expect(intro.locator("canvas")).toBeInViewport();
+  await expect(page.locator("#experiencias .experience-intro")).toHaveCount(0);
+  await page.keyboard.press("PageDown");
+  await expect(page.locator("#experiencias article").first()).toBeInViewport();
+  await page.keyboard.press("PageUp");
+  await expect(intro).toBeInViewport({ ratio: 0.98 });
+});
+
+test("recognitions lock between Experience and Tools and start revealing before typing ends", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#projetos .work-card").first()).toBeEnabled();
+  await expect(page.locator("[data-portfolio-opening]")).toBeHidden();
+  const panel = page.locator("#premios");
+  const intro = panel.locator(".awards-copy [data-typewriting]");
+  const firstAward = panel.locator(".awards-grid > li").first();
+  await expect(intro).toHaveAttribute("data-typewriting", "pending");
+  await firstAward.evaluate((card) => {
+    card.addEventListener(
+      "animationstart",
+      () => {
+        const intro = card
+          .closest("#premios")
+          .querySelector(".awards-copy [data-typewriting]");
+        card.dataset.typingFinishedAtReveal = String(
+          intro.hasAttribute("data-typewriting-complete"),
+        );
+      },
+      { once: true },
+    );
+  });
+
+  await panel.evaluate((el) => {
+    window.scrollBy({
+      top: el.getBoundingClientRect().top - window.innerHeight,
+      behavior: "instant",
+    });
+  });
+  await page.keyboard.press("PageDown");
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-portfolio-scrolling");
+  await expect(panel.locator(".awards-grid > li").nth(5)).toBeInViewport({
+    ratio: 0.98,
+  });
+  await expect(root).not.toHaveAttribute("data-portfolio-scrolling");
+  await expect(firstAward).toHaveAttribute(
+    "data-typing-finished-at-reveal",
+    "false",
+  );
+  await expect(intro).toHaveAttribute("data-typewriting-complete");
+  await expect(intro.locator("em")).toContainText("Nessa etapa");
+
+  await page.keyboard.press("PageDown");
+  await expect(page.locator("#competencias")).toBeInViewport({ ratio: 0.98 });
+  await expect(root).not.toHaveAttribute("data-portfolio-scrolling");
+  await page.keyboard.press("PageUp");
+  await expect(panel).toBeInViewport({ ratio: 0.98 });
+  await expect(root).not.toHaveAttribute("data-portfolio-scrolling");
+  await expect(intro).toHaveAttribute("data-typewriting-complete");
+  await page.keyboard.press("PageUp");
+  await expect
+    .poll(() =>
+      page
+        .locator("#experiencias")
+        .evaluate((el) =>
+          Math.abs(el.getBoundingClientRect().bottom - window.innerHeight),
+        ),
+    )
+    .toBeLessThan(2);
+});
+
+test("Education and Contact scroll freely across their shared edge", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator("#projetos .work-card").first()).toBeEnabled();
+  await expect(page.locator("[data-portfolio-opening]")).toBeHidden();
+  const edge = await page.locator("#educacao").evaluate((el) => {
+    window.scrollBy({
+      top: el.getBoundingClientRect().bottom - window.innerHeight,
+      behavior: "instant",
+    });
+    return window.scrollY;
+  });
+  await page.mouse.move(700, 750);
+  await page.mouse.wheel(0, 72);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(edge + 72);
+  await page.mouse.wheel(0, -110);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(edge - 38);
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-portfolio-scrolling",
+  );
 });
 
 test("education and languages share a responsive section in both locales", async ({
@@ -418,6 +626,12 @@ test("the contact text types in order on scroll and honors reduced motion", asyn
   expect(
     await descriptionLetters.first().evaluate(animationDelay),
   ).toBeGreaterThan(await letters.last().evaluate(animationDelay));
+  await expect(descriptionLetters.last()).toHaveCSS("opacity", "1");
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(heading).not.toBeInViewport();
+  await heading.scrollIntoViewIfNeeded();
+  await expect(letters.last()).toHaveCSS("opacity", "1");
   await expect(descriptionLetters.last()).toHaveCSS("opacity", "1");
 
   await page.emulateMedia({ reducedMotion: "reduce" });

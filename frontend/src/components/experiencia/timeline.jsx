@@ -20,11 +20,14 @@ export default function ExperienceTimeline() {
       item.querySelectorAll("[data-experience-typewriting]"),
     );
     const playing = new Set();
+    const written = new Set();
+    const writing = new Set();
     const desktop = matchMedia("(min-width: 48rem)");
     const scrollport = stories.closest(".project-dialog-scroll");
     const scrollTarget = scrollport ?? window;
     let frame;
     let revealFrame;
+    let dateOffsets = [];
     function measure() {
       const origin = stories.getBoundingClientRect();
       const axis = origin.width / 2;
@@ -38,9 +41,12 @@ export default function ExperienceTimeline() {
           x: textOnLeft
             ? date.right - origin.left + 24
             : date.left - origin.left - 24,
+          top: date.top - origin.top,
+          end: item.getBoundingClientRect().bottom - origin.top,
           y: date.top - origin.top + date.height / 2,
         };
       });
+      dateOffsets = boxes;
       setSegments(
         boxes.map((box, index) => ({
           ...box,
@@ -61,28 +67,42 @@ export default function ExperienceTimeline() {
     for (const item of items) observer.observe(item);
     function revealReachedDates() {
       revealFrame = undefined;
-      if (!desktop.matches) return;
-      const bottom = scrollport
-        ? scrollport.getBoundingClientRect().top +
-          scrollport.clientTop +
-          scrollport.clientHeight
-        : document.documentElement.clientHeight;
+      if (!desktop.matches || !dateOffsets.length) return;
+      const origin = stories.getBoundingClientRect().top;
+      const viewportTop = scrollport
+        ? scrollport.getBoundingClientRect().top + scrollport.clientTop
+        : 0;
+      const bottom =
+        viewportTop + (scrollport?.clientHeight ?? window.innerHeight);
       // The SVG clip follows the bottom edge within its 1px view-timeline inset.
       let changed = false;
       items.forEach((item, index) => {
         const wasPlaying = playing.has(item.id);
-        const { top, height } = dates[index].getBoundingClientRect();
+        const { top, y, end } = dateOffsets[index];
+        const past = origin + end <= viewportTop;
+        if ((past || origin + top >= bottom) && writing.delete(item.id)) {
+          for (const text of textBlocks[index])
+            text.dataset.typewriting = "shown";
+        }
         // Keep the sequence running while the date is still partly visible.
         const shouldPlay = wasPlaying
-          ? top < bottom
-          : top + height / 2 <= bottom - 1;
+          ? origin + top < bottom
+          : origin + y <= bottom - 1;
         if (shouldPlay === wasPlaying) return;
 
         const state = shouldPlay ? "playing" : "pending";
         item.dataset.experienceSequence = state;
-        for (const text of textBlocks[index]) text.dataset.typewriting = state;
-        if (shouldPlay) playing.add(item.id);
-        else playing.delete(item.id);
+        if (shouldPlay) {
+          playing.add(item.id);
+          if (!written.has(item.id)) {
+            for (const text of textBlocks[index])
+              text.dataset.typewriting = past ? "shown" : "playing";
+            written.add(item.id);
+            if (!past) writing.add(item.id);
+          }
+        } else {
+          playing.delete(item.id);
+        }
         changed = true;
       });
       if (changed) setDrawnBranches(new Set(playing));
@@ -94,21 +114,24 @@ export default function ExperienceTimeline() {
       }
     }
 
-    function clearSequence() {
-      for (const item of items) delete item.dataset.experienceSequence;
-      for (const block of textBlocks) {
-        for (const text of block) delete text.dataset.typewriting;
-      }
+    function clearSequence(preserveWriting = false) {
+      items.forEach((item, index) => {
+        delete item.dataset.experienceSequence;
+        if (preserveWriting && written.has(item.id)) return;
+        for (const text of textBlocks[index]) delete text.dataset.typewriting;
+      });
     }
 
     function updateLayout() {
       if (desktop.matches) {
         for (const item of items) item.dataset.experienceSequence = "pending";
-        for (const block of textBlocks) {
-          for (const text of block) text.dataset.typewriting = "pending";
-        }
+        items.forEach((item, index) => {
+          if (written.has(item.id)) return;
+          for (const text of textBlocks[index])
+            text.dataset.typewriting = "pending";
+        });
       } else {
-        clearSequence();
+        clearSequence(true);
         playing.clear();
         setDrawnBranches(new Set());
       }

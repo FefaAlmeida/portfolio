@@ -250,7 +250,7 @@ export function Education({ locale, content = defaults[locale] }) {
               content.educationPortraitAlt ||
               `${content.introName} ${content.introSurname}`.trim()
             }
-            className="mx-auto mt-8 w-full max-w-80 self-center object-contain md:mt-0 md:max-w-none"
+            className="education-portrait mx-auto self-center object-contain"
           />
         ) : (
           <GraduationPortrait locale={locale} />

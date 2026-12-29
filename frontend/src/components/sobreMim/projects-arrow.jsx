@@ -5,6 +5,7 @@ import styles from "./connection-story.module.css";
 
 const arrowTipToIntroGap = 54;
 const mobileTipInset = 42;
+const mobileInlineSweep = 38;
 const mobileTipAngle = 30;
 const mobileTipSlope = Math.tan((mobileTipAngle * Math.PI) / 180);
 
@@ -18,13 +19,16 @@ export default function ProjectsArrow({
   const [drawn, setDrawn] = useState(false);
 
   useLayoutEffect(() => {
-    const rail = railRef.current;
+    const rail = railRef?.current;
     const story = storyRef.current;
-    const viewport = viewportRef.current;
+    const viewport = viewportRef?.current;
+    const inline = !rail;
     const preview = story.closest("[data-portfolio-preview-scroll]");
-    const main = preview ?? story.closest("main");
-    const origin = viewport.querySelector(
-      'article[aria-hidden="false"] [data-projects-arrow-origin]',
+    const main = inline ? story : (preview ?? story.closest("main"));
+    const origin = (inline ? story : viewport).querySelector(
+      inline
+        ? "[data-projects-arrow-origin]"
+        : 'article[aria-hidden="false"] [data-projects-arrow-origin]',
     )?.parentElement;
     if (!main || !origin) return;
 
@@ -44,32 +48,41 @@ export default function ProjectsArrow({
       }
 
       const frame = story.getBoundingClientRect();
-      const releasedBottom = rail.getBoundingClientRect().bottom;
+      const releasedBottom =
+        rail?.getBoundingClientRect().bottom ?? frame.bottom;
       const source = origin.getBoundingClientRect();
       const destination = intro.getBoundingClientRect();
-      const windowRect = viewport.getBoundingClientRect();
-      const track = viewport.firstElementChild.getBoundingClientRect();
-      const remainingSlide =
-        track.left - windowRect.left + step * windowRect.width;
+      const windowRect = viewport?.getBoundingClientRect();
+      const track = viewport?.firstElementChild.getBoundingClientRect();
+      const remainingSlide = inline
+        ? 0
+        : track.left - windowRect.left + step * windowRect.width;
       const left = Math.round(source.right + 7 - remainingSlide - frame.left);
       const top = Math.round(source.top + source.height * 0.55 - frame.top);
-      // Anchor the drawing to the story's released position below the sticky range.
-      const releasedTop = releasedBottom - frame.height;
-      const height = Math.round(
-        destination.top - releasedTop - top - arrowTipToIntroGap,
-      );
-      const awaitingRelease = releasedBottom - frame.bottom > 1;
       const stacked = stackedLayout.matches;
+      const releaseOffset = releasedBottom - frame.bottom;
+      const height = Math.round(
+        destination.top - frame.top - releaseOffset - top - arrowTipToIntroGap,
+      );
+      const awaitingRelease = !inline && releaseOffset > 1;
       const sweep = Math.min(140, Math.max(50, height * 0.62));
-      const end = stacked
-        ? destination.left + mobileTipInset
-        : Math.min(
-            destination.right - 12,
-            Math.max(destination.left + 20, frame.left + left + sweep),
-          );
+      const mobileInline = inline && stacked;
+      const end =
+        stacked && !inline
+          ? destination.left + mobileTipInset
+          : Math.min(
+              destination.right - (mobileInline ? 16 : 12),
+              Math.max(
+                destination.left + 20,
+                frame.left + left + (mobileInline ? mobileInlineSweep : sweep),
+              ),
+            );
       const width = Math.round(end - frame.left - left);
       const loopWidth = stacked
-        ? Math.min(62, Math.max(16, frame.right - frame.left - left - 8))
+        ? Math.min(
+            mobileInline ? 36 : 62,
+            Math.max(16, frame.right - frame.left - left - 8),
+          )
         : Math.max(48, Math.min(width, 120));
       setLine((previous) =>
         previous?.left === left &&
@@ -85,15 +98,16 @@ export default function ProjectsArrow({
     }
 
     observer.observe(main);
-    observer.observe(rail);
-    observer.observe(viewport);
+    if (rail) observer.observe(rail);
+    if (viewport) observer.observe(viewport);
     const scroller = preview ?? window;
-    scroller.addEventListener("scroll", updateLine, { passive: true });
+    if (!inline)
+      scroller.addEventListener("scroll", updateLine, { passive: true });
     stackedLayout.addEventListener("change", updateLine);
     document.fonts?.addEventListener("loadingdone", updateLine);
     updateLine();
     return () => {
-      scroller.removeEventListener("scroll", updateLine);
+      if (!inline) scroller.removeEventListener("scroll", updateLine);
       stackedLayout.removeEventListener("change", updateLine);
       document.fonts?.removeEventListener("loadingdone", updateLine);
       observer.disconnect();
@@ -101,10 +115,12 @@ export default function ProjectsArrow({
   }, [railRef, step, storyRef, viewportRef]);
 
   if (!line || line.height < 20) return null;
-  const { left, top, width, height, stacked, loopWidth, awaitingRelease } = line;
+  const { left, top, width, height, stacked, loopWidth, awaitingRelease } =
+    line;
   const loopHeight = Math.min(height * 0.68, 245);
   const crossing = `${loopWidth * 0.53} ${loopHeight * 0.5}`;
-  const endControl = stacked
+  const turnsLeft = stacked && Boolean(railRef);
+  const endControl = turnsLeft
     ? `${width + height * 0.44 * mobileTipSlope} ${height * 0.56}`
     : `${width * 0.94} ${height * 0.78}`;
   const shaft = [
@@ -131,7 +147,7 @@ export default function ProjectsArrow({
         pathLength="1"
         d={tip}
         transform={
-          stacked ? `rotate(${mobileTipAngle} ${width} ${height})` : undefined
+          turnsLeft ? `rotate(${mobileTipAngle} ${width} ${height})` : undefined
         }
         onAnimationEnd={() => setDrawn(true)}
       />

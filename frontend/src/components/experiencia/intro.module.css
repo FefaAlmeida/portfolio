@@ -6,7 +6,8 @@
 }
 
 .scene .copy {
-  max-width: 48ch;
+  max-width: none;
+  text-align: center;
 }
 
 .portrait {

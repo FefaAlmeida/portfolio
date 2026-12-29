@@ -7,7 +7,10 @@ import { Container } from "@/components/portfolio/section";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import { rememberVisitorLocale } from "@/i18n/visitor-locale";
-import { portfolioNavigation as links } from "@/lib/sections";
+import {
+  portfolioNavigation as links,
+  portfolioSections,
+} from "@/lib/sections";
 import { cn } from "@/lib/utils";
 
 const iconClass =
@@ -27,6 +30,7 @@ function scrollToDestination(section) {
 export default function Header({
   locale = "pt-BR",
   name = "Fernanda",
+  showAbout = true,
   showAwards,
 }) {
   const { ui, navigateLocale } = useI18n();
@@ -109,56 +113,79 @@ export default function Header({
   };
 
   useEffect(() => {
+    const root = document.documentElement;
     let frame = 0;
     let floating = false;
     let active = "inicio";
-    const updateActiveSection = () => {
+    let stops = [];
+    let pageEnd = 0;
+
+    function updateActiveSection() {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        const hasScrolled = window.scrollY > (floating ? 24 : 72);
+        const scrollTop = window.scrollY;
+        const hasScrolled = scrollTop > (floating ? 24 : 72);
         if (floating !== hasScrolled) {
           floating = hasScrolled;
           setScrolled(hasScrolled);
         }
-        const threshold = window.innerHeight * 0.38;
-        const atPageEnd =
-          hasScrolled &&
-          window.scrollY + window.innerHeight >=
-            document.documentElement.scrollHeight - 1;
-        let current = "inicio";
-
-        for (const link of links) {
-          const section = document.getElementById(link.id);
-          if (
-            section &&
-            (atPageEnd || section.getBoundingClientRect().top <= threshold)
-          ) {
-            current = link.id;
-          }
-        }
-
+        const atPageEnd = hasScrolled && scrollTop >= pageEnd;
+        const current =
+          stops.findLast(({ top }) => atPageEnd || top <= scrollTop)?.id ??
+          "inicio";
         if (active !== current) {
           active = current;
           setActiveSection(current);
         }
       });
-    };
+    }
 
-    updateActiveSection();
+    function measureSections() {
+      const scrollTop = window.scrollY;
+      const inset =
+        Number.parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      pageEnd = root.scrollHeight - window.innerHeight - 1;
+      stops = portfolioSections.flatMap(({ id }) => {
+        const section = document.getElementById(id);
+        if (!section) return [];
+        const margin =
+          Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+        return [
+          {
+            id,
+            top:
+              section.getBoundingClientRect().top +
+              scrollTop -
+              inset -
+              margin -
+              2,
+          },
+        ];
+      });
+      updateActiveSection();
+    }
+
+    const layout = new ResizeObserver(measureSections);
+    const main = document.getElementById("conteudo");
+    if (main) layout.observe(main);
+    measureSections();
     window.addEventListener("scroll", updateActiveSection, { passive: true });
-    window.addEventListener("resize", updateActiveSection);
-
+    window.addEventListener("resize", measureSections);
     return () => {
+      layout.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", updateActiveSection);
-      window.removeEventListener("resize", updateActiveSection);
+      window.removeEventListener("resize", measureSections);
     };
   }, []);
 
   const navLinks = (mobile = false) =>
     links
-      .filter(({ id }) => id !== "premios" || showAwards)
+      .filter(
+        ({ id }) =>
+          (id !== "sobre" || showAbout) && (id !== "premios" || showAwards),
+      )
       .map(({ id, label }) => (
         <a
           key={id}

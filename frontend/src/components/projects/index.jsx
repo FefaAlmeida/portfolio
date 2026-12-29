@@ -4,13 +4,56 @@ import { useId } from "react";
 import ArticlePreviewCard from "@/components/card";
 import { Container, Section } from "@/components/portfolio/section";
 import { useSectionReveal } from "@/components/portfolio/section-reveal";
-import TypewrittenText from "@/components/portfolio/typewritten-text";
 import defaults from "@/i18n/default-site.json";
 
-const invitation = /^(Confira|Explore)\b/i;
+import ProjectsInvitation from "./invitation";
 
-function markInvitation(part) {
-  return invitation.test(part) ? <span data-projects-invitation="" /> : null;
+function ProjectGrid({ projects, locale, panel = false, ref }) {
+  return (
+    <div
+      ref={ref}
+      className={
+        panel
+          ? "projects-panel-grid grid"
+          : `grid gap-5 md:gap-7 ${projects.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`
+      }
+    >
+      {projects.map((project) => (
+        <ArticlePreviewCard
+          key={project.id}
+          projeto={project}
+          locale={locale}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function PublicProjectCards({ projects, locale }) {
+  const ref = useSectionReveal(projects, undefined, {
+    sequenceProjects: true,
+  });
+  return <ProjectGrid ref={ref} projects={projects} locale={locale} panel />;
+}
+
+export function ProjectsPanel({ title, intro, children }) {
+  const titleId = useId();
+  return (
+    <Section
+      id="projetos"
+      className="projects-section projects-panel"
+      bubbles={false}
+      aria-labelledby={titleId}
+    >
+      <Container>
+        <h2 id={titleId} className="sr-only">
+          {title}
+        </h2>
+        {intro && <ProjectsInvitation intro={intro} />}
+        {children}
+      </Container>
+    </Section>
+  );
 }
 
 export default function Projects({
@@ -20,12 +63,9 @@ export default function Projects({
 }) {
   const titleId = useId();
   const intro = content.projectsIntro ?? defaults[locale].projectsIntro;
-  const sectionRef = useSectionReveal(
-    projects,
-    undefined,
-    intro,
-    '[data-projects-intro] [aria-hidden="true"]',
-  );
+  const sectionRef = useSectionReveal(projects, intro, {
+    typingSelector: '[data-projects-intro] [aria-hidden="true"]',
+  });
 
   return (
     <Section
@@ -39,29 +79,8 @@ export default function Projects({
         <h2 id={titleId} className="sr-only">
           {content.projectsTitle ?? defaults[locale].projectsTitle}
         </h2>
-        <TypewrittenText
-          key={intro}
-          as="p"
-          data-projects-intro=""
-          emphasis={
-            /((?<=\n)(?:Confira|Explore)\b[^\n]*|tecnologia|ideias|porquê|technology|ideas|why)/i
-          }
-          decorateEmphasis={markInvitation}
-          revealOnScroll
-          trackCompletion
-          text={intro}
-        />
-        <div
-          className={`grid gap-5 md:gap-7 ${projects.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
-        >
-          {projects.map((project) => (
-            <ArticlePreviewCard
-              key={project.id}
-              projeto={project}
-              locale={locale}
-            />
-          ))}
-        </div>
+        <ProjectsInvitation key={intro} intro={intro} />
+        <ProjectGrid projects={projects} locale={locale} />
       </Container>
     </Section>
   );

@@ -6,6 +6,7 @@ import styles from "./graduation-portrait.module.css";
 import {
   clamp,
   paintPortrait,
+  particleFrameInterval,
   portraitFormationScatter,
   portraitSize,
   portraitWave,
@@ -27,6 +28,7 @@ export default function ParticleScene({
   className,
   height = portraitSize,
   tiltStrength = 1,
+  replayFormation = true,
   children,
 }) {
   const canvasRef = useRef(null);
@@ -55,6 +57,14 @@ export default function ParticleScene({
 
     function draw(now) {
       frame = 0;
+      if (
+        document.documentElement.hasAttribute("data-portfolio-scrolling") ||
+        (previousTime !== undefined &&
+          now - previousTime < particleFrameInterval)
+      ) {
+        requestDraw();
+        return;
+      }
       if (formationStart === null) formationStart = now;
       const scatter =
         formationStart === undefined
@@ -88,7 +98,7 @@ export default function ParticleScene({
     }
 
     function initialScatter() {
-      return motion.matches ? 0 : 1;
+      return replayFormation && !motion.matches ? 1 : 0;
     }
 
     function startFormation() {
@@ -100,11 +110,11 @@ export default function ParticleScene({
       )
         return;
       // Start the clock on the first painted frame.
-      formationStart = null;
+      formationStart = replayFormation ? null : performance.now();
       requestDraw();
     }
 
-    function updateMotion() {
+    function updateMotion(paint = true) {
       cancelAnimationFrame(frame);
       frame = 0;
       formationStart = undefined;
@@ -115,7 +125,7 @@ export default function ParticleScene({
       targetYaw = 0;
       targetPitch = 0;
       button.disabled = motion.matches || !groups;
-      if (groups) {
+      if (paint && groups) {
         paintPortrait(context, groups, undefined, {
           scatter: initialScatter(),
           height,
@@ -166,7 +176,7 @@ export default function ParticleScene({
               startFormation();
             } else if (!entry.isIntersecting) {
               readyToForm = false;
-              updateMotion();
+              if (replayFormation) updateMotion(false);
             }
           },
           { threshold: [0, formationThreshold] },
@@ -191,7 +201,8 @@ export default function ParticleScene({
     button.addEventListener("pointermove", tilt);
     button.addEventListener("pointerleave", resetTilt);
     button.addEventListener("pointercancel", resetTilt);
-    motion.addEventListener("change", updateMotion);
+    const changeMotion = () => updateMotion();
+    motion.addEventListener("change", changeMotion);
     return () => {
       cancelled = true;
       stopPreparing?.();
@@ -203,9 +214,9 @@ export default function ParticleScene({
       button.removeEventListener("pointermove", tilt);
       button.removeEventListener("pointerleave", resetTilt);
       button.removeEventListener("pointercancel", resetTilt);
-      motion.removeEventListener("change", updateMotion);
+      motion.removeEventListener("change", changeMotion);
     };
-  }, [height, loadPoints, tiltStrength]);
+  }, [height, loadPoints, replayFormation, tiltStrength]);
 
   return (
     <div className={`${styles.portrait} ${className}`}>

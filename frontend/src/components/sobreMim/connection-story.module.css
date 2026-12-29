@@ -13,6 +13,16 @@
   min-width: 0;
 }
 
+.panelStory {
+  top: var(--site-header-height);
+  height: var(--portfolio-panel-height);
+}
+
+.panelStory .viewport,
+.panelStory .track {
+  height: 100%;
+}
+
 .viewport {
   overflow: clip;
 }
@@ -21,18 +31,43 @@
   display: flex;
   align-items: stretch;
   transform: translateX(calc(var(--active-step) * -100%));
-  transition: transform 400ms cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .slide {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.panelSlide {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.slideLayout {
   --scene-height: clamp(210px, 29vw, 330px);
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
   gap: clamp(1.2rem, 4vw, 3rem);
-  flex: 0 0 100%;
-  min-width: 0;
+  position: relative;
   padding: 1.15rem 0 1.3rem;
+}
+
+.panelSlide .slideLayout {
+  min-height: 100%;
+  align-content: center;
+}
+
+.panelSlide .withInvitation {
+  padding-block: clamp(0.75rem, 10dvh, 6rem) 0.75rem;
+  row-gap: clamp(3.25rem, 8dvh, 5rem);
+}
+
+.invitation {
+  grid-column: 1 / -1;
+  position: relative;
 }
 
 .scene {
@@ -280,13 +315,22 @@
 }
 
 @media (width < 34rem), (width < 48rem) and (height > 30rem) {
-  .slide {
+  .slideLayout {
     --scene-height: clamp(10rem, 52vw, 14rem);
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto;
     align-items: start;
     gap: 0.75rem;
     padding-top: 0;
+  }
+
+  .panelSlide .withInvitation {
+    padding-block-start: 0.75rem;
+    row-gap: 0.7rem;
+  }
+
+  .withInvitation .invitation {
+    margin-block-start: 5.25rem;
   }
 
   .scene {
@@ -307,7 +351,11 @@
 }
 
 @media (height <= 30rem) {
-  .slide {
+  .slideLayout {
     --scene-height: clamp(8rem, 58svh, 15rem);
+  }
+
+  .panelSlide .slideLayout {
+    --scene-height: clamp(7rem, 37dvh, 13rem);
   }
 }

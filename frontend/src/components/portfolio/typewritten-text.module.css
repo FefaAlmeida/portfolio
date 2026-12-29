@@ -36,7 +36,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-typewriting] .letter {
+  :is([data-typewriting="pending"], [data-typewriting="playing"]) .letter {
     opacity: 0;
   }
 
@@ -77,11 +77,17 @@
 
   main:has([data-projects-arrow="drawing"])
     [data-projects-intro]
-    [data-typewriting="playing"]:not([data-typewriting-skipped])
+    [data-typewriting="playing"]:not(
+      [data-typewriting-skipped],
+      [data-typewriting-complete]
+    )
     .letter,
   main:has([data-projects-arrow="drawing"])
     [data-projects-intro]
-    [data-typewriting="playing"]:not([data-typewriting-skipped])
+    [data-typewriting="playing"]:not(
+      [data-typewriting-skipped],
+      [data-typewriting-complete]
+    )
     .emphasis::after {
     animation: none;
   }

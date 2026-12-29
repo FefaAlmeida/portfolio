@@ -1,3 +1,4 @@
+export const particleFrameInterval = 1000 / 30 - 2;
 export const portraitSize = 360;
 const formationDuration = 1350;
 const neckX = 204;

@@ -1,15 +1,11 @@
 "use client";
 
 import { ArrowUpRight, Award } from "lucide-react";
-import {
-  Container,
-  Section,
-  SectionHeading,
-} from "@/components/portfolio/section";
-import {
-  SectionRevealIntro,
-  useSectionReveal,
-} from "@/components/portfolio/section-reveal";
+import RoomBackground from "@/components/portfolio/room-background";
+import { Container, Section } from "@/components/portfolio/section";
+import TypewrittenText, {
+  storyRevealTiming,
+} from "@/components/portfolio/typewritten-text";
 import RichText from "@/components/rich-text";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,36 +47,57 @@ export default function Premios({
   const { ui } = useI18n();
   const m = t(locale);
   const title = ui("Reconhecimentos");
-  const sectionRef = useSectionReveal(premiosData, title, intro);
+  const { duration, letterInterval } = storyRevealTiming(intro);
 
   if (!premiosData.length && !previewIntro) return null;
   return (
     <Section
-      ref={sectionRef}
       id="premios"
-      className="py-12 md:py-20"
+      className="awards-section pb-12 outline-none md:pb-20"
       aria-labelledby="awards-title"
       bubbles={false}
+      style={{ "--awards-cards-delay": `${Math.max(0, duration - 155)}ms` }}
     >
-      <Container>
-        <div className="awards-header mb-5 grid items-center gap-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-6">
-          <SectionHeading
-            id="awards-title"
-            title={title}
-            description={<SectionRevealIntro text={intro} />}
-            animated
-            className="section-reveal-heading mb-0 lg:translate-y-1"
+      <div className="awards-intro relative isolate -mx-[var(--portfolio-gutter)] px-[var(--portfolio-gutter)]">
+        <RoomBackground />
+        <Container className="awards-header">
+          <h2 id="awards-title" className="sr-only">
+            {title}
+          </h2>
+          <TypewrittenText
+            as="p"
+            className="awards-copy"
+            text={intro}
+            letterInterval={letterInterval}
+            italic={
+              locale === "en-US"
+                ? /I received the awards[^.!?]*[.!?]?/i
+                : /Nessa etapa da minha formação[^.!?]*[.!?]?/i
+            }
+            emphasis={
+              locale === "en-US"
+                ? /(at school|into practice|recognitions)/i
+                : /(na escola|em prática|reconhecimentos)/i
+            }
+            revealOnScroll
+            trackCompletion
           />
           <ParticleTrophy locale={locale} />
-        </div>
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {premiosData.map((item) => {
+        </Container>
+      </div>
+      <Container className="awards-content">
+        <ul className="awards-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {premiosData.map((item, index) => {
             const logo = awardLogo(item);
             return (
-              <li key={item.id} className="section-reveal-card min-w-0">
-                <Card className="h-full gap-5 rounded-md border border-border bg-card p-5 text-foreground ring-0 transition-colors focus-within:border-primary/60 hover:border-primary/60 has-data-[slot=card-footer]:pb-5 motion-reduce:transition-none">
+              <li
+                key={item.id}
+                className="min-w-0"
+                style={{ "--award-delay": `${(index % 3) * 45}ms` }}
+              >
+                <Card className="award-card h-full gap-5 rounded-md border border-border bg-card p-5 text-foreground ring-0 transition-colors focus-within:border-primary/60 hover:border-primary/60 has-data-[slot=card-footer]:pb-5 motion-reduce:transition-none">
                   <CardHeader className="flex items-start justify-between gap-4 p-0">
-                    <div className="flex h-14 w-28 min-w-0 items-center">
+                    <div className="award-logo flex h-14 w-28 min-w-0 items-center">
                       {logo ? (
                         // biome-ignore lint/performance/noImgElement: private draft images need the session request.
                         <img

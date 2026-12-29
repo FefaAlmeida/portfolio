@@ -99,6 +99,7 @@ function initializeBackdrop(canvas) {
     alpha: false,
     antialias: false,
     depth: false,
+    failIfMajorPerformanceCaveat: true,
     powerPreference: "low-power",
   });
   if (!gl) return;

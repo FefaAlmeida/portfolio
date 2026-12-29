@@ -209,10 +209,10 @@ test("the timeline summarizes all extracurricular projects in both languages", a
       defaults["pt-BR"].experienceIntro,
       [
         "liderança e oratória",
-        "em inglês com famílias imigrantes",
-        "Excel",
-        "Canva",
-        "leitura, organização e escrita de artigos",
+        "conversei em inglês",
+        "mais de 50 alunos",
+        "Idealizei e fundei o Jornal Sesi 222",
+        "12 artigos",
       ],
     ],
     [
@@ -220,10 +220,10 @@ test("the timeline summarizes all extracurricular projects in both languages", a
       defaults["en-US"].experienceIntro,
       [
         "leadership and public speaking skills",
-        "spoke English with immigrant families",
-        "Excel",
-        "Canva",
-        "reading, organization and article writing",
+        "spoke English",
+        "more than 50 public school students",
+        "founded Jornal Sesi 222",
+        "12 articles",
       ],
     ],
   ]) {
@@ -238,14 +238,18 @@ test("the timeline summarizes all extracurricular projects in both languages", a
       sharedBackground.locator(":scope > .room-background"),
     ).toHaveCount(1);
     await expect(
-      sharedBackground.locator("#projetos + #experiencias"),
+      sharedBackground.locator(
+        "#projetos + #introducao-experiencia + #experiencias",
+      ),
     ).toHaveCount(1);
     await expect(section).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    const title = section.getByRole("heading", { level: 2 });
+    const title = page
+      .locator("#introducao-experiencia")
+      .getByRole("heading", { level: 2 });
     await expect(title).toHaveAccessibleName(heading);
     await expect(title).toHaveCSS(
       "text-align",
-      info.project.name === "mobile" ? "start" : "justify",
+      info.project.name === "mobile" ? "start" : "center",
     );
     await expect(section.getByRole("heading", { level: 3 })).toHaveCount(5);
     for (const title of await section.getByRole("heading").all()) {
@@ -368,7 +372,9 @@ test("a pending photo does not hold back the timeline heading", async ({
   }
 });
 
-test("the portrait and transition typing replay together", async ({ page }) => {
+test("the portrait can replay while the introduction stays written", async ({
+  page,
+}) => {
   await page.goto("/");
   const intro = page.locator(".experience-intro");
   const writing = intro.locator("[data-typewriting]");
@@ -397,10 +403,9 @@ test("the portrait and transition typing replay together", async ({ page }) => {
       requestAnimationFrame(() => requestAnimationFrame(resolve)),
     );
   });
-  await expect(writing).toHaveAttribute("data-typewriting", "pending");
-  await intro.locator("..").scrollIntoViewIfNeeded();
   await expect(writing).toHaveAttribute("data-typewriting", "playing");
-  await expect(lastLetter).toHaveCSS("opacity", "0");
+  await intro.locator("..").scrollIntoViewIfNeeded();
+  await expect(lastLetter).toHaveCSS("opacity", "1");
   await expect
     .poll(async () => (await portraitPixels()) !== restingFrame)
     .toBe(true);
@@ -461,6 +466,7 @@ test("the portrait tilts on hover and ripples when activated", async ({
   }
 
   const pixels = () => portrait.evaluate((canvas) => canvas.toDataURL());
+  await expect(portrait).toHaveAttribute("data-portrait-settled");
   const restingFrame = await pixels();
   await Promise.all([
     page.waitForFunction(
@@ -475,7 +481,7 @@ test("the portrait tilts on hover and ripples when activated", async ({
       ? control.tap({ position })
       : control.click({ position }),
   ]);
-  await expect.poll(pixels).toBe(restingFrame);
+  await expect.poll(async () => (await pixels()) === restingFrame).toBe(true);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(scene.locator("button")).toBeDisabled();

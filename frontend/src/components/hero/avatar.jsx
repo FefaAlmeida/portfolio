@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import {
+  particleFrameInterval,
   portraitFormationScatter,
   samplePortraitScatter,
 } from "@/components/portfolio/portrait-particles";
@@ -205,6 +206,10 @@ export default function HeroAvatar({ locale, name, portraitUrl, portraitAlt }) {
       frame = 0;
       startedAt ??= time;
       const elapsed = lastFrame === undefined ? 16 : time - lastFrame;
+      if (lastFrame !== undefined && elapsed < particleFrameInterval) {
+        queueDraw();
+        return;
+      }
       lastFrame = time;
       const moving = !preference.matches;
       const scatter =

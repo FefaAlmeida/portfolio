@@ -1,5 +1,6 @@
 // @refresh reset
 import { useEffect, useRef } from "react";
+import { particleFrameInterval } from "@/components/portfolio/portrait-particles";
 import { storyImages } from "./story-images";
 
 const width = 648;
@@ -10,11 +11,14 @@ const focalLength = 1150;
 const rippleDuration = 760;
 const [magnifierSource] = storyImages;
 
-function sampleMagnifier(context, image, emphasizeRim, contain) {
+function sampleMagnifier(image, emphasizeRim, contain) {
+  const sampler = document.createElement("canvas");
+  sampler.width = width;
+  sampler.height = height;
+  const context = sampler.getContext("2d", { willReadFrequently: true });
   const scale = Math.min(width / image.width, height / image.height);
   const imageWidth = contain ? image.width * scale : width;
   const imageHeight = contain ? image.height * scale : height;
-  context.clearRect(0, 0, width, height);
   context.drawImage(
     image,
     (width - imageWidth) / 2,
@@ -23,7 +27,6 @@ function sampleMagnifier(context, image, emphasizeRim, contain) {
     imageHeight,
   );
   const { data } = context.getImageData(0, 0, width, height);
-  context.clearRect(0, 0, width, height);
   const dots = Array.from({ length: tones }, () => []);
 
   // Sample the cutout's luminance and alpha to vary dot size and density.
@@ -173,6 +176,13 @@ export default function MagnifierParticles({
 
     function draw(time) {
       frame = 0;
+      if (
+        document.documentElement.hasAttribute("data-portfolio-scrolling") ||
+        (lastFrame !== undefined && time - lastFrame < particleFrameInterval)
+      ) {
+        schedule();
+        return;
+      }
       if (formationStartedAt === undefined) {
         formationStartedAt = time;
         canvas.dataset.formationStarted = "";
@@ -202,6 +212,7 @@ export default function MagnifierParticles({
       });
 
       drawMagnifier(context, dots, yaw, pitch, waves, formationProgress);
+      canvas.dataset.ready = "";
       lastFrame = undefined;
       if (
         forming ||
@@ -252,12 +263,7 @@ export default function MagnifierParticles({
     }
 
     function loadImage() {
-      dots = sampleMagnifier(
-        context,
-        image,
-        imageSrc === magnifierSource,
-        customImage,
-      );
+      dots = sampleMagnifier(image, imageSrc === magnifierSource, customImage);
       sampledImage.current = { image, customImage, dots };
       changeMotionPreference();
     }
@@ -299,6 +305,7 @@ export default function MagnifierParticles({
       image.removeEventListener("error", failImage);
       cancelAnimationFrame(frame);
       visibility.disconnect();
+      delete canvas.dataset.ready;
       button.removeEventListener("click", activate);
       button.removeEventListener("pointermove", move);
       button.removeEventListener("pointerleave", reset);

@@ -4,13 +4,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   clamp,
   paintPortrait,
+  particleFrameInterval,
   portraitFormationScatter,
   portraitSize,
   portraitWave,
   samplePortrait,
   smoothstep,
 } from "@/components/portfolio/portrait-particles";
-import TypewrittenText from "@/components/portfolio/typewritten-text";
+import TypewrittenText, {
+  storyRevealTiming,
+} from "@/components/portfolio/typewritten-text";
 import { whenNearViewport } from "@/lib/near-viewport";
 import styles from "./intro.module.css";
 
@@ -22,27 +25,23 @@ function gestureAt(time, begin, lift, release, end) {
 }
 
 function transitionTiming(text) {
-  const characters = Array.from(text);
-  const breath = text.match(/\b(?:technology|tecnologia)\b/i);
-  const breathAt = breath
-    ? Array.from(text.slice(0, breath.index + breath[0].length)).length - 1
-    : -1;
-  let pauseAfterTechnology;
-  let time = 270;
-  const delays = characters.map((character, index) => {
-    const delay = time;
-    time += character === " " ? 32 : 24;
-    if (character === "," || index === breathAt) {
-      if (index === breathAt) pauseAfterTechnology = time;
-      time += character === "," ? 125 : 275;
-    }
-    return delay;
-  });
-  const pause = pauseAfterTechnology ?? time * 0.5;
-  return { delays, pause, end: pause + 760 };
+  const { duration, letterInterval } = storyRevealTiming(text);
+  const keyword = text.match(/\b(?:technology|tecnologia)\b/i);
+  const pause = keyword
+    ? Array.from(text.slice(0, keyword.index + keyword[0].length)).length *
+      letterInterval
+    : duration / 2;
+  return { letterInterval, pause, end: pause + 260 };
 }
 
-export default function ExperienceIntro({ id, text, emphasis, locale }) {
+const introEmphasis = {
+  "pt-BR":
+    /(voluntariado|por que|transformar a vida|facilitar a vida|o que posso fazer|se encaixam)/i,
+  "en-US":
+    /(volunteer work|why|change people’s lives|lives easier|what can I do|fit together)/i,
+};
+
+export default function ExperienceIntro({ id, text, locale }) {
   const sceneRef = useRef(null);
   const canvasRef = useRef(null);
   const buttonRef = useRef(null);
@@ -61,30 +60,39 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
     let groups;
     let visible = false;
     let readyToPlay = false;
-    let portraitReady = !context;
     let active = true;
     let frame = 0;
     let settled = false;
+    let lastPaint;
     let start;
     let ripple;
 
     function draw(now) {
       frame = 0;
+      if (
+        document.documentElement.hasAttribute("data-portfolio-scrolling") ||
+        (lastPaint !== undefined && now - lastPaint < particleFrameInterval)
+      ) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      lastPaint = now;
       const elapsed = start === undefined ? 0 : now - start;
       if (ripple) ripple.start ??= now;
       const wave = ripple && portraitWave(ripple, now);
       if (!wave) ripple = undefined;
       const { pause, end } = timing;
       const angle =
-        -0.048 * gestureAt(elapsed, 220, pause + 95, pause + 155, end);
-      const scatter = portraitFormationScatter(elapsed);
+        -0.048 * gestureAt(elapsed, 15, pause + 38, pause + 80, end);
+      const scatter = portraitFormationScatter(elapsed * 2);
       paintPortrait(context, groups, wave, { angle, scatter });
       settled = elapsed >= end && scatter === 0;
+      canvas.toggleAttribute("data-portrait-settled", settled && !wave);
       updatePortrait();
     }
 
     function updatePortrait() {
-      if (!portraitReady || !visible) return;
+      if (!visible) return;
       if (readyToPlay && start === undefined && !motion.matches) {
         start = performance.now();
         setPlaying(true);
@@ -134,8 +142,10 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
     function resetPlayback() {
       cancelAnimationFrame(frame);
       frame = 0;
+      lastPaint = undefined;
       start = undefined;
       settled = false;
+      canvas.removeAttribute("data-portrait-settled");
       ripple = undefined;
       resetTilt();
     }
@@ -148,7 +158,8 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
     }
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries.at(-1);
         visible = entry.isIntersecting;
         readyToPlay =
           visible &&
@@ -189,7 +200,6 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
           .catch(() => {})
           .finally(() => {
             if (!active) return;
-            portraitReady = true;
             button.disabled = motion.matches || !groups;
             updatePortrait();
           });
@@ -216,8 +226,8 @@ export default function ExperienceIntro({ id, text, emphasis, locale }) {
         id={id}
         className={`experience-intro ${styles.copy}`}
         text={text}
-        emphasis={emphasis}
-        letterDelays={timing.delays}
+        emphasis={introEmphasis[locale]}
+        letterInterval={timing.letterInterval}
         playing={playing}
       />
       <div className={styles.portrait}>

@@ -120,11 +120,6 @@ export default function Experiencias({
             id={`experience-title-${instance}`}
             locale={locale}
             text={intro ?? defaults[locale].experienceIntro}
-            emphasis={
-              locale === "en-US"
-                ? /(volunteer work|why|lives easier|fit together)/i
-                : /(voluntariado|por que|facilitar a vida|se encaixam)/i
-            }
           />
         )}
         {metrics.length > 0 && (

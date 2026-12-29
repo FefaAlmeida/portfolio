@@ -1,14 +1,18 @@
 import { Suspense } from "react";
 import DevContentRefresh from "@/components/dev-content-refresh";
 import Experiencias from "@/components/experiencia";
+import ExperienceIntro from "@/components/experiencia/intro";
 import Header from "@/components/header";
 import Hero from "@/components/hero";
 import { Contact, Education, Skills } from "@/components/portfolio/career";
+import PortfolioPanelScroll from "@/components/portfolio/panel-scroll";
 import RoomBackground from "@/components/portfolio/room-background";
+import { Container, Section } from "@/components/portfolio/section";
 import Premios from "@/components/premios";
-import Projects from "@/components/projects";
-import About from "@/components/sobreMim";
+import { ProjectsPanel, PublicProjectCards } from "@/components/projects";
+import About, { aboutParagraphs } from "@/components/sobreMim";
 import defaults from "@/i18n/default-site.json";
+import { formatMessage } from "@/i18n/format";
 import { t } from "@/i18n/messages";
 import {
   englishReadiness,
@@ -53,7 +57,7 @@ export default async function Home({ locale = "pt-BR" }) {
     ...defaults[locale],
     ...site,
     projectsIntro:
-      !site?.projectsIntro ||
+      site?.projectsIntro == null ||
       site.projectsIntro === previousPublishedProjectsIntro[locale]
         ? defaults[locale].projectsIntro
         : site.projectsIntro,
@@ -65,6 +69,9 @@ export default async function Home({ locale = "pt-BR" }) {
     mediaBase: usesPublishedContent ? publicMediaBase : undefined,
   };
   const contactDefaults = configuredContact();
+  const hasStory = aboutParagraphs(profile).length > 0;
+  const projectsIntro = profile.projectsIntro?.trim();
+  const projectsTitle = profile.projectsTitle ?? defaults[locale].projectsTitle;
   return (
     <>
       {process.env.NODE_ENV === "development" && !usesPublishedContent && (
@@ -73,6 +80,7 @@ export default async function Home({ locale = "pt-BR" }) {
       <Header
         locale={locale}
         name={profile.introName}
+        showAbout={hasStory}
         showAwards={awards.length > 0}
       />
       <a
@@ -82,21 +90,65 @@ export default async function Home({ locale = "pt-BR" }) {
         {m.skipContent}
       </a>
       <main id="conteudo" tabIndex={-1}>
+        <PortfolioPanelScroll />
         <Hero
           locale={locale}
           content={profile}
           contactDefaults={contactDefaults}
         />
-        <About locale={locale} content={profile} />
-        <Suspense fallback={null}>
-          <PortfolioLists
-            lists={lists}
-            locale={locale}
-            profile={profile}
-            siteUnavailable={!site}
-          />
-        </Suspense>
-        <Premios premiosData={awards} locale={locale} intro={profile.awardsIntro} />
+        <About
+          locale={locale}
+          content={profile}
+          publicPanel
+          projectsInvitation={
+            projectsIntro
+              ? { title: projectsTitle, intro: projectsIntro }
+              : undefined
+          }
+        />
+        <div className="projects-experiences relative isolate bg-background">
+          <RoomBackground />
+          <ProjectsPanel
+            title={projectsTitle}
+            intro={!hasStory && projectsIntro}
+          >
+            <Suspense
+              fallback={
+                <output className="block p-6 text-center">
+                  {formatMessage(locale, "Carregando itens publicados…")}
+                </output>
+              }
+            >
+              <PortfolioProjects
+                lists={lists}
+                locale={locale}
+                siteUnavailable={!site}
+              />
+            </Suspense>
+          </ProjectsPanel>
+          <Section
+            id="introducao-experiencia"
+            className="experience-intro-panel"
+            aria-labelledby="experience-intro-title"
+            bubbles={false}
+          >
+            <Container>
+              <ExperienceIntro
+                id="experience-intro-title"
+                locale={locale}
+                text={profile.experienceIntro}
+              />
+            </Container>
+          </Section>
+          <Suspense fallback={null}>
+            <PortfolioExperiences lists={lists} profile={profile} />
+          </Suspense>
+        </div>
+        <Premios
+          premiosData={awards}
+          locale={locale}
+          intro={profile.awardsIntro}
+        />
         <Skills locale={locale} content={profile} />
         <Education locale={locale} content={profile} />
         <Contact
@@ -109,7 +161,7 @@ export default async function Home({ locale = "pt-BR" }) {
   );
 }
 
-async function PortfolioLists({ lists, locale, profile, siteUnavailable }) {
+async function PortfolioProjects({ lists, locale, siteUnavailable }) {
   const [projects, experiences, readiness] = await lists;
   const unavailable =
     siteUnavailable ||
@@ -120,28 +172,28 @@ async function PortfolioLists({ lists, locale, profile, siteUnavailable }) {
   return (
     <>
       {(unavailable || translationsPending) && (
-        <output className="block p-6 text-center">
+        <output className="block px-2 py-1 text-center text-sm">
           {unavailable
             ? t(locale).unavailable
             : "English translations are in progress. Select PT in the navigation to see all projects and experiences."}
         </output>
       )}
-      <div className="projects-experiences relative isolate bg-background">
-        <RoomBackground />
-        <Projects
-          projects={projects.status === "fulfilled" ? projects.value : []}
-          locale={locale}
-          content={profile}
-        />
-        <Experiencias
-          experiencias={
-            experiences.status === "fulfilled" ? experiences.value : []
-          }
-          showBackground={false}
-          intro={profile.experienceIntro}
-          mediaBase={profile.mediaBase}
-        />
-      </div>
+      <PublicProjectCards
+        projects={projects.status === "fulfilled" ? projects.value : []}
+        locale={locale}
+      />
     </>
+  );
+}
+
+async function PortfolioExperiences({ lists, profile }) {
+  const [, experiences] = await lists;
+  return (
+    <Experiencias
+      experiencias={experiences.status === "fulfilled" ? experiences.value : []}
+      showBackground={false}
+      showIntro={false}
+      mediaBase={profile.mediaBase}
+    />
   );
 }

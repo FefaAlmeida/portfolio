@@ -1,9 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  canScroll,
+  keepsOwnScroll,
+  portfolioScrollBlocked,
+  portfolioWheel,
+  scrollKeyDirection,
+  wheelGesture,
+} from "@/components/portfolio/panel-scroll";
 import TypewrittenText, {
-  typewritingLetterInterval,
+  storyRevealTiming,
 } from "@/components/portfolio/typewritten-text";
+import ProjectsInvitation from "@/components/projects/invitation";
 import RichText from "@/components/rich-text";
 import { cn } from "@/lib/utils";
 import styles from "./connection-story.module.css";
@@ -29,9 +38,7 @@ const animationLabels = {
   ],
 };
 
-const wheelGesturePause = 180;
 const swipeThreshold = 28;
-const maxRevealDuration = 950;
 const solutions = /^(soluções|solutions)$/i;
 
 function blockText(block) {
@@ -68,24 +75,33 @@ export default function ConnectionStory({
   images = {},
   mediaBase = "/api/media",
   showProjectsArrow = false,
+  projectsInvitation,
+  publicPanel = false,
 }) {
   const [active, setActive] = useState(0);
   const [visible, setVisible] = useState(false);
+  const [aligned, setAligned] = useState(false);
   const railRef = useRef(null);
   const storyRef = useRef(null);
   const viewportRef = useRef(null);
+  const invitationFrameRef = useRef(null);
   const stepCount = blocks.length;
 
   useEffect(() => {
+    const inset = getComputedStyle(document.documentElement).scrollPaddingTop;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setVisible(true);
+      (entries) => {
+        const entry = entries.at(-1);
+        if (publicPanel) setVisible(entry.intersectionRatio >= 0.12);
+        else if (entry.isIntersecting) setVisible(true);
       },
-      { threshold: 0.01, rootMargin: "0px 0px -8% 0px" },
+      publicPanel
+        ? { threshold: 0.12, rootMargin: `-${inset} 0px 0px` }
+        : { threshold: 0.01, rootMargin: "0px 0px -8% 0px" },
     );
     observer.observe(storyRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [publicPanel]);
 
   useEffect(() => {
     if (stepCount <= 1) return;
@@ -93,40 +109,89 @@ export default function ConnectionStory({
     const story = storyRef.current;
     const preview = story.closest("[data-portfolio-preview-scroll]");
     const scroller = preview ?? window;
-    let wheelDirection = 0;
-    let lastWheelTime = -Infinity;
+    const root = document.documentElement;
+    const main = publicPanel ? story.closest("main") : null;
+    const wheel = publicPanel ? portfolioWheel : wheelGesture();
+
+    function inputBlocked() {
+      return (
+        publicPanel &&
+        (root.hasAttribute("data-portfolio-scrolling") ||
+          portfolioScrollBlocked(main))
+      );
+    }
+
+    function atStory() {
+      const { offset, distance } = scrollPosition();
+      return offset >= -2 && offset <= distance + 2;
+    }
     let touchStart;
     let touchHandled = false;
+    let inset;
+    let distance;
+    let railStart;
+    let lastStep;
+    let wasAtStory;
+    let railVisible = false;
+    let settleFrame;
 
     function scrollPosition() {
-      const { top, height } = rail.getBoundingClientRect();
-      const inset = Number.parseFloat(getComputedStyle(story).top);
-      const distance = height - story.getBoundingClientRect().height;
-      const scrollTop = preview
-        ? preview.getBoundingClientRect().top + preview.clientTop
-        : 0;
-      return { offset: scrollTop + inset - top, distance, step: distance / (stepCount - 1) };
+      const offset = preview
+        ? preview.getBoundingClientRect().top +
+          preview.clientTop +
+          inset -
+          rail.getBoundingClientRect().top
+        : window.scrollY + inset - railStart;
+      return { offset, distance, step: distance / (stepCount - 1) };
     }
 
     function syncStep() {
-      const { offset, step } = scrollPosition();
+      const { offset, distance, step } = scrollPosition();
+      const atStory = offset >= -2 && offset <= distance + 2;
+      if (!preview && atStory !== wasAtStory) {
+        root.toggleAttribute("data-about-scrolling", atStory);
+        wasAtStory = atStory;
+        setAligned(atStory);
+      }
       if (step > 0) {
-        setActive(Math.max(0, Math.min(stepCount - 1, Math.round(offset / step))));
+        const next = Math.max(
+          0,
+          Math.min(stepCount - 1, Math.round(offset / step)),
+        );
+        if (next !== lastStep) {
+          lastStep = next;
+          setActive(next);
+        }
       }
     }
 
     function measureStory() {
       if (preview) {
-        story.style.setProperty("--story-scroll-height", `${preview.clientHeight}px`);
+        story.style.setProperty(
+          "--story-scroll-height",
+          `${preview.clientHeight}px`,
+        );
+        story.style.setProperty(
+          "--story-height",
+          `${story.getBoundingClientRect().height}px`,
+        );
       }
-      story.style.setProperty("--story-height", `${story.getBoundingClientRect().height}px`);
+      inset = Number.parseFloat(getComputedStyle(story).top);
+      const railBounds = rail.getBoundingClientRect();
+      railStart = railBounds.top + window.scrollY;
+      distance = railBounds.height - story.getBoundingClientRect().height;
       syncStep();
     }
 
     function storyScrollDelta(delta) {
       const { offset, distance, step } = scrollPosition();
-      const tolerance = 1;
+      if (step <= 0) return null;
+      const tolerance = publicPanel ? 2 : 1;
       const index = Math.round(offset / step);
+      if (publicPanel && (offset < -tolerance || offset > distance + tolerance))
+        return null;
+      if (!preview && delta < 0 && index <= 0) return null;
+
       let target;
       if (delta > 0 && offset < distance - tolerance && offset + delta >= 0) {
         target = offset < -tolerance ? 0 : (index + 1) * step;
@@ -148,37 +213,32 @@ export default function ConnectionStory({
         !event.cancelable ||
         event.defaultPrevented ||
         event.ctrlKey ||
+        event.shiftKey ||
         Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
+        inputBlocked() ||
         (!preview && event.target.closest?.('[role="dialog"], dialog'))
-      ) return;
+      )
+        return;
 
       const units = [1, 16, preview?.clientHeight ?? window.innerHeight];
       const deltaMode = event.deltaMode;
       const delta = event.deltaY * (units[deltaMode] ?? 1);
       const direction = Math.sign(delta);
 
-      // Consume the rest of a trackpad gesture, including at the first and last cards.
-      if (direction === wheelDirection && event.timeStamp - lastWheelTime < wheelGesturePause) {
-        event.preventDefault();
-        lastWheelTime = event.timeStamp;
-        return;
-      }
-
+      if (wheel.consumeTail(event, direction)) return;
+      if (publicPanel && keepsOwnScroll(event.target, main, direction)) return;
       const top = storyScrollDelta(delta);
-      if (top === null) {
-        wheelDirection = 0;
-        return;
-      }
+      if (top === null) return;
 
       event.preventDefault();
-      wheelDirection = direction;
-      lastWheelTime = event.timeStamp;
+      wheel.remember(event, direction);
       scrollStory(top);
     }
 
     function startTouch(event) {
       touchStart =
         event.touches.length === 1 &&
+        (!publicPanel || (!inputBlocked() && atStory())) &&
         (preview || !event.target.closest?.('[role="dialog"], dialog'))
           ? event.touches[0]
           : null;
@@ -190,18 +250,28 @@ export default function ConnectionStory({
       if (
         !event.cancelable ||
         event.defaultPrevented ||
+        inputBlocked() ||
         event.touches.length !== 1 ||
         !touchStart ||
         touch.identifier !== touchStart.identifier
-      ) return;
+      )
+        return;
       if (touchHandled) {
         event.preventDefault();
         return;
       }
       const delta = touchStart.clientY - touch.clientY;
-      if (Math.abs(delta) <= Math.abs(touchStart.clientX - touch.clientX)) return;
+      if (Math.abs(delta) <= Math.abs(touchStart.clientX - touch.clientX))
+        return;
+      if (publicPanel && keepsOwnScroll(event.target, main, Math.sign(delta))) {
+        touchStart = null;
+        return;
+      }
       const top = storyScrollDelta(delta);
-      if (top === null) return;
+      if (top === null) {
+        if (publicPanel && Math.abs(delta) >= swipeThreshold) touchStart = null;
+        return;
+      }
 
       event.preventDefault();
       if (Math.abs(delta) >= swipeThreshold) {
@@ -210,25 +280,94 @@ export default function ConnectionStory({
       }
     }
 
+    function handleKey(event) {
+      const direction = scrollKeyDirection(event);
+      if (!direction || inputBlocked() || !atStory()) return;
+      if (
+        !publicPanel &&
+        event.target.closest?.("button, a, summary, [role='dialog'], dialog")
+      )
+        return;
+      if (publicPanel) {
+        if (keepsOwnScroll(event.target, main, direction)) return;
+        const slide = story.querySelector('article[aria-hidden="false"]');
+        if (canScroll(slide, direction)) {
+          event.preventDefault();
+          slide.scrollBy({
+            top:
+              direction *
+              (event.key.startsWith("Arrow") ? 40 : slide.clientHeight * 0.85),
+            behavior: "instant",
+          });
+          return;
+        }
+      }
+      const top = storyScrollDelta(
+        direction * (preview?.clientHeight ?? window.innerHeight),
+      );
+      if (top === null) return;
+      event.preventDefault();
+      if (!event.repeat) scrollStory(top);
+    }
+
+    const railVisibility = publicPanel
+      ? new IntersectionObserver((entries) => {
+          railVisible = entries.at(-1).isIntersecting;
+          if (railVisible || wasAtStory) syncStep();
+        })
+      : null;
+    railVisibility?.observe(rail);
+
+    function onScroll() {
+      if (
+        !publicPanel ||
+        ((railVisible || wasAtStory) &&
+          !root.hasAttribute("data-portfolio-scrolling"))
+      )
+        syncStep();
+    }
+
+    function onScrollEnd() {
+      if (!railVisible && !wasAtStory) return;
+      cancelAnimationFrame(settleFrame);
+      settleFrame = requestAnimationFrame(syncStep);
+    }
+
     const observer = new ResizeObserver(measureStory);
     observer.observe(story);
+    observer.observe(rail);
     if (preview) observer.observe(preview);
-    scroller.addEventListener("scroll", syncStep, { passive: true });
-    window.addEventListener("resize", syncStep);
-    scroller.addEventListener("wheel", handleWheel, { passive: false });
+    const hero = main?.querySelector("#inicio");
+    if (hero) observer.observe(hero);
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    if (publicPanel) document.addEventListener("scrollend", onScrollEnd);
+    scroller.addEventListener("keydown", handleKey, true);
+    window.addEventListener("resize", measureStory);
+    scroller.addEventListener("wheel", handleWheel, {
+      capture: true,
+      passive: false,
+    });
     scroller.addEventListener("touchstart", startTouch, { passive: true });
-    scroller.addEventListener("touchmove", moveTouch, { passive: false });
+    scroller.addEventListener("touchmove", moveTouch, {
+      capture: true,
+      passive: false,
+    });
     measureStory();
 
     return () => {
+      if (!preview) root.removeAttribute("data-about-scrolling");
       observer.disconnect();
-      scroller.removeEventListener("scroll", syncStep);
-      window.removeEventListener("resize", syncStep);
-      scroller.removeEventListener("wheel", handleWheel);
+      railVisibility?.disconnect();
+      cancelAnimationFrame(settleFrame);
+      document.removeEventListener("scrollend", onScrollEnd);
+      scroller.removeEventListener("scroll", onScroll);
+      scroller.removeEventListener("keydown", handleKey, true);
+      window.removeEventListener("resize", measureStory);
+      scroller.removeEventListener("wheel", handleWheel, true);
       scroller.removeEventListener("touchstart", startTouch);
-      scroller.removeEventListener("touchmove", moveTouch);
+      scroller.removeEventListener("touchmove", moveTouch, true);
     };
-  }, [stepCount]);
+  }, [publicPanel, stepCount]);
 
   return (
     <div
@@ -238,99 +377,131 @@ export default function ConnectionStory({
     >
       <div
         ref={storyRef}
-        className={`${styles.story} ${visible ? styles.visible : ""}`}
+        data-about-story=""
+        className={cn(
+          styles.story,
+          publicPanel && styles.panelStory,
+          visible && styles.visible,
+        )}
       >
-        <div
-          ref={viewportRef}
-          className={styles.viewport}
-          aria-live="polite"
-        >
+        <div ref={viewportRef} className={styles.viewport} aria-live="polite">
           <div className={styles.track} style={{ "--active-step": active }}>
             {blocks.map((block, index) => {
               const text = blockText(block);
               const id = block.attrs?.i18nId;
               const scene = storyScene(id, index);
               const image = Object.hasOwn(images, id) ? images[id] : null;
-              const playing = visible && active === index;
-              const letterGaps = Math.max(1, Array.from(text).length - 1);
-              const revealDuration = Math.min(
-                maxRevealDuration,
-                letterGaps * typewritingLetterInterval,
-              );
+              const playing =
+                visible &&
+                active === index &&
+                (!publicPanel || stepCount === 1 || aligned);
+              const { duration: revealDuration, letterInterval } =
+                storyRevealTiming(text);
               const plain =
                 block.type === "paragraph" &&
                 !block.attrs?.textAlign &&
                 block.content?.every(
                   (node) => node.type === "text" && !node.marks?.length,
                 );
+              const invitation = index === stepCount - 1 && projectsInvitation;
               const connectsToProjects =
                 showProjectsArrow && index === stepCount - 1 && scene === 2;
               return (
                 <article
-                  className={styles.slide}
+                  className={cn(styles.slide, publicPanel && styles.panelSlide)}
                   key={block.attrs?.i18nId || index}
                   aria-hidden={active !== index}
                   inert={active !== index}
                 >
-                  <div className={`${styles.scene} ${styles[`scene${scene}`]}`}>
-                    <MagnifierParticles
-                      className={cn(
-                        styles.lens,
-                        !image && [null, styles.brain, styles.gear][scene],
-                      )}
-                      imageSrc={
-                        image ? `${mediaBase}/${image}` : storyImages[scene]
-                      }
-                      customImage={Boolean(image)}
-                      formationActive={playing}
-                      prepareImage={
-                        playing ||
-                        (visible && !image && Math.abs(active - index) === 1)
-                      }
-                      formationDuration={revealDuration}
-                      label={
-                        image
-                          ? english
-                            ? "Animate the image particles"
-                            : "Animar as partículas da imagem"
-                          : animationLabels[english ? "en-US" : "pt-BR"][scene]
-                      }
-                    />
+                  <div
+                    ref={invitation ? invitationFrameRef : undefined}
+                    className={cn(
+                      styles.slideLayout,
+                      invitation && styles.withInvitation,
+                    )}
+                  >
+                    <div
+                      className={`${styles.scene} ${styles[`scene${scene}`]}`}
+                    >
+                      <MagnifierParticles
+                        className={cn(
+                          styles.lens,
+                          !image && [null, styles.brain, styles.gear][scene],
+                        )}
+                        imageSrc={
+                          image ? `${mediaBase}/${image}` : storyImages[scene]
+                        }
+                        customImage={Boolean(image)}
+                        formationActive={playing}
+                        prepareImage={
+                          playing ||
+                          (visible && !image && Math.abs(active - index) === 1)
+                        }
+                        formationDuration={revealDuration}
+                        label={
+                          image
+                            ? english
+                              ? "Animate the image particles"
+                              : "Animar as partículas da imagem"
+                            : animationLabels[english ? "en-US" : "pt-BR"][
+                                scene
+                              ]
+                        }
+                      />
+                    </div>
+                    {plain ? (
+                      <TypewrittenText
+                        as="p"
+                        className={styles.caption}
+                        emphasis={emphasis[scene]}
+                        decorateEmphasis={
+                          connectsToProjects
+                            ? markProjectsArrowOrigin
+                            : undefined
+                        }
+                        playing={playing}
+                        letterInterval={letterInterval}
+                        text={text}
+                      />
+                    ) : (
+                      <RichText
+                        className={
+                          styles.caption +
+                          " font-serif text-xl leading-snug md:text-2xl"
+                        }
+                        value={{ type: "doc", content: [block] }}
+                      />
+                    )}
+                    {invitation && (
+                      <>
+                        <div className={styles.invitation}>
+                          <ProjectsInvitation
+                            {...invitation}
+                            playing={playing}
+                          />
+                        </div>
+                        {playing && connectsToProjects && (
+                          <ProjectsArrow storyRef={invitationFrameRef} />
+                        )}
+                      </>
+                    )}
                   </div>
-                  {plain ? (
-                    <TypewrittenText
-                      as="p"
-                      className={styles.caption}
-                      emphasis={emphasis[scene]}
-                      decorateEmphasis={
-                        connectsToProjects ? markProjectsArrowOrigin : undefined
-                      }
-                      playing={playing}
-                      letterInterval={revealDuration / letterGaps}
-                      text={text}
-                    />
-                  ) : (
-                    <RichText
-                      className={
-                        styles.caption +
-                        " font-serif text-xl leading-snug md:text-2xl"
-                      }
-                      value={{ type: "doc", content: [block] }}
-                    />
-                  )}
                 </article>
               );
             })}
           </div>
         </div>
-        {showProjectsArrow && visible && active === stepCount - 1 && (
-          <ProjectsArrow
-            railRef={railRef}
-            storyRef={storyRef}
-            viewportRef={viewportRef}
-            step={active}
-          />
-        )}
+        {!publicPanel &&
+          showProjectsArrow &&
+          visible &&
+          active === stepCount - 1 && (
+            <ProjectsArrow
+              railRef={railRef}
+              storyRef={storyRef}
+              viewportRef={viewportRef}
+              step={active}
+            />
+          )}
       </div>
     </div>
   );

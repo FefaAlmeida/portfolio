@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import styles from "./typewritten-text.module.css";
 
 export const typewritingLetterInterval = 20;
+
+export function storyRevealTiming(text) {
+  const letterGaps = Math.max(1, Array.from(text.trimEnd()).length - 1);
+  const duration = Math.min(950, letterGaps * typewritingLetterInterval);
+  return { duration, letterInterval: duration / letterGaps };
+}
 
 export function TypewritingLetters({ letters, start = 0, letterDelays }) {
   return letters.map((character, index) => {
@@ -28,6 +34,7 @@ export default function TypewrittenText({
   as: Element,
   text,
   emphasis,
+  italic,
   decorateEmphasis,
   revealOnScroll = false,
   trackCompletion = false,
@@ -50,31 +57,34 @@ export default function TypewrittenText({
     }
   }
 
+  const [hasPlayed, setHasPlayed] = useState(false);
   useEffect(() => {
-    if (!revealOnScroll || typeof IntersectionObserver !== "function") return;
+    if (playing) setHasPlayed(true);
+  }, [playing]);
+
+  useEffect(() => {
+    if (
+      !revealOnScroll ||
+      !text.trim() ||
+      typeof IntersectionObserver !== "function"
+    )
+      return;
 
     const visual = visualRef.current;
     const observer = new IntersectionObserver(
       (entries) => {
-        // A scroll can queue multiple snapshots of this intro before delivery.
+        if (visual.dataset.typewriting === "playing") {
+          observer.disconnect();
+          return;
+        }
         const entry = entries.at(-1);
-        if (
-          !entry.isIntersecting &&
-          entry.boundingClientRect.top >=
-            (entry.rootBounds?.bottom ?? window.innerHeight)
-        ) {
-          visual.dataset.typewriting = "pending";
-          delete visual.dataset.typewritingComplete;
-          delete visual.dataset.typewritingSkipped;
-        } else if (entry.intersectionRatio >= 0.35) {
-          visual.dataset.typewriting = "playing";
-        } else if (
+        const skipped =
           trackCompletion &&
-          !visual.hasAttribute("data-typewriting-complete") &&
-          entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0)
-        ) {
-          visual.dataset.typewritingSkipped = "";
+          entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0);
+        if (entry.intersectionRatio >= 0.35 || skipped) {
+          if (skipped) visual.dataset.typewritingSkipped = "";
           visual.dataset.typewriting = "playing";
+          observer.disconnect();
         }
       },
       { threshold: [0, 0.35] },
@@ -87,9 +97,59 @@ export default function TypewrittenText({
       delete visual.dataset.typewritingComplete;
       delete visual.dataset.typewritingSkipped;
     };
-  }, [revealOnScroll, trackCompletion]);
+  }, [revealOnScroll, text, trackCompletion]);
 
-  let characterIndex = 0;
+  function renderLetters(value, offset = 0) {
+    let characterIndex = offset;
+    return value.split(emphasis).map((part, index) => {
+      if (!part) return null;
+      const start = characterIndex;
+      const characters = Array.from(part);
+      characterIndex += characters.length;
+      const letters = (
+        <TypewritingLetters
+          key={start}
+          letters={characters}
+          start={start}
+          letterDelays={letterDelays}
+        />
+      );
+
+      return index % 2 === 1 ? (
+        <span
+          className={styles.emphasis}
+          style={{
+            "--end-index": characterIndex,
+            "--underline-delay":
+              letterDelays && `${letterDelays[characterIndex - 1]}ms`,
+          }}
+          key={start}
+        >
+          {letters}
+          {decorateEmphasis?.(part)}
+        </span>
+      ) : (
+        <span key={start}>{letters}</span>
+      );
+    });
+  }
+
+  function renderText() {
+    const match = italic && text.match(italic);
+    if (!match) return renderLetters(text);
+    const [phrase] = match;
+    const before = text.slice(0, match.index);
+    const end = before.length + phrase.length;
+    const offset = Array.from(before).length;
+    return (
+      <>
+        {renderLetters(before)}
+        <em>{renderLetters(phrase, offset)}</em>
+        {renderLetters(text.slice(end), offset + Array.from(phrase).length)}
+      </>
+    );
+  }
+
   return (
     <Element
       className={cn(!inheritTypography && styles.copy, className)}
@@ -102,41 +162,15 @@ export default function TypewrittenText({
         ref={visualRef}
         onAnimationEnd={trackCompletion ? finishTyping : undefined}
         data-typewriting={
-          playing === undefined ? undefined : playing ? "playing" : "pending"
+          playing || hasPlayed
+            ? "playing"
+            : playing === false
+              ? "pending"
+              : undefined
         }
         style={{ "--letter-interval": `${letterInterval}ms` }}
       >
-        {text.split(emphasis).map((part, index) => {
-          if (!part) return null;
-          const start = characterIndex;
-          const characters = Array.from(part);
-          characterIndex += characters.length;
-          const letters = (
-            <TypewritingLetters
-              key={start}
-              letters={characters}
-              start={start}
-              letterDelays={letterDelays}
-            />
-          );
-
-          return index % 2 === 1 ? (
-            <span
-              className={styles.emphasis}
-              style={{
-                "--end-index": characterIndex,
-                "--underline-delay":
-                  letterDelays && `${letterDelays[characterIndex - 1]}ms`,
-              }}
-              key={start}
-            >
-              {letters}
-              {decorateEmphasis?.(part)}
-            </span>
-          ) : (
-            <span key={start}>{letters}</span>
-          );
-        })}
+        {renderText()}
       </span>
     </Element>
   );

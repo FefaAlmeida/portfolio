@@ -3,11 +3,18 @@ import { hasText } from "@/components/rich-text";
 import defaults from "@/i18n/default-site.json";
 import ConnectionStory from "./connection-story";
 
+export function aboutParagraphs(content) {
+  return content.aboutParagraphs?.content?.filter(hasText) || [];
+}
+
 export default function About({
   locale = "pt-BR",
   content = defaults[locale],
+  projectsInvitation,
+  publicPanel = false,
 }) {
-  const paragraphs = content.aboutParagraphs.content?.filter(hasText) || [];
+  const paragraphs = aboutParagraphs(content);
+  if (publicPanel && !paragraphs.length) return null;
   return (
     <Section
       id="sobre"
@@ -22,6 +29,8 @@ export default function About({
             blocks={paragraphs}
             images={content.aboutImages}
             mediaBase={content.mediaBase}
+            publicPanel={publicPanel}
+            projectsInvitation={projectsInvitation}
             showProjectsArrow={Boolean(content.projectsIntro)}
           />
         )}

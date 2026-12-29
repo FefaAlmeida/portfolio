@@ -17,9 +17,9 @@ export default function SkillsTitle({ children }) {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        title.dataset.typewriting = entry.isIntersecting
-          ? "playing"
-          : "pending";
+        if (!entry.isIntersecting) return;
+        title.dataset.typewriting = "playing";
+        observer.disconnect();
       },
       { rootMargin: "0px 0px -8% 0px" },
     );

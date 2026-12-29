@@ -32,7 +32,8 @@ export default function GraduationPortrait({ locale }) {
 
   return (
     <ParticleScene
-      className="mx-auto mt-8 w-full max-w-80 md:mt-0 md:max-w-none"
+      replayFormation={false}
+      className="education-portrait mx-auto"
       loadPoints={loadGraduationPoints}
       label={
         english
